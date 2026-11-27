@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "scenarios": [
+    { "name": "Full combo",
+      "state": { "result.score": 1012340, "result.good": 640, "result.ok": 12, "result.bad": 0, "result.maxCombo": 652,
+                 "result.gauge": 1, "result.cleared": true, "result.fullCombo": true } },
+    { "name": "Failed",
+      "state": { "result.score": 412300, "result.good": 210, "result.ok": 98, "result.bad": 140, "result.maxCombo": 61,
+                 "result.gauge": 0.42, "result.cleared": false, "result.fullCombo": false } },
+    { "name": "Guest, no best",
+      "state": { "result.best": null } }
+  ]
+}

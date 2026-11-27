@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "scenarios": [
+    { "name": "No ranks yet", "state": { "scores.count": 0 } },
+    { "name": "Time running out", "state": { "select.timeLeft": 5 } }
+  ]
+}

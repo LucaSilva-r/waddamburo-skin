@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "scenarios": [
+    { "name": "Hitting notes",
+      "state": { "play.goGo": false },
+      "events": [
+        { "at": 0.0, "name": "note.judged", "args": ["good", false, "don", true] },
+        { "at": 0.25, "name": "note.judged", "args": ["good", false, "ka", true] },
+        { "at": 0.5, "name": "note.judged", "args": ["ok", true, "don", true] },
+        { "at": 0.75, "name": "note.judged", "args": ["bad", false, "ka", false] },
+        { "at": 1.0, "name": "combo.milestone", "args": [100] }
+      ], "loop": 2 },
+    { "name": "Go-Go, gauge full",
+      "state": { "play.goGo": true, "play.gauge": 1, "play.gaugeCleared": true, "play.gaugeFull": true, "play.combo": 402 } },
+    { "name": "Song start",
+      "state": { "play.score": 0, "play.combo": 0, "play.gauge": 0, "play.goGo": false, "play.progress": 0 } }
+  ]
+}
