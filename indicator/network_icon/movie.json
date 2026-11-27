@@ -1,4 +1,5 @@
-// network_icon: the link to the score server, a coloured dot and a word, top left. Placeholder look.
+// network_icon: the link to the score server, a coloured dot and a word (Drumhead look). Top left on most screens; on
+// the entry (the main menu) top right, beside a clock.
 {
   "format": 2,
   "frameRate": 60,
@@ -9,21 +10,30 @@
     "off": "textures/off.svg"
   },
   "shapes": {
-    "ok": { "texture": "ok", "rect": [-8, -8, 16, 16] },
-    "warn": { "texture": "warn", "rect": [-8, -8, 16, 16] },
-    "off": { "texture": "off", "rect": [-8, -8, 16, 16] }
+    "ok": { "texture": "ok", "rect": [-4, -4, 8, 8] },
+    "warn": { "texture": "warn", "rect": [-4, -4, 8, 8] },
+    "off": { "texture": "off", "rect": [-4, -4, 8, 8] }
   },
   "texts": {
-    "label": { "rect": [16, -12, 240, 24], "size": 18, "align": "left", "color": "#ffffff" }
+    "label": { "rect": [12, -10, 240, 20], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6" },
+    "clock": { "rect": [-120, -14, 120, 28], "font": "barlow", "size": 22, "align": "right", "color": "#f3ebe8" }
   },
   "sprites": {
+    "status": {
+      "frames": 1,
+      "layers": [
+        { "character": "ok", "name": "ok", "keys": [{ "frame": 0 }] },
+        { "character": "warn", "name": "warn", "keys": [{ "frame": 0 }] },
+        { "character": "off", "name": "off", "keys": [{ "frame": 0 }] },
+        { "character": "label", "name": "label", "keys": [{ "frame": 0 }] }
+      ]
+    },
     "main": {
       "frames": 1,
       "layers": [
-        { "anchor": "left", "character": "ok", "name": "ok", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
-        { "anchor": "left", "character": "warn", "name": "warn", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
-        { "anchor": "left", "character": "off", "name": "off", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
-        { "anchor": "left", "character": "label", "name": "label", "keys": [{ "frame": 0, "x": 24, "y": 20 }] }
+        { "anchor": "left", "character": "status", "name": "atLeft", "keys": [{ "frame": 0, "x": 32, "y": 32 }] },
+        { "anchor": "right", "character": "status", "name": "atRight", "keys": [{ "frame": 0, "x": 1086, "y": 32 }] },
+        { "anchor": "right", "character": "clock", "name": "clock", "keys": [{ "frame": 0, "x": 1248, "y": 32 }] }
       ],
       "scripts": { "0": "scripts/main.as" }
     }

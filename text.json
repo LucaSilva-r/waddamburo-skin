@@ -1,6 +1,10 @@
 {
   "format": 1,
-  "fonts": {},
+  "fonts": {
+    "zen-bold": "fonts/ZenKakuGothicNew-Bold.ttf",
+    "zen": "fonts/ZenKakuGothicNew-Medium.ttf",
+    "barlow": "fonts/BarlowCondensed-SemiBold.ttf"
+  },
   "styles": {
     "style": {
       "size": 32,

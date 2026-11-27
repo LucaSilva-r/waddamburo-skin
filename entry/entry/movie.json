@@ -1,40 +1,66 @@
-// entry: the player join, bare minimum (placeholder look). Each drum joins with its DON; a joined drum's DON starts.
-// No mode select, costumes or cards yet: it always asks for Song Select.
+// entry: the "Drumhead" main menu. The logo is the drum: it beats, ripples spread from it. A drum joins with its DON;
+// then the modes orbit the drum on a dial below it (rims turn it, DON decides).
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
     "bg": "textures/bg.svg",
-    "panel": "textures/panel.svg"
+    "drum": "textures/drum.svg",
+    "logo": "textures/logo.svg",
+    "ripple": "textures/ripple.svg",
+    "item": "textures/item.svg",
+    "item_on": "textures/item_on.svg",
+    "ka": "textures/ka.svg",
+    "don": "textures/don.svg",
+    "bar": "textures/bar.svg"
   },
   "shapes": {
     "bg": { "texture": "bg", "rect": [0, 0, 1280, 720] },
-    "panel": { "texture": "panel", "rect": [-210, -140, 420, 280] }
+    "drum": { "texture": "drum", "rect": [-550, -550, 1100, 1100] },
+    "logo": { "texture": "logo", "rect": [-120, -120, 240, 240] },
+    "ripple": { "texture": "ripple", "rect": [-120, -120, 240, 240] },
+    "item": { "texture": "item", "rect": [-50, -50, 100, 100] },
+    "item_on": { "texture": "item_on", "rect": [-50, -50, 100, 100] },
+    "ka": { "texture": "ka", "rect": [-11, -11, 22, 22] },
+    "don": { "texture": "don", "rect": [-11, -11, 22, 22] },
+    "bar": { "texture": "bar", "rect": [0, 0, 1280, 52] }
   },
   "texts": {
-    "heading": { "rect": [-500, -40, 1000, 80], "size": 60, "align": "center", "color": "#ffffff" },
-    "side": { "rect": [-190, -110, 380, 60], "size": 44, "align": "center", "color": "#3a1a10" },
-    "state": { "rect": [-190, -20, 380, 110], "size": 36, "align": "center", "color": "#e6312d" },
-    "hint": { "rect": [-500, -25, 1000, 50], "size": 34, "align": "center", "color": "#ffffff" }
+    "wordmark": { "rect": [-300, -16, 600, 32], "font": "barlow", "size": 20, "spacing": 12, "align": "center", "color": "#f3ebe8d0", "text": "WADDAMBURO" },
+    "glyph": { "rect": [-40, -30, 80, 60], "font": "zen-bold", "size": 38, "align": "center", "color": "#f3ebe8", "text": "演" },
+    "name": { "rect": [-400, -20, 800, 40], "font": "zen-bold", "size": 28, "align": "center", "color": "#f3ebe8", "text": "Hit DON to join" },
+    "desc": { "rect": [-400, -12, 800, 24], "font": "zen", "size": 15, "align": "center", "color": "#b3a5a6", "text": "" },
+    "hint": { "rect": [0, -10, 200, 20], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6", "text": "" }
   },
   "sprites": {
-    "player": {
+    "orbit": {
       "frames": 1,
       "layers": [
-        { "character": "panel", "keys": [ { "frame": 0 } ] },
-        { "character": "side", "name": "side", "keys": [ { "frame": 0 } ] },
-        { "character": "state", "name": "state", "keys": [ { "frame": 0 } ] }
+        { "character": "item", "name": "base", "keys": [ { "frame": 0 } ] },
+        { "character": "item_on", "name": "hot", "keys": [ { "frame": 0 } ] },
+        { "character": "glyph", "name": "glyph", "keys": [ { "frame": 0 } ] }
       ]
     },
     "main": {
       "frames": 1,
       "layers": [
         { "anchor": "stretch", "character": "bg", "keys": [ { "frame": 0 } ] },
-        { "character": "heading", "name": "heading", "keys": [ { "frame": 0, "x": 640, "y": 110 } ] },
-        { "character": "player", "name": "p1", "keys": [ { "frame": 0, "x": 340, "y": 360 } ] },
-        { "character": "player", "name": "p2", "keys": [ { "frame": 0, "x": 940, "y": 360 } ] },
-        { "character": "hint", "name": "hint", "keys": [ { "frame": 0, "x": 640, "y": 610 } ] }
+        { "character": "drum", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
+        { "character": "ripple", "name": "ripple0", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
+        { "character": "ripple", "name": "ripple1", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
+        { "character": "logo", "name": "logo", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
+        { "character": "wordmark", "name": "wordmark", "keys": [ { "frame": 0, "x": 640, "y": 428 } ] },
+        { "character": "orbit", "name": "i0", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "orbit", "name": "i1", "keys": [ { "frame": 0, "x": 765, "y": 492 } ] },
+        { "character": "name", "name": "label", "keys": [ { "frame": 0, "x": 640, "y": 606 } ] },
+        { "character": "desc", "name": "desc", "keys": [ { "frame": 0, "x": 640, "y": 640 } ] },
+        { "anchor": "stretch", "character": "bar", "keys": [ { "frame": 0, "x": 0, "y": 668 } ] },
+        { "character": "ka", "name": "ka0", "keys": [ { "frame": 0, "x": 552, "y": 694 } ] },
+        { "character": "ka", "name": "ka1", "keys": [ { "frame": 0, "x": 580, "y": 694 } ] },
+        { "character": "hint", "name": "hintKa", "keys": [ { "frame": 0, "x": 598, "y": 694 } ] },
+        { "character": "don", "name": "donChip", "keys": [ { "frame": 0, "x": 690, "y": 694 } ] },
+        { "character": "hint", "name": "hintDon", "keys": [ { "frame": 0, "x": 708, "y": 694 } ] }
       ],
       "scripts": {
         "0": "scripts/main.as"

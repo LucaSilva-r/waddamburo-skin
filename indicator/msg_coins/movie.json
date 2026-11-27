@@ -1,28 +1,30 @@
-// msg_coins: the credit line (free play, credits, service) and, per drum without a player, a prompt to join.
-// Placeholder look: text over a dark band. Reads the provider only (credits.*, screen.name, player.joined).
+// msg_coins: the credit line (free play, credits, service) and, per drum without a player, a prompt to join, in the
+// bottom bar (Drumhead look: no band of its own, the screens draw their bar). Reads the provider only (credits.*,
+// screen.name, player.joined).
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "band": "textures/band.svg"
+    "don": "textures/don.svg"
   },
   "shapes": {
-    "band": { "texture": "band", "rect": [0, 0, 1280, 44] }
+    "don": { "texture": "don", "rect": [-9, -9, 18, 18] }
   },
   "texts": {
-    "credits": { "rect": [-300, -18, 600, 36], "size": 26, "align": "center", "color": "#ffffff" },
-    "left": { "rect": [0, -18, 400, 36], "size": 26, "align": "left", "color": "#ffd23c" },
-    "right": { "rect": [-400, -18, 400, 36], "size": 26, "align": "right", "color": "#ffd23c" }
+    "credits": { "rect": [-300, -10, 600, 20], "font": "zen", "size": 14, "align": "center", "color": "#b3a5a6" },
+    "left": { "rect": [0, -10, 400, 20], "font": "zen", "size": 14, "align": "left", "color": "#f3ebe8" },
+    "right": { "rect": [-400, -10, 400, 20], "font": "zen", "size": 14, "align": "right", "color": "#f3ebe8" }
   },
   "sprites": {
     "main": {
       "frames": 1,
       "layers": [
-        { "anchor": "stretch", "character": "band", "name": "band", "keys": [{ "frame": 0, "y": 676, "alpha": 0.6 }] },
-        { "character": "credits", "name": "credits", "keys": [{ "frame": 0, "x": 640, "y": 698 }] },
-        { "anchor": "left", "character": "left", "name": "left", "keys": [{ "frame": 0, "x": 24, "y": 698 }] },
-        { "anchor": "right", "character": "right", "name": "right", "keys": [{ "frame": 0, "x": 1256, "y": 698 }] }
+        { "character": "credits", "name": "credits", "keys": [{ "frame": 0, "x": 640, "y": 694 }] },
+        { "anchor": "left", "character": "don", "name": "leftDon", "keys": [{ "frame": 0, "x": 69, "y": 694 }] },
+        { "anchor": "left", "character": "left", "name": "left", "keys": [{ "frame": 0, "x": 86, "y": 694 }] },
+        { "anchor": "right", "character": "don", "name": "rightDon", "keys": [{ "frame": 0, "x": 1211, "y": 694 }] },
+        { "anchor": "right", "character": "right", "name": "right", "keys": [{ "frame": 0, "x": 1194, "y": 694 }] }
       ],
       "scripts": { "0": "scripts/main.as" }
     }

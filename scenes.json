@@ -4,8 +4,8 @@
     "boot": { "layers": [ { "movie": "attract/kidou/kidou", "role": "boot" } ] },
     "entry": { "layers": [
       { "movie": "entry/entry", "role": "player-entry" },
-      { "movie": "indicator/player_name", "role": "indicator-part", "x": 60, "y": 638, "side": 0, "anchor": "left" },
-      { "movie": "indicator/player_name", "role": "indicator-part", "x": 948, "y": 638, "side": 1, "anchor": "right" }
+      { "movie": "indicator/player_name", "role": "indicator-part", "x": 32, "y": 12, "side": 0, "anchor": "left" },
+      { "movie": "indicator/player_name", "role": "indicator-part", "x": 316, "y": 12, "side": 1, "anchor": "left" }
     ] },
     "song-select": { "layers": [
       { "movie": "song_select/song_select", "role": "song-select" },

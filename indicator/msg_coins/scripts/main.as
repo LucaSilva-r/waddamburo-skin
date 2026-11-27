@@ -19,9 +19,10 @@ function refresh() {
         var field = drum == 1 ? self.left : self.right;
         var text = "";
         if (Wd.get("player.joined", drum) != true && PROMPT[screen] == true) {
-            text = canJoin ? "HIT THE DRUM" : "INSERT COIN";
+            text = drum + "P · " + (canJoin ? "Hit DON to join" : "Insert coin");
         }
         field.text = text;
+        (drum == 1 ? self.leftDon : self.rightDon)._visible = text != "";
     }
 }
 

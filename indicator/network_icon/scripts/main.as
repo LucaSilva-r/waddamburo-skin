@@ -1,17 +1,52 @@
 // The link to the score server (network.state): green online, yellow while checking or when the server refuses this
-// machine, red when it cannot be reached; nothing when no server is set.
+// machine, red when it cannot be reached; nothing when no server is set. On the entry (the main menu) it sits top right,
+// beside the clock; elsewhere top left, no clock.
 
-var WORDS = { online: "ONLINE", checking: "CONNECTING", noToken: "NOT REGISTERED", unauthorized: "NOT AUTHORISED",
-    noInternet: "NO INTERNET", unreachable: "OFFLINE", timeout: "OFFLINE", serverError: "SERVER ERROR" };
+var WORDS = { online: "TaikOnline", checking: "Connecting…", noToken: "Not registered", unauthorized: "Not authorised",
+    noInternet: "No internet", unreachable: "Offline", timeout: "Offline", serverError: "Server error" };
 
 var self = this;
+var state;
+var menu = Wd.get("screen.name") == "entry";
+var frames = 0;
 
-Wd.on("network.state", function(state) {
-    var known = state != undefined && state != "none";
-    self.ok._visible = state == "online";
-    self.warn._visible = state == "checking" || state == "noToken" || state == "unauthorized";
-    self.off._visible = known && !self.ok._visible && !self.warn._visible;
-    self.label.text = known ? WORDS[state] : "";
+function show(status, shown) {
+    var known = shown && state != undefined && state != "none";
+    status.ok._visible = known && state == "online";
+    status.warn._visible = known && (state == "checking" || state == "noToken" || state == "unauthorized");
+    status.off._visible = known && !status.ok._visible && !status.warn._visible;
+    status.label.text = known ? WORDS[state] : "";
+}
+
+function refresh() {
+    show(self.atLeft, !menu);
+    show(self.atRight, menu);
+    tick();
+}
+
+function two(n) {
+    return n < 10 ? "0" + n : "" + n;
+}
+
+function tick() {
+    var now = new Date();
+    self.clock.text = menu ? now.getHours() + ":" + two(now.getMinutes()) : "";
+}
+
+Wd.on("network.state", function(value) {
+    state = value;
+    refresh();
+});
+Wd.on("screen.name", function(screen) {
+    menu = screen == "entry";
+    refresh();
 });
 
+this.onEnterFrame = function() {
+    if (++frames % 60 == 0) {
+        tick();
+    }
+};
+
+refresh();
 stop();
