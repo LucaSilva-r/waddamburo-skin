@@ -12,7 +12,7 @@
   },
   "shapes": {
     "box": { "texture": "box", "rect": [-32, -32, 64, 64] },
-    "band": { "texture": "band", "rect": [-248, 0, 580, 176] },
+    "band": { "texture": "band", "slice": [0, 0, 170, 0], "rect": [-248, 0, 580, 176] },
     "don_left_lit": { "texture": "don_left", "rect": [-58, -58, 116, 116] },
     "don_right_lit": { "texture": "don_right", "rect": [-58, -58, 116, 116] },
     "ka_left_lit": { "texture": "ka_left", "rect": [-58, -58, 116, 116] },
@@ -23,7 +23,7 @@
       "frames": 61,
       "layers": [
         {
-          "character": "band",
+          "anchor": "stretch-left", "character": "band",
           "keys": [
             { "frame": 0 }
           ]

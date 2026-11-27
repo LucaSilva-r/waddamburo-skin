@@ -380,7 +380,7 @@
       },
       "layers": [
         {
-          "anchor": "stretch", "character": "expert",
+          "anchor": "stretch-right", "character": "expert",
           "name": "expert",
           "keys": [
             {
@@ -392,7 +392,7 @@
           ]
         },
         {
-          "anchor": "stretch", "character": "master",
+          "anchor": "stretch-right", "character": "master",
           "name": "master",
           "keys": [
             {
@@ -404,7 +404,7 @@
           ]
         },
         {
-          "anchor": "stretch", "character": "gogo",
+          "anchor": "stretch-right", "character": "gogo",
           "name": "gogo",
           "keys": [
             {
@@ -416,7 +416,7 @@
           ]
         },
         {
-          "anchor": "stretch", "character": "effect",
+          "anchor": "stretch-right", "character": "effect",
           "name": "effect",
           "keys": [
             {

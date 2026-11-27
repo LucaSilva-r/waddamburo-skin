@@ -22,7 +22,7 @@
       "frames": 1,
       "layers": [
         {
-          "anchor": "stretch", "character": "strip",
+          "anchor": "stretch-right", "character": "strip",
           "keys": [
             {
               "frame": 0
