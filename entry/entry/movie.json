@@ -30,7 +30,7 @@
     "main": {
       "frames": 1,
       "layers": [
-        { "character": "bg", "keys": [ { "frame": 0 } ] },
+        { "anchor": "stretch", "character": "bg", "keys": [ { "frame": 0 } ] },
         { "character": "heading", "name": "heading", "keys": [ { "frame": 0, "x": 640, "y": 110 } ] },
         { "character": "player", "name": "p1", "keys": [ { "frame": 0, "x": 340, "y": 360 } ] },
         { "character": "player", "name": "p2", "keys": [ { "frame": 0, "x": 940, "y": 360 } ] },

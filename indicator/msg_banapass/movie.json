@@ -17,8 +17,8 @@
     "main": {
       "frames": 1,
       "layers": [
-        { "character": "plate", "name": "plate", "keys": [{ "frame": 0, "x": 16, "y": 40, "alpha": 0.75 }] },
-        { "character": "line", "name": "line", "keys": [{ "frame": 0, "x": 28, "y": 60 }] }
+        { "anchor": "left", "character": "plate", "name": "plate", "keys": [{ "frame": 0, "x": 16, "y": 40, "alpha": 0.75 }] },
+        { "anchor": "left", "character": "line", "name": "line", "keys": [{ "frame": 0, "x": 28, "y": 60 }] }
       ],
       "scripts": { "0": "scripts/main.as" }
     }

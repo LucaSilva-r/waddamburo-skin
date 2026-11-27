@@ -56,7 +56,7 @@
       },
       "layers": [
         {
-          "character": "bg",
+          "anchor": "stretch", "character": "bg",
           "keys": [
             {
               "frame": 0

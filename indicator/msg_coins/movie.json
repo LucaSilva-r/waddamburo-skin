@@ -19,10 +19,10 @@
     "main": {
       "frames": 1,
       "layers": [
-        { "character": "band", "name": "band", "keys": [{ "frame": 0, "y": 676, "alpha": 0.6 }] },
+        { "anchor": "stretch", "character": "band", "name": "band", "keys": [{ "frame": 0, "y": 676, "alpha": 0.6 }] },
         { "character": "credits", "name": "credits", "keys": [{ "frame": 0, "x": 640, "y": 698 }] },
-        { "character": "left", "name": "left", "keys": [{ "frame": 0, "x": 24, "y": 698 }] },
-        { "character": "right", "name": "right", "keys": [{ "frame": 0, "x": 1256, "y": 698 }] }
+        { "anchor": "left", "character": "left", "name": "left", "keys": [{ "frame": 0, "x": 24, "y": 698 }] },
+        { "anchor": "right", "character": "right", "name": "right", "keys": [{ "frame": 0, "x": 1256, "y": 698 }] }
       ],
       "scripts": { "0": "scripts/main.as" }
     }

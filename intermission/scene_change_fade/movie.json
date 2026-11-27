@@ -32,7 +32,7 @@
       },
       "layers": [
         {
-          "character": "black",
+          "anchor": "stretch", "character": "black",
           "keys": [
             {
               "frame": 10,

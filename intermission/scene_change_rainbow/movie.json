@@ -82,7 +82,7 @@
           "until": 130
         },
         {
-          "character": "cover",
+          "anchor": "stretch", "character": "cover",
           "keys": [
             {
               "frame": 50,
@@ -97,7 +97,7 @@
           "until": 81
         },
         {
-          "character": "cover",
+          "anchor": "stretch", "character": "cover",
           "keys": [
             {
               "frame": 130,

@@ -53,8 +53,8 @@
       "frames": 1,
       "scripts": { "0": "scripts/timer.as" },
       "layers": [
-        { "character": "song", "name": "song", "keys": [ { "frame": 0, "x": 976, "y": 28 } ] },
-        { "character": "face", "name": "face", "keys": [ { "frame": 0, "x": 1193, "y": 86 } ] }
+        { "anchor": "right", "character": "song", "name": "song", "keys": [ { "frame": 0, "x": 976, "y": 28 } ] },
+        { "anchor": "right", "character": "face", "name": "face", "keys": [ { "frame": 0, "x": 1193, "y": 86 } ] }
       ]
     }
   }

@@ -20,10 +20,10 @@
     "main": {
       "frames": 1,
       "layers": [
-        { "character": "ok", "name": "ok", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
-        { "character": "warn", "name": "warn", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
-        { "character": "off", "name": "off", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
-        { "character": "label", "name": "label", "keys": [{ "frame": 0, "x": 24, "y": 20 }] }
+        { "anchor": "left", "character": "ok", "name": "ok", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
+        { "anchor": "left", "character": "warn", "name": "warn", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
+        { "anchor": "left", "character": "off", "name": "off", "keys": [{ "frame": 0, "x": 24, "y": 20 }] },
+        { "anchor": "left", "character": "label", "name": "label", "keys": [{ "frame": 0, "x": 24, "y": 20 }] }
       ],
       "scripts": { "0": "scripts/main.as" }
     }

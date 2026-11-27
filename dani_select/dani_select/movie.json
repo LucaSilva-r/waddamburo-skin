@@ -82,7 +82,7 @@
       },
       "layers": [
         {
-          "character": "background",
+          "anchor": "stretch", "character": "background",
           "keys": [
             {
               "frame": 0

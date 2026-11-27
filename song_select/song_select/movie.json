@@ -230,7 +230,7 @@
       "scripts": { "0": "scripts/main.as" },
       "layers": [
         {
-          "character": "background",
+          "anchor": "stretch", "character": "background",
           "keys": [
             { "frame": 0, "x": 0, "y": 0 }
           ]
