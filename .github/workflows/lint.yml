@@ -1,0 +1,21 @@
+# The skin checked as the engine reads it (Waddamburo.App --lint-skin): scenes.json, every package's movie.json,
+# textures and scripts, preview scenarios. Errors fail the run; warnings are only printed.
+name: Lint
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: skin
+      # ponytail: the engine's staging branch has the lint until it reaches master; switch then.
+      - uses: actions/checkout@v7
+        with:
+          repository: LucaSilva-r/Waddamburo-public
+          ref: staging
+          path: engine
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: engine/global.json
+      - run: dotnet run --project engine/src/Waddamburo.App -c Release -- --lint-skin="$GITHUB_WORKSPACE/skin"

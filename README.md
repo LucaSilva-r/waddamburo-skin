@@ -26,6 +26,12 @@ ask of it (`Wd.get`, `Wd.on`, `Wd.request`) is listed in the engine's `src/Wadda
 - Or, in an engine checkout, edit `movies/` here and rebuild (the build copies it).
 - `Waddamburo.App --package=<folder>` opens one package in the viewer and reloads it on save.
 
+## Checking a skin
+
+`Waddamburo.App --lint-skin=<folder>` lists what the game would trip on (scenes.json, packages, missing textures,
+scripts that do not compile, names the engine does not give) and exits 1 on an error; this repository runs it on
+every push. The skin editor (`Waddamburo.App --skin`, or F7 in the game) shows the same list in its Problems tab.
+
 ## Licence
 
 MIT, as the engine.
