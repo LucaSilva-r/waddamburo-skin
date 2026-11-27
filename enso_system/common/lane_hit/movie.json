@@ -53,7 +53,7 @@
     },
     "light_red": {
       "texture": "light_red",
-      "rect": [
+      "slice": [24, 0, 24, 0], "rect": [
         -476,
         -65,
         952,
@@ -62,7 +62,7 @@
     },
     "light_cyan": {
       "texture": "light_cyan",
-      "rect": [
+      "slice": [24, 0, 24, 0], "rect": [
         -476,
         -65,
         952,
@@ -71,7 +71,7 @@
     },
     "tint_gogo": {
       "texture": "tint_gogo",
-      "rect": [
+      "slice": [24, 0, 24, 0], "rect": [
         -476,
         -65,
         952,
@@ -80,7 +80,7 @@
     },
     "tint_expert": {
       "texture": "tint_expert",
-      "rect": [
+      "slice": [24, 0, 24, 0], "rect": [
         -476,
         -65,
         952,
@@ -89,7 +89,7 @@
     },
     "tint_master": {
       "texture": "tint_master",
-      "rect": [
+      "slice": [24, 0, 24, 0], "rect": [
         -476,
         -65,
         952,
@@ -380,7 +380,7 @@
       },
       "layers": [
         {
-          "character": "expert",
+          "anchor": "stretch", "character": "expert",
           "name": "expert",
           "keys": [
             {
@@ -392,7 +392,7 @@
           ]
         },
         {
-          "character": "master",
+          "anchor": "stretch", "character": "master",
           "name": "master",
           "keys": [
             {
@@ -404,7 +404,7 @@
           ]
         },
         {
-          "character": "gogo",
+          "anchor": "stretch", "character": "gogo",
           "name": "gogo",
           "keys": [
             {
@@ -416,7 +416,7 @@
           ]
         },
         {
-          "character": "effect",
+          "anchor": "stretch", "character": "effect",
           "name": "effect",
           "keys": [
             {

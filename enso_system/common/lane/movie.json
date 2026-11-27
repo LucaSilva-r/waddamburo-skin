@@ -9,7 +9,7 @@
   "shapes": {
     "strip": {
       "texture": "strip",
-      "rect": [
+      "slice": [16, 0, 16, 0], "rect": [
         332,
         0,
         948,
@@ -22,7 +22,7 @@
       "frames": 1,
       "layers": [
         {
-          "character": "strip",
+          "anchor": "stretch", "character": "strip",
           "keys": [
             {
               "frame": 0
