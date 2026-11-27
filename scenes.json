@@ -27,7 +27,15 @@
     "dan-exit-cover": { "layers": [ { "movie": "intermission/scene_change_dani2", "role": "rainbow-transition" } ] },
     "dan-shutter": { "layers": [ { "movie": "intermission/dani_shutter", "role": "rainbow-transition" } ] },
     "gameplay": { "layers": [], "places": {
-      "gage_don_1p": { "x": -250, "y": 368 }
+      "action_result": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
+      "fukidashi_level_1p": { "x": 41.3, "y": 171, "scaleX": 0.9, "scaleY": 0.9 },
+      "gage_don_1p": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
+      "gage_fire_1p": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
+      "lane": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
+      "lane_hit": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
+      "lane_hit_effect": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
+      "lane_obi": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
+      "onp_kiseki_don_1p": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 }
     } }
   }
 }
