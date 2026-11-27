@@ -1,5 +1,6 @@
 // entry: the "Drumhead" main menu. The logo is the drum: it beats, ripples spread from it. A drum joins with its DON;
-// then the modes orbit the drum on a dial below it (rims turn it, DON decides).
+// then the modes orbit the drum on a dial below it (rims turn it, DON decides). Before that, "who's playing?": Guest and
+// the stored accounts as bubbles on the same dial (account.*; each account's avatar fills acct<i>/avatar).
 {
   "format": 2,
   "frameRate": 60,
@@ -7,24 +8,37 @@
   "textures": {
     "bg": "textures/bg.svg",
     "drum": "textures/drum.svg",
+    "ring170": "textures/ring170.svg",
+    "ring250": "textures/ring250.svg",
+    "ring360": "textures/ring360.svg",
+    "ring480": "textures/ring480.svg",
     "logo": "textures/logo.svg",
     "ripple": "textures/ripple.svg",
     "item": "textures/item.svg",
     "item_on": "textures/item_on.svg",
     "ka": "textures/ka.svg",
     "don": "textures/don.svg",
-    "bar": "textures/bar.svg"
+    "bar": "textures/bar.svg",
+    "mask": "textures/mask.svg",
+    "ring_on": "textures/ring_on.svg"
   },
   "shapes": {
     "bg": { "texture": "bg", "rect": [0, 0, 1280, 720] },
     "drum": { "texture": "drum", "rect": [-550, -550, 1100, 1100] },
+    "ring170": { "texture": "ring170", "rect": [-174, -174, 348, 348] },
+    "ring250": { "texture": "ring250", "rect": [-254, -254, 508, 508] },
+    "ring360": { "texture": "ring360", "rect": [-364, -364, 728, 728] },
+    "ring480": { "texture": "ring480", "rect": [-484, -484, 968, 968] },
     "logo": { "texture": "logo", "rect": [-120, -120, 240, 240] },
     "ripple": { "texture": "ripple", "rect": [-120, -120, 240, 240] },
     "item": { "texture": "item", "rect": [-50, -50, 100, 100] },
     "item_on": { "texture": "item_on", "rect": [-50, -50, 100, 100] },
     "ka": { "texture": "ka", "rect": [-11, -11, 22, 22] },
     "don": { "texture": "don", "rect": [-11, -11, 22, 22] },
-    "bar": { "texture": "bar", "rect": [0, 0, 1280, 52] }
+    "bar": { "texture": "bar", "rect": [0, 0, 1280, 52] },
+    "mask": { "texture": "mask", "rect": [-50, -50, 100, 100] },
+    "ring_on": { "texture": "ring_on", "rect": [-50, -50, 100, 100] },
+    "avatar": { "rect": [-39, -39, 78, 78] }
   },
   "texts": {
     "wordmark": { "rect": [-300, -16, 600, 32], "font": "barlow", "size": 20, "spacing": 12, "align": "center", "color": "#f3ebe8d0", "text": "WADDAMBURO" },
@@ -42,17 +56,42 @@
         { "character": "glyph", "name": "glyph", "keys": [ { "frame": 0 } ] }
       ]
     },
+    "face": {
+      "frames": 1,
+      "layers": [
+        { "character": "ring_on", "name": "hot", "keys": [ { "frame": 0 } ] },
+        { "character": "item", "name": "base", "keys": [ { "frame": 0 } ] },
+        { "character": "glyph", "name": "glyph", "keys": [ { "frame": 0 } ] },
+        { "character": "mask", "masks": 1, "keys": [ { "frame": 0 } ] },
+        { "character": "avatar", "name": "avatar", "keys": [ { "frame": 0 } ] }
+      ]
+    },
     "main": {
       "frames": 1,
       "layers": [
         { "anchor": "stretch", "character": "bg", "keys": [ { "frame": 0 } ] },
-        { "character": "drum", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
+        { "character": "drum", "keys": [ { "frame": 0, "x": 640, "y": 280, "alpha": 0.22 } ] },
+        { "character": "ring170", "name": "ring170", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
+        { "character": "ring250", "name": "ring250", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
+        { "character": "ring360", "name": "ring360", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
+        { "character": "ring480", "name": "ring480", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
         { "character": "ripple", "name": "ripple0", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
         { "character": "ripple", "name": "ripple1", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
         { "character": "logo", "name": "logo", "keys": [ { "frame": 0, "x": 640, "y": 280 } ] },
         { "character": "wordmark", "name": "wordmark", "keys": [ { "frame": 0, "x": 640, "y": 428 } ] },
         { "character": "orbit", "name": "i0", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
         { "character": "orbit", "name": "i1", "keys": [ { "frame": 0, "x": 765, "y": 492 } ] },
+        { "character": "face", "name": "guest", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct0", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct1", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct2", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct3", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct4", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct5", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct6", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct7", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct8", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
+        { "character": "face", "name": "acct9", "keys": [ { "frame": 0, "x": 640, "y": 530 } ] },
         { "character": "name", "name": "label", "keys": [ { "frame": 0, "x": 640, "y": 606 } ] },
         { "character": "desc", "name": "desc", "keys": [ { "frame": 0, "x": 640, "y": 640 } ] },
         { "anchor": "stretch", "character": "bar", "keys": [ { "frame": 0, "x": 0, "y": 668 } ] },

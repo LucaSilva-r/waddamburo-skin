@@ -1,7 +1,9 @@
-// The entry as the "Drumhead" main menu. A drum joins with its DON (player.join); a joined drum's DON opens the menu:
-// the modes orbit the logo on a dial below it, rims turn it, DON decides (session.start). The engine says who is in
-// (player.joined), the countdown (entry.timeLeft: at 0 the session starts as it is) and when the home player setup has
-// the drums (entry.setup). Each drum's hits come as drum.hit, heard per drum.
+// The entry as the "Drumhead" main menu. First "who's playing?" (account.picking): Guest and the stored accounts as
+// bubbles on a dial around the logo, rims turn it, DON picks (account.pick); the entry then starts again with that
+// player joined. Then a drum joins with its DON (player.join) and a joined drum's DON opens the modes on the same
+// dial, DON decides (session.start). The engine says who is in (player.joined), the countdown (entry.timeLeft: at 0
+// the session starts as it is) and when the home player setup has the drums (entry.setup). Each drum's hits come as
+// drum.hit, heard per drum.
 
 // ponytail: only the modes session.start knows; settings, replays and the rest need engine verbs first.
 var MODES = [
@@ -9,55 +11,99 @@ var MODES = [
     { glyph: "段", name: "Dan Dojo", desc: "Course exams, songs back to back", mode: "dan" }
 ];
 var ITEMS = [this.i0, this.i1];
+// Guest, then account 0, 1, ... (the engine fills acct<i>/avatar). ponytail: ten accounts shown at most.
+var FACES = [this.guest, this.acct0, this.acct1, this.acct2, this.acct3, this.acct4, this.acct5, this.acct6, this.acct7,
+    this.acct8, this.acct9];
 
 var CX = 640, CY = 280, RADIUS = 250, STEP = 32;   // the dial: centre (the logo), radius, degrees between modes
 var BEAT = 47;                                      // frames per pulse (154 BPM, every other beat)
+// The background rings stay still; on each pulse a front leaves the logo's edge and brightens them one after another,
+// inside out (one front a pulse, done before the next). Each ring's radius and how faint it is at rest (alpha).
+var RINGS = [{ clip: this.ring170, r: 170, a: 7 }, { clip: this.ring250, r: 250, a: 13 }, { clip: this.ring360, r: 360, a: 5 },
+    { clip: this.ring480, r: 480, a: 3.5 }];
+var FRONT_FROM = 120, FRONT_TO = 520, FRONT_FRAMES = 36;
 
 var self = this;
 var joined = [false, false];
 var setup = false;
-var choosing = false;          // the menu is up
+var choosing = false;          // the modes are up
 var mode = 0;
 var done = false;
 var frame = 0;
-var shown = 0;                 // 0 to 1: how far the dial has come out
+var shown = 0;                 // 0 to 1: how far the modes have come out
+var picking = false;           // who's playing? is up
+var picked = false;            // a face was chosen: waiting for its player to join
+var names = [];
+var faceCount = 1;             // Guest and the accounts
+var face = 0;                  // the face on the cursor (0 Guest)
+var defaulted = false;
+var faceShown = 0;
 
-// Each item's place on the dial, eased toward its target every frame.
-for (var i = 0; i < ITEMS.length; i++) {
-    ITEMS[i].glyph.text = MODES[i].glyph;
-    ITEMS[i].angle = 90;
-    ITEMS[i].size = 100;
-    ITEMS[i].lit = 0;
+function dial(item, angle) {
+    item.angle = angle;
+    item.size = 100;
+    item.lit = 0;
 }
 
-// Where a mode sits relative to the chosen one: 0 at the bottom, then alternately right and left.
-function offset(i) {
-    var n = MODES.length;
-    var off = ((i - mode) % n + n) % n;
+for (var i = 0; i < ITEMS.length; i++) {
+    ITEMS[i].glyph.text = MODES[i].glyph;
+    dial(ITEMS[i], 90);
+}
+for (var f = 0; f < FACES.length; f++) {
+    dial(FACES[f], 90);
+    FACES[f]._alpha = 0;
+}
+FACES[0].glyph.text = "客";
+
+// The first letter or digit of a name ("[LAWN] Red" gives L).
+function initial(text) {
+    for (var c = 0; c < text.length; c++) {
+        var ch = text.charAt(c);
+        if (" []()【】「」<>{}._-~*#@!?".indexOf(ch) < 0) {
+            return ch.toUpperCase();
+        }
+    }
+    return "";
+}
+
+// Where item i of n sits relative to the chosen one: 0 at the bottom, then alternately right and left.
+function offset(i, chosen, n) {
+    var off = ((i - chosen) % n + n) % n;
     if (off > n / 2) {
         off -= n;
     }
     return off;
 }
 
+function faceName(i) {
+    return i == 0 ? "Guest" : names[i - 1] == undefined ? "" : names[i - 1];
+}
+
 function refresh() {
-    if (choosing) {
+    var anyone = joined[0] || joined[1];
+    if (picking) {
+        self.label.text = faceName(face);
+        self.desc.text = "Who's playing?";
+        self.hintKa.text = "Ka · choose";
+        self.hintDon.text = "Don · play";
+        place(690);
+    } else if (choosing) {
         self.label.text = MODES[mode].name;
         self.desc.text = MODES[mode].desc;
         self.hintKa.text = "Ka · turn";
         self.hintDon.text = "Don · select";
         place(690);
     } else {
-        var anyone = joined[0] || joined[1];
-        self.label.text = setup ? "" : anyone ? "Hit DON to start" : "Hit DON to join";
-        self.desc.text = setup || anyone ? "" : "Each drum joins with its DON";
+        self.label.text = setup || picked ? "" : anyone ? "Hit DON to start" : "Hit DON to join";
+        self.desc.text = setup || anyone || picked ? "" : "Each drum joins with its DON";
         self.hintKa.text = "";
-        self.hintDon.text = setup ? "" : anyone ? "Don · start" : "Don · join";
+        self.hintDon.text = setup || picked ? "" : anyone ? "Don · start" : "Don · join";
         place(612);
     }
-    self.ka0._visible = choosing;
-    self.ka1._visible = choosing;
-    self.hintKa._visible = choosing;
+    var turning = picking || choosing;
+    self.ka0._visible = turning;
+    self.ka1._visible = turning;
+    self.hintKa._visible = turning;
     self.donChip._visible = self.hintDon.text != "";
 }
 
@@ -79,6 +125,22 @@ function start(name) {
     }
 }
 
+// Eases an item of a dial toward its place: off steps from the bottom, out (0 to 1) how far the dial has come out.
+function orbit(item, off, step, out) {
+    var far = Math.abs(off);
+    item.angle += (90 - off * step - item.angle) * 0.2;
+    item.size += ((far == 0 ? 100 : far == 1 ? 73 : 62) - item.size) * 0.2;
+    item.lit += ((far == 0 ? 100 : 0) - item.lit) * 0.25;
+    var a = item.angle * Math.PI / 180;
+    var radius = RADIUS * (0.55 + 0.45 * out);
+    item._x = CX + radius * Math.cos(a);
+    item._y = CY + radius * Math.sin(a);
+    item._xscale = item.size * (0.6 + 0.4 * out);
+    item._yscale = item._xscale;
+    item._alpha = (far == 0 ? 100 : far == 1 ? 90 : Math.max(25, 70 - far * 12)) * out;
+    item.hot._alpha = item.lit;
+}
+
 this.onEnterFrame = function() {
     frame++;
     // The drum beats: the logo swells on the beat and settles, two ripples take turns spreading out.
@@ -94,36 +156,71 @@ this.onEnterFrame = function() {
         ripples[r]._yscale = 100 + 130 * out;
         ripples[r]._alpha = 55 * (1 - p);
     }
+    var travel = (frame % BEAT) / FRONT_FRAMES;    // 0 to 1 while the front crosses; over 1 it has gone
+    var front = FRONT_FROM + (FRONT_TO - FRONT_FROM) * travel;
+    var strength = travel > 1 ? 0 : 1 - 0.5 * travel;
+    for (var k = 0; k < RINGS.length; k++) {
+        var ring = RINGS[k];
+        var gap = (front - ring.r) / 18;
+        ring.clip._alpha = ring.a * (1 + 3 * Math.exp(-gap * gap) * strength);
+    }
 
-    // The dial comes out of the drum when the menu opens.
-    shown += ((choosing ? 1 : 0) - shown) * 0.12;
+    // One dial at a time comes out of the drum: the faces while choosing who plays, then the modes.
+    faceShown += ((picking ? 1 : 0) - faceShown) * 0.12;
+    shown += ((choosing && !picking ? 1 : 0) - shown) * 0.12;
+    // Up to nine faces sit 40 degrees apart around the bottom; more spread around the whole drum.
+    var faceStep = Math.min(40, 360 / faceCount);
+    for (var f = 0; f < FACES.length; f++) {
+        if (f < faceCount) {
+            orbit(FACES[f], offset(f, face, faceCount), faceStep, faceShown);
+        } else {
+            FACES[f]._alpha = 0;
+        }
+    }
     for (var i = 0; i < ITEMS.length; i++) {
-        var item = ITEMS[i];
-        var off = offset(i);
-        var far = Math.abs(off);
-        item.angle += (90 - off * STEP - item.angle) * 0.2;
-        item.size += ((far == 0 ? 100 : far == 1 ? 73 : 59) - item.size) * 0.2;
-        item.lit += ((far == 0 ? 100 : 0) - item.lit) * 0.25;
-        var a = item.angle * Math.PI / 180;
-        var radius = RADIUS * (0.55 + 0.45 * shown);
-        item._x = CX + radius * Math.cos(a);
-        item._y = CY + radius * Math.sin(a);
-        item._xscale = item.size * (0.6 + 0.4 * shown);
-        item._yscale = item._xscale;
-        item._alpha = (far == 0 ? 100 : far == 1 ? 90 : 50) * shown;
-        item.hot._alpha = item.lit;
+        orbit(ITEMS[i], offset(i, mode, MODES.length), STEP, shown);
     }
 };
 
+Wd.on("account.picking", function(value) {
+    picking = value == true;
+    refresh();
+});
+Wd.on("account.count", function(value) {
+    faceCount = Math.min(FACES.length, (value == undefined ? 0 : value) + 1);
+    refresh();
+});
+Wd.on("account.name", function(index, value) {
+    names[index] = value;
+    var slot = FACES[index + 1];
+    if (slot != undefined) {
+        slot.glyph.text = value == undefined ? "" : initial("" + value);
+    }
+    refresh();
+});
+// The cursor starts on the default account, once.
+Wd.on("account.default", function(value) {
+    if (!defaulted && value != undefined) {
+        defaulted = true;
+        face = Math.min(value + 1, faceCount - 1);
+        refresh();
+    }
+});
+
 Wd.on("player.joined", function(isIn) {
     joined[0] = isIn == true;
+    // In from who's playing? (or the entry started with them in): straight to the modes.
+    if (joined[0] && (picked || frame < 30) && !setup) {
+        picked = false;
+        chooseMode();
+    }
     refresh();
 }, 1);
 Wd.on("player.joined", function(isIn) {
     joined[1] = isIn == true;
     refresh();
 }, 2);
-// The home setup closes on who plays: straight to the menu.
+// The home setup closes on who plays: straight to the modes.
 Wd.on("entry.setup", function(open) {
     var closed = setup && open != true;
     setup = open == true;
@@ -138,9 +235,25 @@ Wd.on("entry.timeLeft", function(left) {
     }
 });
 
-// A hit of drum d (0 left, 1 right): DON joins, then opens the menu, then decides; a joined drum's rims turn the dial.
+// A hit of drum d (0 left, 1 right): while choosing who plays, rims turn and DON picks; then DON joins, opens the modes
+// and decides, a joined drum's rims turning them.
 function hit(d, side, part) {
-    if (done || setup) {
+    if (done || setup || picked) {
+        return;
+    }
+    if (picking) {
+        if (part == "don") {
+            if (Wd.request("account.pick", face - 1)) {
+                picked = true;
+                picking = false;
+                // The chosen player takes the left drum; player.joined then opens the modes.
+                Wd.request("player.join", 1);
+                refresh();
+            }
+        } else {
+            face = (face + (side == "left" ? faceCount - 1 : 1)) % faceCount;
+            refresh();
+        }
         return;
     }
     if (part == "don") {
