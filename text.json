@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "fonts": {},
+  "styles": {
+    "style": {
+      "size": 32,
+      "layers": [
+        {
+          "grow": 8,
+          "color": "#000000"
+        },
+        {
+          "grow": 3.1,
+          "offset": [
+            -1.9,
+            -3.7
+          ],
+          "color": "#ffffff"
+        },
+        {
+          "grow": 4,
+          "color": "#e00000"
+        },
+        {
+          "color": "#ffffff"
+        }
+      ]
+    }
+  }
+}

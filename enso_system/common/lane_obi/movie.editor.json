@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "assets": {
+    "50e662c3d3b94f1c996d5973a7260e9d": { "group": "textures", "name": "box", "folder": "" },
+    "68e3c2b849654179a3a60247e89cc2de": { "group": "textures", "name": "band", "folder": "" },
+    "606677b2294547038afdd6280ddd80f1": { "group": "textures", "name": "don_left", "folder": "" },
+    "e2559e1726e84957a05df06345bc1487": { "group": "textures", "name": "don_right", "folder": "" },
+    "6a302085f0aa4945abe65a465ddcd046": { "group": "textures", "name": "ka_left", "folder": "" },
+    "351e55e28cbc4de48351cf2ed368a458": { "group": "textures", "name": "ka_right", "folder": "" },
+    "c3d76119130047c6ae0f8913fa49a85e": { "group": "shapes", "name": "box", "folder": "" },
+    "fa4c9cb1f5c44bf795779707ddad8e7c": { "group": "shapes", "name": "band", "folder": "" },
+    "4ba4cd5f597e4590b0d1495f1e7d75f0": { "group": "shapes", "name": "don_left_lit", "folder": "" },
+    "4caed5d5f0b74cf2b0b5bfdc98f187cf": { "group": "shapes", "name": "don_right_lit", "folder": "" },
+    "d1b4d11a685a48f8ae6e711cc43aaa88": { "group": "shapes", "name": "ka_left_lit", "folder": "" },
+    "2f8bc86881e846cc850025557c3e0d6e": { "group": "shapes", "name": "ka_right_lit", "folder": "" },
+    "9a30f86cad2249d791d834943f7e06dd": { "group": "texts", "name": "score", "folder": "" },
+    "1912419f283c4998b14071eab7463434": { "group": "texts", "name": "combo", "folder": "" },
+    "1a44222f83ff4edd8dbddf6ababcc454": { "group": "sprites", "name": "main", "folder": "" },
+    "fbcd751c21d84cb9802bec77eba9239a": { "group": "sprites", "name": "don_left", "folder": "" },
+    "bfb4ff775b7047c3a43de1b8f8106edb": { "group": "sprites", "name": "don_right", "folder": "" },
+    "8eac69d0b6844b1f856a82d5530c93ac": { "group": "sprites", "name": "ka_left", "folder": "" },
+    "cfe008e63a8949048cecfa6cf8736b9f": { "group": "sprites", "name": "ka_right", "folder": "" }
+  },
+  "folders": {}
+}

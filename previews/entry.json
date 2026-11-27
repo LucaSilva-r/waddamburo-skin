@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "scenarios": [
+    {
+      "name": "Scenario 1",
+      "state": {
+        "player.name@1": "Don-chan"
+      },
+      "lists": {},
+      "events": []
+    }
+  ]
+}

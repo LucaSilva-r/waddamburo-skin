@@ -1,4 +1,3 @@
-// lane_obi: the band left of the lane. Score and combo come from the provider (Wd); the rest is still a skeleton.
 {
   "format": 2,
   "frameRate": 60,
@@ -12,60 +11,12 @@
     "ka_right": "textures/ka_right.svg"
   },
   "shapes": {
-    "box": {
-      "texture": "box",
-      "rect": [
-        -32,
-        -32,
-        64,
-        64
-      ]
-    },
-    "band": {
-      "texture": "band",
-      "rect": [
-        -248,
-        0,
-        580,
-        176
-      ]
-    },
-    "don_left_lit": {
-      "texture": "don_left",
-      "rect": [
-        -58,
-        -58,
-        116,
-        116
-      ]
-    },
-    "don_right_lit": {
-      "texture": "don_right",
-      "rect": [
-        -58,
-        -58,
-        116,
-        116
-      ]
-    },
-    "ka_left_lit": {
-      "texture": "ka_left",
-      "rect": [
-        -58,
-        -58,
-        116,
-        116
-      ]
-    },
-    "ka_right_lit": {
-      "texture": "ka_right",
-      "rect": [
-        -58,
-        -58,
-        116,
-        116
-      ]
-    }
+    "box": { "texture": "box", "rect": [-32, -32, 64, 64] },
+    "band": { "texture": "band", "rect": [-248, 0, 580, 176] },
+    "don_left_lit": { "texture": "don_left", "rect": [-58, -58, 116, 116] },
+    "don_right_lit": { "texture": "don_right", "rect": [-58, -58, 116, 116] },
+    "ka_left_lit": { "texture": "ka_left", "rect": [-58, -58, 116, 116] },
+    "ka_right_lit": { "texture": "ka_right", "rect": [-58, -58, 116, 116] }
   },
   "sprites": {
     "main": {
@@ -74,71 +25,49 @@
         {
           "character": "band",
           "keys": [
-            {
-              "frame": 0
-            }
+            { "frame": 0 }
           ]
         },
         {
           "character": "score",
           "name": "score",
           "keys": [
-            {
-              "frame": 0
-            }
+            { "frame": 0, "x": -172.113, "y": 3 }
           ]
         },
         {
           "character": "don_left",
           "name": "don_left",
           "keys": [
-            {
-              "frame": 0,
-              "x": 230,
-              "y": 71
-            }
+            { "frame": 0, "x": 230, "y": 71 }
           ]
         },
         {
           "character": "don_right",
           "name": "don_right",
           "keys": [
-            {
-              "frame": 0,
-              "x": 230,
-              "y": 71
-            }
+            { "frame": 0, "x": 230, "y": 71 }
           ]
         },
         {
           "character": "ka_left",
           "name": "ka_left",
           "keys": [
-            {
-              "frame": 0,
-              "x": 230,
-              "y": 71
-            }
+            { "frame": 0, "x": 230, "y": 71 }
           ]
         },
         {
           "character": "ka_right",
           "name": "ka_right",
           "keys": [
-            {
-              "frame": 0,
-              "x": 230,
-              "y": 71
-            }
+            { "frame": 0, "x": 230, "y": 71 }
           ]
         },
         {
           "character": "combo",
           "name": "combo",
           "keys": [
-            {
-              "frame": 0
-            }
+            { "frame": 0 }
           ]
         }
       ],
@@ -151,14 +80,7 @@
         "50": "scripts/stop.as",
         "60": "scripts/stop.as"
       },
-      "labels": {
-        "normal": 1,
-        "in": 11,
-        "fever": 21,
-        "out": 31,
-        "tokkun_auto_off": 41,
-        "tokkun_auto_on": 51
-      }
+      "labels": { "normal": 1, "in": 11, "fever": 21, "out": 31, "tokkun_auto_off": 41, "tokkun_auto_on": 51 }
     },
     "don_left": {
       "frames": 8,
@@ -166,22 +88,13 @@
         {
           "character": "don_left_lit",
           "keys": [
-            {
-              "frame": 1,
-              "alpha": 1
-            },
-            {
-              "frame": 6,
-              "alpha": 0
-            }
+            { "frame": 1, "alpha": 1 },
+            { "frame": 6, "alpha": 0 }
           ],
           "until": 7
         }
       ],
-      "scripts": {
-        "0": "scripts/stop.as",
-        "7": "scripts/stop.as"
-      }
+      "scripts": { "0": "scripts/stop.as", "7": "scripts/stop.as" }
     },
     "don_right": {
       "frames": 8,
@@ -189,22 +102,13 @@
         {
           "character": "don_right_lit",
           "keys": [
-            {
-              "frame": 1,
-              "alpha": 1
-            },
-            {
-              "frame": 6,
-              "alpha": 0
-            }
+            { "frame": 1, "alpha": 1 },
+            { "frame": 6, "alpha": 0 }
           ],
           "until": 7
         }
       ],
-      "scripts": {
-        "0": "scripts/stop.as",
-        "7": "scripts/stop.as"
-      }
+      "scripts": { "0": "scripts/stop.as", "7": "scripts/stop.as" }
     },
     "ka_left": {
       "frames": 8,
@@ -212,22 +116,13 @@
         {
           "character": "ka_left_lit",
           "keys": [
-            {
-              "frame": 1,
-              "alpha": 1
-            },
-            {
-              "frame": 6,
-              "alpha": 0
-            }
+            { "frame": 1, "alpha": 1 },
+            { "frame": 6, "alpha": 0 }
           ],
           "until": 7
         }
       ],
-      "scripts": {
-        "0": "scripts/stop.as",
-        "7": "scripts/stop.as"
-      }
+      "scripts": { "0": "scripts/stop.as", "7": "scripts/stop.as" }
     },
     "ka_right": {
       "frames": 8,
@@ -235,46 +130,17 @@
         {
           "character": "ka_right_lit",
           "keys": [
-            {
-              "frame": 1,
-              "alpha": 1
-            },
-            {
-              "frame": 6,
-              "alpha": 0
-            }
+            { "frame": 1, "alpha": 1 },
+            { "frame": 6, "alpha": 0 }
           ],
           "until": 7
         }
       ],
-      "scripts": {
-        "0": "scripts/stop.as",
-        "7": "scripts/stop.as"
-      }
+      "scripts": { "0": "scripts/stop.as", "7": "scripts/stop.as" }
     }
   },
   "texts": {
-    "score": {
-      "rect": [
-        -230,
-        48,
-        360,
-        46
-      ],
-      "size": 36,
-      "align": "right",
-      "color": "#ffffff"
-    },
-    "combo": {
-      "rect": [
-        170,
-        45,
-        120,
-        52
-      ],
-      "size": 40,
-      "align": "center",
-      "color": "#3a2a20"
-    }
+    "score": { "rect": [-30, 48, 360, 46], "size": 36, "align": "right", "color": "#ffffff" },
+    "combo": { "rect": [170, 45, 120, 52], "size": 40, "align": "center", "color": "#3a2a20" }
   }
 }

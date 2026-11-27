@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "assets": {
+    "55a7301af8594c29b894280828b9fac9": { "group": "textures", "name": "bg", "folder": "" },
+    "583668d81a8243f79c50a00643137015": { "group": "textures", "name": "panel", "folder": "" },
+    "9d69852ddf2b4bc79b6b899ded704a10": { "group": "shapes", "name": "bg", "folder": "" },
+    "e0d0d12bbf1443bf87671f6863cf47b2": { "group": "shapes", "name": "panel", "folder": "" },
+    "4d4d30617bca470cb9a7bc4eb35725e1": { "group": "texts", "name": "heading", "folder": "" },
+    "8b5cfb92872c4b3c862c788edecefb6f": { "group": "texts", "name": "side", "folder": "" },
+    "6de70800cf154d448fbc487f9083ebee": { "group": "texts", "name": "state", "folder": "" },
+    "09b3a728221547ffab65a028ca121c17": { "group": "texts", "name": "hint", "folder": "" },
+    "947cd56f8194401d8b8ddb636895366e": { "group": "sprites", "name": "player", "folder": "" },
+    "abb2516207d44159a4cb94edee3899d2": { "group": "sprites", "name": "main", "folder": "" }
+  },
+  "folders": {}
+}

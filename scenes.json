@@ -25,6 +25,9 @@
     "fade": { "layers": [ { "movie": "intermission/scene_change_fade", "role": "rainbow-transition" } ] },
     "dan-cover": { "layers": [ { "movie": "intermission/scene_change_dani1", "role": "rainbow-transition" } ] },
     "dan-exit-cover": { "layers": [ { "movie": "intermission/scene_change_dani2", "role": "rainbow-transition" } ] },
-    "dan-shutter": { "layers": [ { "movie": "intermission/dani_shutter", "role": "rainbow-transition" } ] }
+    "dan-shutter": { "layers": [ { "movie": "intermission/dani_shutter", "role": "rainbow-transition" } ] },
+    "gameplay": { "layers": [], "places": {
+      "gage_don_1p": { "x": -250, "y": 368 }
+    } }
   }
 }
