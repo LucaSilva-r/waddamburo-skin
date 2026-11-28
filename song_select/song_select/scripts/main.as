@@ -78,6 +78,59 @@ var choice = 3;             // the crest under the drum in course mode; -1 the b
 // The drum this frame (the intro moves it): centre, drumhead and rim radii, 0 to 1 how far in.
 var drumX = FROM_X, drumY = FROM_Y, headR = FROM_HEAD, rimR = FROM_RIM, inward = 0;
 
+// Screen shapes: the drum and its wheel hold the stage's left edge, the panel its right one (anchored in movie.json).
+// Narrower than 16:9 (to 4:3) the drum goes further left and the wheel and the panel draw smaller.
+var stageWidth = 1280;
+var narrow = 0;             // 0 at 16:9 and wider, 1 at 4:3
+var panelScale = 1;
+var placedScale = -1;       // the panel scale the fixed panel parts were last placed for
+
+function readStage() {
+    var width = Wd.get("stage.width");
+    stageWidth = width == undefined ? 1280 : width;
+    narrow = Math.max(0, Math.min(1, (1280 - stageWidth) / 320));
+    panelScale = 1 - 0.15 * narrow;
+}
+
+// Where the drum's centre goes: its place on a 16:9 screen, kept from the stage's left edge (movies are drawn in the
+// middle of the stage, so a wider one has its left edge left of 0).
+function homeX() {
+    return CX - (stageWidth - 1280) / 2 - 150 * narrow;
+}
+
+// The panel is drawn smaller about its top right corner on a narrow stage.
+function sx(x) {
+    return 1248 - (1248 - x) * panelScale;
+}
+
+function sy(y) {
+    return 96 + (y - 96) * panelScale;
+}
+
+function panelPart(clip, x, y, scale) {
+    clip._x = sx(x);
+    clip._y = sy(y);
+    clip._xscale = scale * panelScale;
+    clip._yscale = clip._xscale;
+}
+
+// The panel's fixed parts, again when the stage's shape changed.
+function placePanel() {
+    if (placedScale == panelScale) {
+        return;
+    }
+    placedScale = panelScale;
+    panelPart(self.courseName, 848, 346, 100);
+    for (var p = 0; p < 10; p++) {
+        panelPart(self["pip" + p], 950 + 23 * p, 346, 100);
+    }
+    panelPart(self.sRule, 848, 384, 100);
+    panelPart(self.sLabel, 848, 410, 100);
+    panelPart(self.r0, 848, 446, 100);
+    panelPart(self.r1, 848, 480, 100);
+    panelPart(self.r2, 848, 514, 100);
+}
+
 // ---- helpers --------------------------------------------------------------------------------------------------------
 
 function setText(field, text) {
@@ -263,6 +316,10 @@ function dress(p, selected) {
         setText(c.bsub, sub);
     }
     c._visible = true;
+    // Its row's values were not given yet (they come a frame after the window moves): dress it again next frame.
+    if (Wd.get("row.title", r) == undefined) {
+        p.look = -1;
+    }
 }
 
 function bind(r, s, alpha, out, selected) {
@@ -363,7 +420,7 @@ function place(c, s, out) {
     c._x = drumX + radius * Math.cos(a);
     c._y = drumY + radius * Math.sin(a);
     c._rotation = a * 180 / Math.PI;
-    var k = 0.55 + 0.45 * inward;
+    var k = (0.55 + 0.45 * inward) * (1 - 0.15 * narrow);
     c._xscale = k * 100;
     c._yscale = k * 100;
 }
@@ -449,7 +506,7 @@ function layout() {
 function drum() {
     var e = ease(Math.min(1, frame / INTRO));
     inward = e;
-    drumX = FROM_X + (CX - FROM_X) * e;
+    drumX = FROM_X + (homeX() - FROM_X) * e;
     drumY = FROM_Y + (CY - FROM_Y) * e;
     headR = FROM_HEAD + (HEAD - FROM_HEAD) * e;
     rimR = FROM_RIM + (RIM - FROM_RIM) * e;
@@ -473,7 +530,7 @@ function drum() {
     logo._yscale = logo._xscale;
     logo._alpha = Math.max(0, 1 - e * 2.2) * 100;
 
-    self.glyph._x = drumX + 210 * e;
+    self.glyph._x = drumX + (210 + 150 * narrow) * e; // where it shows at 16:9, the drum gone further left or not
     self.glyph._y = drumY;
     self.glyph._alpha = Math.max(0, e * 2 - 1) * 100;
 
@@ -482,6 +539,7 @@ function drum() {
     self.glow._y = drumY;
     self.glow._alpha = 22 * (1 - e);
     tint(self.wash, genreRgbNow, 0.28 * e);
+    self.wash._x = drumX;
 
     for (var k = 0; k < RINGS.length; k++) {
         var ring = RINGS[k];
@@ -558,7 +616,7 @@ function details() {
     detailAlpha = 1 + (detailAlpha - 1) * 0.8;
     detailX = 848 + (detailX - 848) * 0.82;
     detail._alpha = detailAlpha * shownIn * 100;
-    detail._x = detailX + 40 * (1 - shownIn);
+    panelPart(detail, detailX + 40 * (1 - shownIn), 96, 100);
     self.genre._alpha = shownIn * 100;
 
     // The crests: each course's level; the shown course filled. In course mode the drum's crest has a ka-blue halo
@@ -575,9 +633,10 @@ function details() {
         var picked = mode == "course" && i == choice;
         tint(crest.halo, picked ? KA : COURSE_RGB[i], picked ? 0.35 : on ? 0.2 : 0);
         var scale = on ? 100 : 82;
-        crest._xscale += (scale - crest._xscale) * 0.3;
-        crest._yscale = crest._xscale;
-        crest._x += ((mode == "course" ? 952 : 882) + i * 70 - crest._x) * 0.3;
+        crest.size = crest.size == undefined ? scale : crest.size + (scale - crest.size) * 0.3;
+        var homeCrest = (mode == "course" ? 952 : 882) + i * 70;
+        crest.home = crest.home == undefined ? homeCrest : crest.home + (homeCrest - crest.home) * 0.3;
+        panelPart(crest, crest.home, 250, crest.size);
         crest._alpha = (v == undefined ? 30 : 100) * shownIn;
     }
     var back = self.back;
@@ -586,8 +645,7 @@ function details() {
     tint(back.disc, SURFACE);
     tint(back.ring, WHITE, 0.3);
     tint(back.halo, KA, mode == "course" && choice == -1 ? 0.35 : 0);
-    back._xscale = 82;
-    back._yscale = 82;
+    panelPart(back, 882, 250, 82);
     back._alpha += ((mode == "course" ? 100 : 0) - back._alpha) * 0.3;
 
     var lv = onSong ? levels[course] : undefined;
@@ -767,6 +825,8 @@ function hints() {
 
 this.onEnterFrame = function() {
     frame++;
+    readStage();
+    placePanel();
     if (!courseTold) {
         courseTold = Wd.request("select.course", COURSES[course]);
     }
@@ -802,5 +862,6 @@ this.onEnterFrame = function() {
 
 detail._alpha = 0;
 this.back._alpha = 0;
+readStage();
 drum();
 stop();
