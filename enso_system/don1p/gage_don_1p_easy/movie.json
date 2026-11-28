@@ -11,7 +11,8 @@
     "gold": "textures/gold.svg",
     "ticks": "textures/ticks.svg",
     "soul": "textures/soul.svg",
-    "soul_lit": "textures/soul_lit.svg"
+    "soul_lit": "textures/soul_lit.svg",
+    "clip": "textures/clip.svg"
   },
   "shapes": {
     "box": {
@@ -85,6 +86,15 @@
         40,
         40
       ]
+    },
+    "clip": {
+      "texture": "clip",
+      "rect": [
+        0,
+        0,
+        776,
+        24
+      ]
     }
   },
   "sprites": {
@@ -98,6 +108,18 @@
               "frame": 0,
               "x": 250,
               "y": -131
+            }
+          ]
+        },
+        {
+          "character": "clip",
+          "name": "clip",
+          "masks": 3,
+          "keys": [
+            {
+              "frame": 0,
+              "x": 252,
+              "y": -129
             }
           ]
         },
