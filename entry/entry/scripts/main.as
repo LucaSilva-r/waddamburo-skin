@@ -168,19 +168,23 @@ this.onEnterFrame = function() {
         }
     }
     // The drum beats: the logo swells on the beat and settles, two ripples take turns spreading out.
-    var beat = (frame % BEAT) / BEAT;
+    // Beats so far: the playing song's (music.beat) while one plays, else a steady pulse of BEAT frames.
+    var music = Wd.get("music.beat");
+    var beats = music != undefined ? music : frame / BEAT;
+    var beat = beats - Math.floor(beats);
     var swell = 100 + 3.5 * Math.max(0, 1 - beat / 0.35) * calm;
     self.logo._xscale = swell;
     self.logo._yscale = swell;
     var ripples = [self.ripple0, self.ripple1];
     for (var r = 0; r < 2; r++) {
-        var p = ((frame + r * BEAT) % (BEAT * 2)) / (BEAT * 2);
+        var p = (beats + r) / 2;
+        p -= Math.floor(p);
         var out = 1 - Math.pow(1 - p, 3);
         ripples[r]._xscale = 100 + 130 * out;
         ripples[r]._yscale = 100 + 130 * out;
         ripples[r]._alpha = 55 * (1 - p) * calm;
     }
-    var travel = (frame % BEAT) / FRONT_FRAMES;    // 0 to 1 while the front crosses; over 1 it has gone
+    var travel = beat * BEAT / FRONT_FRAMES;    // 0 to 1 while the front crosses; over 1 it has gone
     var front = FRONT_FROM + (FRONT_TO - FRONT_FROM) * travel;
     var strength = (travel > 1 ? 0 : 1 - 0.5 * travel) * calm;
     for (var k = 0; k < RINGS.length; k++) {

@@ -536,6 +536,12 @@ function layout() {
 
 // ---- the drum -------------------------------------------------------------------------------------------------------
 
+// Beats so far: the previewed song's (music.beat) while one plays, else a steady pulse of BEAT frames.
+function beatCount() {
+    var music = Wd.get("music.beat");
+    return music != undefined ? music : frame / BEAT;
+}
+
 function drum() {
     var e = ease(Math.min(1, frame / INTRO));
     inward = e;
@@ -545,7 +551,8 @@ function drum() {
     rimR = FROM_RIM + (RIM - FROM_RIM) * e;
 
     genreRgbNow = mix(genreRgbNow, genreTo, 0.12);
-    var beat = (frame % BEAT) / BEAT;
+    var beats = beatCount();
+    var beat = beats - Math.floor(beats);
     var swell = 1 + 0.012 * Math.max(0, 1 - beat / 0.35);
 
     var head = self.head;
@@ -590,7 +597,8 @@ function drum() {
     // Two ripples take turns leaving the drumhead's edge, as the entry's leave its logo.
     var ripples = [self.ripple0, self.ripple1];
     for (var r = 0; r < 2; r++) {
-        var p = ((frame + r * BEAT) % (BEAT * 2)) / (BEAT * 2);
+        var p = (beats + r) / 2;
+        p -= Math.floor(p);
         var out = 1 - Math.pow(1 - p, 3);
         var clipR = ripples[r];
         clipR._x = drumX;
