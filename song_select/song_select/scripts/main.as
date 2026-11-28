@@ -41,6 +41,7 @@ var WHITE = [243, 235, 232];
 var MUTED = [179, 165, 166];
 var SURFACE = [27, 21, 23];
 var KA = [66, 169, 207];
+var ENTRY_RED = [214, 34, 43];  // the entry's ripples, which the wheel's take over
 // Genre colours: a folder's name picks one by a word in it, else by its letters.
 var GENRES = [
     { words: ["vocaloid", "ボーカロイド", "ボカロ"], rgb: [47, 181, 172] },
@@ -85,12 +86,24 @@ function setText(field, text) {
     }
 }
 
+// A clip keeps the tint it was last given: most are the same frame after frame, and each new one is an object.
 function tint(clip, rgb, alpha) {
-    clip.transform.colorTransform = new flash.geom.ColorTransform(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255,
-        alpha == undefined ? 1 : alpha, 0, 0, 0, 0);
+    var a = alpha == undefined ? 1 : alpha;
+    if (clip.tintR == rgb[0] && clip.tintG == rgb[1] && clip.tintB == rgb[2] && clip.tintA == a) {
+        return;
+    }
+    clip.tintR = rgb[0];
+    clip.tintG = rgb[1];
+    clip.tintB = rgb[2];
+    clip.tintA = a;
+    clip.transform.colorTransform = new flash.geom.ColorTransform(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, a, 0, 0, 0, 0);
 }
 
+// a toward b by k; b itself once within half a level (the drum's colour then stops changing).
 function mix(a, b, k) {
+    if (Math.abs(a[0] - b[0]) < 0.5 && Math.abs(a[1] - b[1]) < 0.5 && Math.abs(a[2] - b[2]) < 0.5) {
+        return b;
+    }
     return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 }
 
@@ -490,7 +503,9 @@ function drum() {
         clipR._y = drumY;
         clipR._xscale = headR / HEAD * (1 + (0.32 + 0.98 * (1 - e)) * out) * 100;
         clipR._yscale = clipR._xscale;
-        tint(clipR, mix([214, 34, 43], genreRgbNow, e), 0.55 * (1 - p) * e);
+        // The colour changes only with the genre (and during the intro); the fade is the clip's own alpha.
+        tint(clipR, e >= 1 ? genreRgbNow : mix(ENTRY_RED, genreRgbNow, e));
+        clipR._alpha = 55 * (1 - p) * e;
     }
 }
 
