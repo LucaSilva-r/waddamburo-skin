@@ -33,14 +33,12 @@ var RINGS = [
 ];
 
 var COURSES = ["easy", "normal", "hard", "oni", "ura"];
-var COURSE_JA = ["かんたん", "ふつう", "むずかしい", "おに", "おに 裏"];
 var COURSE_EN = ["Easy", "Normal", "Hard", "Oni", "Ura"];
 var COURSE_GLYPH = ["易", "普", "難", "鬼", "裏"];
 var COURSE_RGB = [[240, 138, 42], [124, 191, 58], [74, 143, 214], [224, 54, 122], [138, 82, 217]];
 var WHITE = [243, 235, 232];
 var MUTED = [179, 165, 166];
 var SURFACE = [27, 21, 23];
-var KA = [66, 169, 207];
 var ENTRY_RED = [214, 34, 43];  // the entry's ripples, which the wheel's take over
 // Genre colours: a folder's name picks one by a word in it, else by its letters.
 var GENRES = [
@@ -657,8 +655,8 @@ function details() {
     panelPart(detail, detailX + 40 * (1 - shownIn), 96, 100);
     self.genre._alpha = shownIn * 100;
 
-    // The crests: each course's level; the shown course filled. In course mode the drum's crest has a ka-blue halo
-    // and they make room for the back crest.
+    // The crests: each course's level; the shown course filled. In course mode the drum's crest has a stronger halo in
+    // its colour and they make room for the back crest.
     var onSong = levels != undefined;
     for (var i = 0; i < 5; i++) {
         var crest = self["c" + i];
@@ -669,7 +667,7 @@ function details() {
         tint(crest.disc, on ? COURSE_RGB[i] : SURFACE);
         tint(crest.ring, COURSE_RGB[i], on ? 1 : 0.55);
         var picked = mode == "course" && i == choice;
-        tint(crest.halo, picked ? KA : COURSE_RGB[i], picked ? 0.35 : on ? 0.2 : 0);
+        tint(crest.halo, COURSE_RGB[i], picked ? 0.4 : on ? 0.2 : 0);
         var scale = on ? 100 : 82;
         crest.size = crest.size == undefined ? scale : crest.size + (scale - crest.size) * 0.3;
         var homeCrest = (mode == "course" ? 952 : 882) + i * 70;
@@ -682,12 +680,12 @@ function details() {
     setText(back.level, "");
     tint(back.disc, SURFACE);
     tint(back.ring, WHITE, 0.3);
-    tint(back.halo, KA, mode == "course" && choice == -1 ? 0.35 : 0);
+    tint(back.halo, WHITE, mode == "course" && choice == -1 ? 0.3 : 0);
     panelPart(back, 882, 250, 82);
     back._alpha += ((mode == "course" ? 100 : 0) - back._alpha) * 0.3;
 
     var lv = onSong ? levels[course] : undefined;
-    setText(self.courseName, onSong ? COURSE_JA[course] : "");
+    setText(self.courseName, onSong ? COURSE_EN[course] : "");
     for (var p = 0; p < 10; p++) {
         var pip = self["pip" + p];
         pip._visible = onSong;
