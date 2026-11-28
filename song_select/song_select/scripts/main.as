@@ -37,6 +37,13 @@ var COURSE_EN = ["Easy", "Normal", "Hard", "Oni", "Ura"];
 var COURSE_GLYPH = ["易", "普", "難", "鬼", "裏"];
 var COURSE_RGB = [[240, 138, 42], [124, 191, 58], [74, 143, 214], [224, 54, 122], [138, 82, 217]];
 var WHITE = [243, 235, 232];
+// best.crown's tags: played but not cleared, cleared, full combo, all GOOD.
+var CROWNS = {
+    none: { text: "NOT CLEARED", rgb: [243, 235, 232], a: 0.12 },
+    clear: { text: "CLEAR", rgb: [150, 160, 178], a: 0.55 },
+    fullCombo: { text: "FULL COMBO", rgb: [214, 156, 40], a: 0.85 },
+    dondaful: { text: "DONDERFUL", rgb: [60, 190, 220], a: 0.85 }
+};
 var MUTED = [179, 165, 166];
 var SURFACE = [27, 21, 23];
 var ENTRY_RED = [214, 34, 43];  // the entry's ripples, which the wheel's take over
@@ -122,11 +129,12 @@ function placePanel() {
     for (var p = 0; p < 10; p++) {
         panelPart(self["pip" + p], 950 + 23 * p, 346, 100);
     }
-    panelPart(self.sRule, 848, 384, 100);
-    panelPart(self.sLabel, 848, 410, 100);
-    panelPart(self.r0, 848, 446, 100);
-    panelPart(self.r1, 848, 480, 100);
-    panelPart(self.r2, 848, 514, 100);
+    panelPart(self.best, 848, 388, 100);
+    panelPart(self.sRule, 848, 420, 100);
+    panelPart(self.sLabel, 848, 446, 100);
+    panelPart(self.r0, 848, 482, 100);
+    panelPart(self.r1, 848, 516, 100);
+    panelPart(self.r2, 848, 550, 100);
 }
 
 // ---- helpers --------------------------------------------------------------------------------------------------------
@@ -701,10 +709,25 @@ function details() {
         pip._alpha = shownIn * 100;
     }
 
-    // The online top three for the shown course.
-    var ranks = Wd.get("scores.count");
+    // The player's own best on the shown course: score and crown (the first joined drum's).
     var kindNow = Wd.get("selected.kind");
     var scored = kindNow == "song" || kindNow == "chart";
+    var me = Wd.get("player.joined", 1) == false && Wd.get("player.joined", 2) == true ? 2 : 1;
+    var bestScore = Wd.get("best.score", me);
+    var crown = CROWNS[Wd.get("best.crown", me)];
+    var best = self.best;
+    best._visible = scored;
+    best._alpha = shownIn * 100;
+    setText(best.label, bestScore == undefined ? "Not played yet" : "Your best");
+    setText(best.score, bestScore == undefined ? "" : thousands(bestScore));
+    best.tagBg._visible = crown != undefined;
+    setText(best.crown, crown == undefined ? "" : crown.text);
+    if (crown != undefined) {
+        tint(best.tagBg, crown.rgb, crown.a);
+    }
+
+    // The online top three for the shown course.
+    var ranks = Wd.get("scores.count");
     self.sRule._alpha = shownIn * 100;
     setText(self.sLabel, !scored ? "" : ranks == undefined || ranks == 0
         ? "No online scores for " + COURSE_EN[course] + " yet" : "TaikOnline · " + COURSE_EN[course]);
@@ -729,7 +752,16 @@ function show(row) {
     if (count == undefined || count == 0) {
         return;
     }
-    Wd.request("select.row", Math.max(0, Math.min(count - 1, row)));
+    var to = Math.max(0, Math.min(count - 1, row));
+    if (to != Wd.get("selected.row")) {
+        sound("ui.step");
+    }
+    Wd.request("select.row", to);
+}
+
+// One of the skin's sounds (sounds/sounds.json); played for a press, it stands in for the engine's don/ka tick.
+function sound(name) {
+    Wd.request("sound.play", name);
 }
 
 function showCourse(i) {
@@ -776,6 +808,7 @@ function stepChoice(dir) {
 function playChoice() {
     showCourse(choice);
     started = Wd.request("song.start");
+    sound(started ? "song.start" : "ui.error");
 }
 
 function decide() {
@@ -789,14 +822,19 @@ function decide() {
         if (choice >= 0) {
             mode = "course";
             showCourse(choice);
+            sound("course.lock");
+        } else {
+            sound("ui.error");
         }
         return;
     }
     if (kind == "chart") {
         started = Wd.request("song.start");
+        sound(started ? "song.start" : "ui.error");
         return;
     }
     var open = Wd.get("row.opened", row) != true;
+    sound(open ? "ui.confirm" : "ui.back");
     pending = {row: row, open: open, count: Wd.get("rows.count"), until: frame + 10};
     Wd.request(open ? "row.open" : "row.close", row);
 }
@@ -830,11 +868,13 @@ function hit(side, part) {
         if (part == "don") {
             if (choice == -1) {
                 mode = "browse";
+                sound("ui.back");
             } else {
                 playChoice();
             }
         } else {
             choice = stepChoice(side == "left" ? -1 : 1);
+            sound("ui.move");
             if (choice >= 0) {
                 showCourse(choice);
             }

@@ -1,0 +1,13 @@
+{
+  "sounds": {
+    "ui.move": { "file": "ui.move.ogg" },
+    "ui.step": { "file": "ui.step.ogg" },
+    "ui.confirm": { "file": "ui.confirm.ogg" },
+    "ui.back": { "file": "ui.back.ogg" },
+    "ui.error": { "file": "ui.error.ogg" },
+    "course.lock": { "file": "course.lock.ogg" },
+    "enter.songs": { "file": "enter.songs.ogg" },
+    "enter.dan": { "file": "enter.dan.ogg" },
+    "song.start": { "file": "song.start.ogg" }
+  }
+}

@@ -134,9 +134,16 @@ function start(name) {
 function choose(name) {
     if (name == "normal" && !done && leaving < 0) {
         leaving = frame;
+        sound("enter.songs");
     } else if (name != "normal") {
         start(name);
+        sound(done ? "enter." + name : "ui.error");
     }
+}
+
+// One of the skin's sounds (sounds/sounds.json); played for a press, it stands in for the engine's don/ka tick.
+function sound(name) {
+    Wd.request("sound.play", name);
 }
 
 // Eases an item of a dial toward its place: off steps from the bottom, out (0 to 1) how far the dial has come out.
@@ -272,14 +279,18 @@ function hit(d, side, part) {
     if (picking) {
         if (part == "don") {
             if (Wd.request("account.pick", face - 1)) {
+                sound("ui.confirm");
                 picked = true;
                 picking = false;
                 // The chosen player takes the left drum; player.joined then opens the modes.
                 Wd.request("player.join", 1);
                 refresh();
+            } else {
+                sound("ui.error");
             }
         } else {
             face = (face + (side == "left" ? faceCount - 1 : 1)) % faceCount;
+            sound("ui.move");
             refresh();
         }
         return;
@@ -288,8 +299,9 @@ function hit(d, side, part) {
         if (!choosing) {
             if (joined[d]) {
                 chooseMode();
+                sound("ui.confirm");
             } else {
-                Wd.request("player.join", d + 1);
+                sound(Wd.request("player.join", d + 1) ? "ui.confirm" : "ui.error");
             }
         } else if (joined[d]) {
             choose(MODES[mode].mode);
@@ -298,6 +310,7 @@ function hit(d, side, part) {
     }
     if (choosing && joined[d]) {
         mode = (mode + (side == "left" ? MODES.length - 1 : 1)) % MODES.length;
+        sound("ui.move");
         refresh();
     }
 }

@@ -51,7 +51,8 @@
     "bar": {"texture": "bar", "rect": [0, 0, 1280, 52]},
     "ka": {"texture": "ka", "rect": [-11, -11, 22, 22]},
     "don": {"texture": "don", "rect": [-11, -11, 22, 22]},
-    "badge": {"texture": "don", "rect": [-20, -20, 40, 40]}
+    "badge": {"texture": "don", "rect": [-20, -20, 40, 40]},
+    "crownTag": {"texture": "tag", "rect": [0, -13, 118, 26]}
   },
   "texts": {
     "glyph": {"rect": [-130, -110, 260, 220], "font": "zen-bold", "size": 200, "align": "center", "color": "#ffffff33", "text": ""},
@@ -66,6 +67,7 @@
     "c_level": {"rect": [-30, -12, 60, 24], "font": "barlow", "size": 22, "align": "center", "color": "#f3ebe8", "text": ""},
     "c_name": {"rect": [0, -10, 100, 20], "font": "zen-bold", "size": 14, "align": "left", "color": "#f3ebe8", "text": ""},
     "s_label": {"rect": [0, -10, 400, 20], "font": "zen", "size": 14, "align": "left", "color": "#b3a5a6", "text": ""},
+    "bt_crown": {"rect": [0, -11, 118, 22], "font": "barlow", "size": 15, "align": "center", "color": "#f3ebe8", "text": ""},
     "r_num": {"rect": [0, -12, 30, 24], "font": "barlow", "size": 20, "align": "left", "color": "#b3a5a6", "text": ""},
     "r_name": {"rect": [0, -10, 230, 20], "font": "zen-bold", "size": 14, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
     "r_score": {"rect": [-200, -14, 200, 28], "font": "barlow", "size": 26, "align": "right", "color": "#f3ebe8", "text": ""},
@@ -91,6 +93,12 @@
       {"character": "d_sub", "keys": [{"frame": 0, "y": 48}], "name": "sub"},
       {"character": "tag", "keys": [{"frame": 0, "y": 68}], "name": "tagBg"},
       {"character": "d_tag", "keys": [{"frame": 0, "y": 81}], "name": "bpm"}
+    ] },
+    "bestrow": { "frames": 1, "layers": [
+      {"character": "s_label", "keys": [{"frame": 0}], "name": "label"},
+      {"character": "crownTag", "keys": [{"frame": 0, "x": 120}], "name": "tagBg"},
+      {"character": "bt_crown", "keys": [{"frame": 0, "x": 120}], "name": "crown"},
+      {"character": "r_score", "keys": [{"frame": 0, "x": 400}], "name": "score"}
     ] },
     "rankrow": { "frames": 1, "layers": [
       {"character": "r_num", "keys": [{"frame": 0}], "name": "num"},
@@ -132,7 +140,7 @@
       {"character": "badgeGlyph", "keys": [{"frame": 0, "x": 52, "y": 32}], "name": "badgeGlyph", "anchor": "left"},
       {"character": "heading", "keys": [{"frame": 0, "x": 84, "y": 32}], "name": "heading", "anchor": "left"},
       {"character": "genre", "keys": [{"frame": 0, "x": 32, "y": 88}], "name": "genre", "anchor": "left"},
-      {"character": "timer", "keys": [{"frame": 0, "x": 1248, "y": 32}], "name": "timer", "anchor": "right"},
+      {"character": "timer", "keys": [{"frame": 0, "x": 1248, "y": 72}], "name": "timer", "anchor": "right"},
       {"character": "detail", "keys": [{"frame": 0, "x": 848, "y": 96}], "name": "detail", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "back", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "c0", "anchor": "right"},
@@ -151,11 +159,12 @@
       {"character": "pip", "keys": [{"frame": 0, "x": 1111, "y": 346}], "name": "pip7", "anchor": "right"},
       {"character": "pip", "keys": [{"frame": 0, "x": 1134, "y": 346}], "name": "pip8", "anchor": "right"},
       {"character": "pip", "keys": [{"frame": 0, "x": 1157, "y": 346}], "name": "pip9", "anchor": "right"},
-      {"character": "hrule", "keys": [{"frame": 0, "x": 848, "y": 384}], "name": "sRule", "anchor": "right"},
-      {"character": "s_label", "keys": [{"frame": 0, "x": 848, "y": 410}], "name": "sLabel", "anchor": "right"},
-      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 446}], "name": "r0", "anchor": "right"},
-      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 480}], "name": "r1", "anchor": "right"},
-      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 514}], "name": "r2", "anchor": "right"},
+      {"character": "bestrow", "keys": [{"frame": 0, "x": 848, "y": 388}], "name": "best", "anchor": "right"},
+      {"character": "hrule", "keys": [{"frame": 0, "x": 848, "y": 420}], "name": "sRule", "anchor": "right"},
+      {"character": "s_label", "keys": [{"frame": 0, "x": 848, "y": 446}], "name": "sLabel", "anchor": "right"},
+      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 482}], "name": "r0", "anchor": "right"},
+      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 516}], "name": "r1", "anchor": "right"},
+      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 550}], "name": "r2", "anchor": "right"},
       {"character": "bar", "keys": [{"frame": 0, "y": 668}], "anchor": "stretch"},
       {"character": "ka", "keys": [{"frame": 0, "x": 552, "y": 694}], "name": "ka0"},
       {"character": "ka", "keys": [{"frame": 0, "x": 580, "y": 694}], "name": "ka1"},
