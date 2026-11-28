@@ -333,21 +333,25 @@ function blend(p) {
     }
     p.blend = f;
     var c = p.clip;
-    var small = (1 - f) * 100;
-    var large = f * 100;
-    c.halo._alpha = large;
+    var small = 1 - f;
+    fade(c.halo, f);
     if (p.kind == "folder") {
         return;
     }
-    c.bead._alpha = small;
-    c.lring._alpha = small;
-    c.lnum._alpha = small;
-    c.title._alpha = small;
-    c.bbead._alpha = large;
-    c.blring._alpha = large;
-    c.blnum._alpha = large;
-    c.btitle._alpha = large;
-    c.bsub._alpha = large;
+    fade(c.bead, small);
+    fade(c.lring, small);
+    fade(c.lnum, small);
+    fade(c.title, small);
+    fade(c.bbead, f);
+    fade(c.blring, f);
+    fade(c.blnum, f);
+    fade(c.btitle, f);
+    fade(c.bsub, f);
+}
+
+// A clip's alpha is its tint's (tint() keeps it) times how far it is faded in: both are the one alpha the clip has.
+function fade(clip, f) {
+    clip._alpha = f * (clip.tintA == undefined ? 100 : clip.tintA * 100);
 }
 
 function bind(r, s, alpha, out, selected) {

@@ -11,7 +11,7 @@ folder (a git submodule) and copies it beside the executable when it builds.
 ```text
 <archive folder>/<movie>/     e.g. song_select/song_select/
   movie.json                  frame rate, textures, shapes, texts, sprites, labels, scripts
-  textures/*                  PNG or SVG (an SVG is drawn at load: author it at twice the shown size)
+  textures/*                  PNG or SVG (the game draws an SVG for the size each shape shows it at, on that screen)
   scripts/*.as                ActionScript 2
 ```
 
