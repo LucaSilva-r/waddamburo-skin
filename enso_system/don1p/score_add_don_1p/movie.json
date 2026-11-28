@@ -48,7 +48,8 @@
       ],
       "size": 24,
       "align": "right",
-      "color": "#ffffff"
+      "color": "#f2c14e",
+      "font": "barlow"
     }
   }
 }

@@ -4,13 +4,36 @@
   "frameRate": 60,
   "root": "main",
   "texts": {
-    "word": { "rect": [-20, -16, 240, 32], "size": 22, "align": "left", "color": "#ffffff" }
+    "word": {
+      "rect": [
+        -20,
+        -16,
+        240,
+        32
+      ],
+      "size": 18,
+      "align": "left",
+      "color": "#f0b43a",
+      "font": "zen-bold"
+    }
   },
   "sprites": {
     "main": {
       "frames": 1,
-      "layers": [{ "character": "word", "name": "word", "keys": [{ "frame": 0 }] }],
-      "scripts": { "0": "scripts/main.as" }
+      "layers": [
+        {
+          "character": "word",
+          "name": "word",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ],
+      "scripts": {
+        "0": "scripts/main.as"
+      }
     }
   }
 }

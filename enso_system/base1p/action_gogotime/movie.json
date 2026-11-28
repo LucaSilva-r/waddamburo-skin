@@ -31,8 +31,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 215
+              "x": 1240,
+              "y": 180
             }
           ]
         }
@@ -47,13 +47,14 @@
     "word": {
       "rect": [
         -200,
-        -24,
-        400,
-        48
+        -14,
+        200,
+        28
       ],
-      "size": 40,
-      "align": "center",
-      "color": "#ff5a28"
+      "size": 20,
+      "align": "right",
+      "color": "#f08a2a",
+      "font": "zen-bold"
     }
   }
 }

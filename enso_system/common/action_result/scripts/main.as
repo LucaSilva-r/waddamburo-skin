@@ -4,6 +4,6 @@ var self = this;
 if (!self.wired) {
     self.wired = true;
     Wd.on("song.ended", function(cleared, fullCombo) {
-        self.banner.text = fullCombo ? "FULL COMBO!" : cleared ? "CLEAR!" : "FAILED";
+        self.banner.text = fullCombo ? "Full combo" : cleared ? "Clear" : "Failed";
     });
 }

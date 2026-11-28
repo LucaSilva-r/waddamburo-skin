@@ -68,9 +68,10 @@
         710,
         44
       ],
-      "size": 34,
+      "size": 28,
       "align": "right",
-      "color": "#ffffff"
+      "color": "#f3ebe8",
+      "font": "zen-bold"
     },
     "subtitle": {
       "rect": [
@@ -79,9 +80,10 @@
         710,
         30
       ],
-      "size": 20,
+      "size": 16,
       "align": "right",
-      "color": "#c8c8c8"
+      "color": "#b3a5a6",
+      "font": "zen"
     }
   }
 }

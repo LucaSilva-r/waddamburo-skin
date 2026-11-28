@@ -37,8 +37,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 660,
-              "y": 190
+              "x": 500,
+              "y": 140
             }
           ]
         }
@@ -84,13 +84,14 @@
     "count": {
       "rect": [
         -60,
-        -30,
+        -24,
         120,
-        56
+        48
       ],
       "size": 44,
       "align": "center",
-      "color": "#ffffff"
+      "color": "#f3ebe8",
+      "font": "barlow"
     }
   }
 }

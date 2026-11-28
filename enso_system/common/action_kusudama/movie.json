@@ -92,9 +92,10 @@
         240,
         90
       ],
-      "size": 72,
+      "size": 80,
       "align": "center",
-      "color": "#3a2a22"
+      "color": "#f3ebe8",
+      "font": "barlow"
     }
   }
 }

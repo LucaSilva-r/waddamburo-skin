@@ -4,16 +4,52 @@
   "frameRate": 60,
   "root": "lane",
   "textures": {
-    "strip": "textures/strip.svg"
+    "strip": "textures/strip.svg",
+    "ground": "textures/ground.svg",
+    "ring": "textures/ring.svg",
+    "mark": "textures/mark.svg"
   },
   "shapes": {
     "strip": {
       "texture": "strip",
-      "slice": [16, 0, 16, 0], "rect": [
+      "slice": [
+        16,
+        0,
+        16,
+        0
+      ],
+      "rect": [
         332,
         0,
         948,
         176
+      ]
+    },
+    "ground": {
+      "texture": "ground",
+      "rect": [
+        -200,
+        -400,
+        1800,
+        1200
+      ]
+    },
+    "ring": {
+      "texture": "ring",
+      "rect": [
+        -512,
+        -512,
+        1024,
+        1024
+      ]
+    },
+    "mark": {
+      "texture": "mark",
+      "rect": [
+        -256,
+        -256,
+        512,
+        512
       ]
     }
   },
@@ -22,7 +58,74 @@
       "frames": 1,
       "layers": [
         {
-          "anchor": "stretch-right", "character": "strip",
+          "anchor": "stretch",
+          "character": "ground",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "anchor": "left",
+          "character": "ring",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 230,
+              "y": 72,
+              "scaleX": 0.65,
+              "scaleY": 0.65,
+              "alpha": 0.06
+            }
+          ]
+        },
+        {
+          "anchor": "left",
+          "character": "ring",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 230,
+              "y": 72,
+              "scaleX": 1.0,
+              "scaleY": 1.0,
+              "alpha": 0.045
+            }
+          ]
+        },
+        {
+          "anchor": "left",
+          "character": "ring",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 230,
+              "y": 72,
+              "scaleX": 1.39,
+              "scaleY": 1.39,
+              "alpha": 0.03
+            }
+          ]
+        },
+        {
+          "character": "mark",
+          "name": "mark",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 760,
+              "y": 440,
+              "scaleX": 0.86,
+              "scaleY": 0.86,
+              "rotation": 18,
+              "alpha": 0.045
+            }
+          ]
+        },
+        {
+          "anchor": "stretch-right",
+          "character": "strip",
           "keys": [
             {
               "frame": 0

@@ -46,11 +46,15 @@
   "texts": {
     "banner": {
       "rect": [
-         332, 36, 700, 72
+        332,
+        36,
+        700,
+        72
       ],
-      "size": 60,
+      "size": 56,
       "align": "center",
-      "color": "#ffffff"
+      "color": "#f3ebe8",
+      "font": "zen-bold"
     }
   }
 }

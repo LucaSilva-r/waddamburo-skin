@@ -58,9 +58,10 @@
         220,
         36
       ],
-      "size": 26,
+      "size": 22,
       "align": "center",
-      "color": "#ffd23c"
+      "color": "#f2c14e",
+      "font": "zen-bold"
     }
   }
 }

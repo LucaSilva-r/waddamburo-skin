@@ -11,9 +11,10 @@
         168,
         32
       ],
-      "size": 22,
+      "size": 18,
       "align": "center",
-      "color": "#ffffff"
+      "color": "#b3a5a6",
+      "font": "zen-bold"
     }
   },
   "sprites": {

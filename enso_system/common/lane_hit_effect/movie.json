@@ -13,7 +13,8 @@
       ],
       "size": 36,
       "align": "center",
-      "color": "#ffd23c"
+      "color": "#f2c14e",
+      "font": "zen-bold"
     },
     "white": {
       "rect": [
@@ -24,7 +25,8 @@
       ],
       "size": 36,
       "align": "center",
-      "color": "#ffffff"
+      "color": "#f3ebe8",
+      "font": "zen-bold"
     },
     "blue": {
       "rect": [
@@ -35,7 +37,8 @@
       ],
       "size": 36,
       "align": "center",
-      "color": "#6fa8ff"
+      "color": "#b3a5a6",
+      "font": "zen-bold"
     }
   },
   "sprites": {

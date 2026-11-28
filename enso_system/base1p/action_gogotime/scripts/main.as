@@ -4,6 +4,6 @@ if (!this.ready) {
     this.ready = true;
     var self = this;
     Wd.on("play.goGo", function(on) {
-        self.word.text = on ? "GO-GO TIME!" : "";
+        self.word.text = on ? "ゴーゴータイム" : "";
     });
 }

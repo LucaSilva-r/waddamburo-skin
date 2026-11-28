@@ -3,7 +3,7 @@ var self = this;
 var left = 0; // frames the sign still shows
 
 Wd.on("combo.milestone", function(combo) {
-    self.word.text = combo + " COMBO!";
+    self.word.text = combo + " combo";
     left = 90;
 });
 this.onEnterFrame = function() {
