@@ -30,7 +30,7 @@
       "song_info": { "x": 0, "y": 0, "anchor": "right" },
       "action_result": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
       "fukidashi_level_1p": { "x": 41.3, "y": 171, "scaleX": 0.9, "scaleY": 0.9 },
-      "gage_don_1p": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
+      "gage_don_1p": { "x": 245, "y": 280.3, "scaleX": 0.9, "scaleY": 0.9 },
       "gage_fire_1p": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
       "lane": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
       "lane_hit": { "x": 41.3, "y": 195.3, "scaleX": 0.9, "scaleY": 0.9 },
