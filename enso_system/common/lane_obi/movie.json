@@ -10,7 +10,6 @@
     "ka_left": "textures/ka_left.svg",
     "ka_right": "textures/ka_right.svg",
     "ring": "textures/ring.svg",
-    "fade": "textures/fade.svg",
     "disc": "textures/disc.svg",
     "track": "textures/track.svg",
     "fill": "textures/fill.svg",
@@ -86,15 +85,6 @@
         1024
       ]
     },
-    "fade": {
-      "texture": "fade",
-      "rect": [
-        -160,
-        0,
-        160,
-        176
-      ]
-    },
     "disc": {
       "texture": "disc",
       "rect": [
@@ -142,18 +132,6 @@
           "keys": [
             {
               "frame": 0
-            }
-          ]
-        },
-        {
-          "anchor": "right",
-          "character": "fade",
-          "name": "edgeFade",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1376.3,
-              "y": 0
             }
           ]
         },

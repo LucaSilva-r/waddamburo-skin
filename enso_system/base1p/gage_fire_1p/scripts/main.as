@@ -4,6 +4,6 @@ if (!this.ready) {
     this.ready = true;
     var self = this;
     Wd.on("play.gaugeFull", function(full) {
-        self.word.text = full ? "MAX" : "";
+        self.word.text = ""; // the gauge's soul crest lights instead
     });
 }
