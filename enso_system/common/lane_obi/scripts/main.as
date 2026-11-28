@@ -22,7 +22,6 @@ Wd.on("drum.hit", function(side, part) {
 Wd.on("play.combo", function(combo) {
     // (undefined >= 10 is true in ActionScript 2: asked for outright.)
     self.combo.text = combo != undefined && combo >= 10 ? "" + combo : "";
-    self.comboLabel.text = self.combo.text == "" ? "" : "combo";
 });
 
 // The course top left, the song's progress under the score and the drum (in the genre's colour).

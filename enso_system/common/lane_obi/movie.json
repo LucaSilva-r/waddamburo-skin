@@ -252,15 +252,6 @@
           ]
         },
         {
-          "character": "comboLabel",
-          "name": "comboLabel",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
           "character": "crest",
           "name": "crest",
           "keys": [
@@ -513,7 +504,7 @@
     "combo": {
       "rect": [
         160,
-        36,
+        46,
         140,
         52
       ],
@@ -521,18 +512,6 @@
       "size": 50,
       "align": "center",
       "color": "#f3ebe8"
-    },
-    "comboLabel": {
-      "rect": [
-        160,
-        86,
-        140,
-        18
-      ],
-      "font": "zen",
-      "size": 13,
-      "align": "center",
-      "color": "#b3a5a6"
     },
     "courseGlyph": {
       "rect": [
