@@ -73,8 +73,8 @@
     "h_count": {"rect": [0, -8, 300, 16], "font": "zen", "size": 12, "align": "left", "color": "#b3a5a6", "text": ""},
     "p_title": {"rect": [0, -13, 400, 26], "font": "zen-bold", "size": 19, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
     "p_level": {"rect": [-13, -10, 26, 20], "font": "barlow", "size": 15, "align": "center", "color": "#f3ebe8", "text": ""},
-    "b_title": {"rect": [0, -24, 360, 48], "font": "zen-bold", "size": 38, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
-    "b_sub": {"rect": [0, -10, 360, 20], "font": "zen", "size": 14, "align": "left", "color": "#b3a5a6", "fit": "shrink", "text": ""},
+    "b_title": {"rect": [0, -24, 330, 48], "font": "zen-bold", "size": 38, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
+    "b_sub": {"rect": [0, -10, 300, 20], "font": "zen", "size": 14, "align": "left", "color": "#b3a5a6", "fit": "shrink", "text": ""},
     "b_level": {"rect": [-17, -12, 34, 24], "font": "barlow", "size": 19, "align": "center", "color": "#f3ebe8", "text": ""},
     "hint": {"rect": [0, -10, 260, 20], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6", "text": ""}
   },

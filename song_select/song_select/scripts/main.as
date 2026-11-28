@@ -283,13 +283,15 @@ function dress(p, selected) {
         setText(c.hcount, count == undefined ? "" : count + (count == 1 ? " song" : " songs"));
     }
 
+    // A song has both looks, compact and big: blend() fades between them by where the spoke is, so the big one is
+    // always at the centre (picked by the cursor, a spoke still on its way there drew big off the centre).
     var levels = levelsOf(r);
-    var compact = !folder && !selected;
-    c.bead._visible = compact;
-    c.lring._visible = compact;
-    c.lnum._visible = compact;
-    c.title._visible = compact;
-    if (compact) {
+    var song = !folder;
+    c.bead._visible = song;
+    c.lring._visible = song;
+    c.lnum._visible = song;
+    c.title._visible = song;
+    if (song) {
         tint(c.bead, rgb);
         setText(c.title, title);
         var level = levels == undefined ? undefined : levels[course];
@@ -298,9 +300,9 @@ function dress(p, selected) {
         tint(c.lnum, level == undefined ? MUTED : WHITE, level == undefined ? 0.5 : 1);
     }
 
-    // The cursor's row: a big bead with a halo; a song also shows its level big, its title and artist.
-    var big = !folder && selected;
-    c.halo._visible = selected;
+    // At the centre: a big bead with a halo; a song also shows its level big, its title and artist.
+    var big = song;
+    c.halo._visible = true;
     c.bbead._visible = big;
     c.blring._visible = big;
     c.blnum._visible = big;
@@ -316,10 +318,36 @@ function dress(p, selected) {
         setText(c.bsub, sub);
     }
     c._visible = true;
+    p.blend = -1;
     // Its row's values were not given yet (they come a frame after the window moves): dress it again next frame.
     if (Wd.get("row.title", r) == undefined) {
         p.look = -1;
     }
+}
+
+// How big a spoke draws: fully at the wheel's centre, fading out over half a spoke's gap either side of it.
+function blend(p) {
+    var f = Math.max(0, Math.min(1, 1 - Math.abs(p.s) / 50));
+    if (f == p.blend) {
+        return;
+    }
+    p.blend = f;
+    var c = p.clip;
+    var small = (1 - f) * 100;
+    var large = f * 100;
+    c.halo._alpha = large;
+    if (p.kind == "folder") {
+        return;
+    }
+    c.bead._alpha = small;
+    c.lring._alpha = small;
+    c.lnum._alpha = small;
+    c.title._alpha = small;
+    c.bbead._alpha = large;
+    c.blring._alpha = large;
+    c.blnum._alpha = large;
+    c.btitle._alpha = large;
+    c.bsub._alpha = large;
 }
 
 function bind(r, s, alpha, out, selected) {
@@ -420,7 +448,7 @@ function place(c, s, out) {
     c._x = drumX + radius * Math.cos(a);
     c._y = drumY + radius * Math.sin(a);
     c._rotation = a * 180 / Math.PI;
-    var k = (0.55 + 0.45 * inward) * (1 - 0.15 * narrow);
+    var k = (0.55 + 0.45 * inward) * (1 - 0.2 * narrow);
     c._xscale = k * 100;
     c._yscale = k * 100;
 }
@@ -492,6 +520,9 @@ function layout() {
         q.alpha = ta + (q.alpha - ta) * EASE_FADE;
         var c = q.clip;
         place(c, q.s, q.out);
+        if (!q.dying) {
+            blend(q);
+        }
         c._alpha = q.alpha * 100 * Math.min(1, inward * 1.6);
         if (q.dying && q.alpha < 0.02) {
             release(q);
@@ -530,7 +561,10 @@ function drum() {
     logo._yscale = logo._xscale;
     logo._alpha = Math.max(0, 1 - e * 2.2) * 100;
 
-    self.glyph._x = drumX + (210 + 150 * narrow) * e; // where it shows at 16:9, the drum gone further left or not
+    // Narrower, the drum shows less of itself: its letter smaller and further in, inside what shows of the drumhead.
+    self.glyph._x = drumX + (210 + 70 * narrow) * e;
+    self.glyph._xscale = 100 - 40 * narrow;
+    self.glyph._yscale = self.glyph._xscale;
     self.glyph._y = drumY;
     self.glyph._alpha = Math.max(0, e * 2 - 1) * 100;
 
