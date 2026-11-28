@@ -1,33 +1,12 @@
-// song_info: the song column under the lane: title, course, time with the song's progress, the play's counts (Wd).
+// song_info: the song's title top right and this play's counts under the lane (Wd).
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "track": "textures/track.svg",
-    "fill": "textures/fill.svg",
-    "rule": "textures/rule.svg",
-    "disc": "textures/disc.svg"
+    "rule": "textures/rule.svg"
   },
   "shapes": {
-    "track": {
-      "texture": "track",
-      "rect": [
-        0,
-        0,
-        240,
-        4
-      ]
-    },
-    "fill": {
-      "texture": "fill",
-      "rect": [
-        0,
-        0,
-        240,
-        4
-      ]
-    },
     "rule": {
       "texture": "rule",
       "rect": [
@@ -35,15 +14,6 @@
         0,
         240,
         1
-      ]
-    },
-    "disc": {
-      "texture": "disc",
-      "rect": [
-        -16,
-        -16,
-        32,
-        32
       ]
     }
   },
@@ -73,42 +43,6 @@
       "align": "right",
       "color": "#b3a5a6",
       "fit": "shrink"
-    },
-    "courseGlyph": {
-      "rect": [
-        -16,
-        -12,
-        32,
-        24
-      ],
-      "font": "zen-bold",
-      "size": 17,
-      "align": "center",
-      "color": "#f3ebe8"
-    },
-    "course": {
-      "rect": [
-        940,
-        367,
-        262,
-        26
-      ],
-      "font": "zen",
-      "size": 16,
-      "align": "right",
-      "color": "#b3a5a6"
-    },
-    "time": {
-      "rect": [
-        1000,
-        396,
-        240,
-        30
-      ],
-      "font": "barlow",
-      "size": 26,
-      "align": "right",
-      "color": "#f3ebe8"
     },
     "goodLabel": {
       "rect": [
@@ -212,42 +146,6 @@
     }
   },
   "sprites": {
-    "crest": {
-      "frames": 1,
-      "layers": [
-        {
-          "character": "disc",
-          "name": "disc",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "courseGlyph",
-          "name": "glyph",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        }
-      ]
-    },
-    "bar": {
-      "frames": 1,
-      "layers": [
-        {
-          "character": "fill",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        }
-      ]
-    },
     "main": {
       "frames": 1,
       "layers": [
@@ -270,62 +168,12 @@
           ]
         },
         {
-          "character": "crest",
-          "name": "crest",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1224,
-              "y": 380
-            }
-          ]
-        },
-        {
-          "character": "course",
-          "name": "course",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "time",
-          "name": "time",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "track",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1000,
-              "y": 432
-            }
-          ]
-        },
-        {
-          "character": "bar",
-          "name": "bar",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1000,
-              "y": 432
-            }
-          ]
-        },
-        {
           "character": "goodLabel",
           "keys": [
             {
               "frame": 0,
               "x": 1000,
-              "y": 470
+              "y": 384
             }
           ]
         },
@@ -336,7 +184,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 470
+              "y": 384
             }
           ]
         },
@@ -346,7 +194,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 489
+              "y": 403
             }
           ]
         },
@@ -356,7 +204,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 508
+              "y": 422
             }
           ]
         },
@@ -367,7 +215,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 508
+              "y": 422
             }
           ]
         },
@@ -377,7 +225,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 527
+              "y": 441
             }
           ]
         },
@@ -387,7 +235,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 546
+              "y": 460
             }
           ]
         },
@@ -398,7 +246,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 546
+              "y": 460
             }
           ]
         },
@@ -408,7 +256,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 565
+              "y": 479
             }
           ]
         },
@@ -418,7 +266,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 584
+              "y": 498
             }
           ]
         },
@@ -429,7 +277,7 @@
             {
               "frame": 0,
               "x": 1000,
-              "y": 584
+              "y": 498
             }
           ]
         }

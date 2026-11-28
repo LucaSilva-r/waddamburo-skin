@@ -1,13 +1,14 @@
 // The link to the score server (network.state): green online, yellow while checking or when the server refuses this
 // machine, red when it cannot be reached; nothing when no server is set. On the entry (the main menu) and song select it
-// sits top right, beside the clock; elsewhere top left, no clock.
+// sits top right, beside the clock; during play nowhere (the gameplay screen keeps its corners); elsewhere top left.
 
 var WORDS = { online: "TaikOnline", checking: "Connecting…", noToken: "Not registered", unauthorized: "Not authorised",
     noInternet: "No internet", unreachable: "Offline", timeout: "Offline", serverError: "Server error" };
 
 var self = this;
 var state;
-var menu = topRight(Wd.get("screen.name"));
+var screen = Wd.get("screen.name");
+var menu = topRight(screen);
 
 function topRight(screen) {
     return screen == "entry" || screen == "select";
@@ -23,7 +24,7 @@ function show(status, shown) {
 }
 
 function refresh() {
-    show(self.atLeft, !menu);
+    show(self.atLeft, !menu && screen != "play");
     show(self.atRight, menu);
     tick();
 }
@@ -41,7 +42,8 @@ Wd.on("network.state", function(value) {
     state = value;
     refresh();
 });
-Wd.on("screen.name", function(screen) {
+Wd.on("screen.name", function(value) {
+    screen = value;
     menu = topRight(screen);
     refresh();
 });

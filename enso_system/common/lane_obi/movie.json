@@ -9,7 +9,12 @@
     "don_right": "textures/don_right.svg",
     "ka_left": "textures/ka_left.svg",
     "ka_right": "textures/ka_right.svg",
-    "ring": "textures/ring.svg"
+    "ring": "textures/ring.svg",
+    "fade": "textures/fade.svg",
+    "disc": "textures/disc.svg",
+    "track": "textures/track.svg",
+    "fill": "textures/fill.svg",
+    "clip": "textures/clip.svg"
   },
   "shapes": {
     "box": {
@@ -26,7 +31,7 @@
       "slice": [
         0,
         0,
-        170,
+        180,
         0
       ],
       "rect": [
@@ -80,6 +85,51 @@
         1024,
         1024
       ]
+    },
+    "fade": {
+      "texture": "fade",
+      "rect": [
+        -160,
+        0,
+        160,
+        176
+      ]
+    },
+    "disc": {
+      "texture": "disc",
+      "rect": [
+        -20,
+        -20,
+        40,
+        40
+      ]
+    },
+    "track": {
+      "texture": "track",
+      "rect": [
+        0,
+        0,
+        302,
+        4
+      ]
+    },
+    "fill": {
+      "texture": "fill",
+      "rect": [
+        0,
+        0,
+        302,
+        4
+      ]
+    },
+    "clip": {
+      "texture": "clip",
+      "rect": [
+        0,
+        0,
+        302,
+        4
+      ]
     }
   },
   "sprites": {
@@ -92,6 +142,18 @@
           "keys": [
             {
               "frame": 0
+            }
+          ]
+        },
+        {
+          "anchor": "right",
+          "character": "fade",
+          "name": "edgeFade",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1376.3,
+              "y": 0
             }
           ]
         },
@@ -217,6 +279,62 @@
           "keys": [
             {
               "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "crest",
+          "name": "crest",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 20.8,
+              "y": -172.6
+            }
+          ]
+        },
+        {
+          "character": "course",
+          "name": "course",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 51.9,
+              "y": -172.6
+            }
+          ]
+        },
+        {
+          "character": "track",
+          "name": "progressTrack",
+          "keys": [
+            {
+              "frame": 0,
+              "x": -1.4,
+              "y": 165.2
+            }
+          ]
+        },
+        {
+          "character": "clip",
+          "name": "progressClip",
+          "masks": 1,
+          "keys": [
+            {
+              "frame": 0,
+              "x": -1.4,
+              "y": 165.2
+            }
+          ]
+        },
+        {
+          "character": "progressFill",
+          "name": "progress",
+          "keys": [
+            {
+              "frame": 0,
+              "x": -1.4,
+              "y": 165.2
             }
           ]
         }
@@ -350,6 +468,42 @@
         "0": "scripts/stop.as",
         "13": "scripts/stop.as"
       }
+    },
+    "crest": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "disc",
+          "name": "disc",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "courseGlyph",
+          "name": "glyph",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
+    },
+    "progressFill": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "fill",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
     }
   },
   "texts": {
@@ -401,6 +555,30 @@
       "size": 13,
       "align": "center",
       "color": "#b3a5a6"
+    },
+    "courseGlyph": {
+      "rect": [
+        -20,
+        -14,
+        40,
+        28
+      ],
+      "font": "zen-bold",
+      "size": 20,
+      "align": "center",
+      "color": "#f3ebe8"
+    },
+    "course": {
+      "rect": [
+        0,
+        -14,
+        300,
+        28
+      ],
+      "font": "zen-bold",
+      "size": 19,
+      "align": "left",
+      "color": "#f3ebe8"
     }
   }
 }

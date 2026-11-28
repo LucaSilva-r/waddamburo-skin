@@ -1,6 +1,6 @@
 // The points just scored, rising and gone, heard from the provider.
 var self = this;
-var TOP = 195; // where the popup starts: just above the board's score
+var TOP = 300; // where the popup starts: under the score, rising toward it
 var left = 0;  // frames the popup still shows
 // 1234567 as "1,234,567".
 function grouped(n) {
