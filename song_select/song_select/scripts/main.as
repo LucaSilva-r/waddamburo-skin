@@ -1,5 +1,5 @@
-// Song select, Drumhead wheel. A big drum sits off the left edge in the genre colour of what is under the cursor (its
-// first letter on the drumhead, ripples on the beat). The library rides the drum's rim as spokes: genre folders (DON
+// Song select, Drumhead wheel. A big drum sits off the left edge in the genre colour of what is under the cursor (the
+// Waddamburo mark on the drumhead, turning with the spokes; ripples on the beat). The library rides the drum's rim as spokes: genre folders (DON
 // opens or closes one in place), songs with their level for the shown course; the cursor's row level on the right of
 // the drum, grown. Right: the song's details, its five courses as crests, the online top three for the shown course.
 // DON on a song moves the drum to the crests: rims pick one (or the back crest), DON plays it (select.course, then
@@ -82,6 +82,7 @@ var choice = 3;             // the crest under the drum in course mode; -1 the b
 
 // The drum this frame (the intro moves it): centre, drumhead and rim radii, 0 to 1 how far in.
 var drumX = FROM_X, drumY = FROM_Y, headR = FROM_HEAD, rimR = FROM_RIM, inward = 0;
+var spin = 0;                // degrees the mark has turned: the spokes' travel along the rim
 
 // Screen shapes: the drum and its wheel hold the stage's left edge, the panel its right one (anchored in movie.json).
 // Narrower than 16:9 (to 4:3) the drum goes further left and the wheel and the panel draw smaller.
@@ -525,7 +526,11 @@ function layout() {
             var far = Math.min(1, Math.abs(ts) / limit);
             ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * (mode == "course" && !selected ? 0.4 : 1);
         }
+        var was = q.s;
         q.s = ts + (q.s - ts) * EASE_S;
+        if (!q.dying && q.row == cur) {
+            spin += (q.s - was) / RIM * 180 / Math.PI;  // the cursor's spoke turns the drum
+        }
         q.out = q.out * 0.84;
         q.alpha = ta + (q.alpha - ta) * EASE_FADE;
         var c = q.clip;
@@ -578,12 +583,14 @@ function drum() {
     logo._yscale = logo._xscale;
     logo._alpha = Math.max(0, 1 - e * 2.2) * 100;
 
-    // Narrower, the drum shows less of itself: its letter smaller and further in, inside what shows of the drumhead.
-    self.glyph._x = drumX + (210 + 70 * narrow) * e;
-    self.glyph._xscale = 100 - 40 * narrow;
-    self.glyph._yscale = self.glyph._xscale;
-    self.glyph._y = drumY;
-    self.glyph._alpha = Math.max(0, e * 2 - 1) * 100;
+    // The mark takes over from the entry's logo and turns with the spokes, in the genre's colour.
+    var mark = self.mark;
+    mark._x = drumX;
+    mark._y = drumY;
+    mark._xscale = head._xscale;
+    mark._yscale = head._xscale;
+    mark._rotation = spin;
+    tint(mark, mix(genreRgbNow, WHITE, 0.25), 0.9 * Math.min(1, e * 2.2));
 
     // The entry's red glow fades; the genre's wash comes up behind the drum.
     self.glow._x = drumX;
@@ -643,7 +650,6 @@ function details() {
             }
             var rgb = genreRgb(genre);
             genreTo = rgb;
-            setText(self.glyph, title.charAt(0));
             setText(self.genre, genre == undefined ? "" : genre);
             tint(self.genre, rgb);
             setText(detail.title, title);

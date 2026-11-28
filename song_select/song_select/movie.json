@@ -12,6 +12,7 @@
     "glow": "textures/glow.svg",
     "head": "textures/head.svg",
     "logo": "textures/logo.svg",
+    "mark": "textures/mark.svg",
     "rim": "textures/rim.svg",
     "ring560": "textures/ring560.svg",
     "ring700": "textures/ring700.svg",
@@ -32,6 +33,7 @@
     "glow": {"texture": "glow", "rect": [-550, -550, 1100, 1100]},
     "head": {"texture": "head", "rect": [-410, -410, 820, 820]},
     "logo": {"texture": "logo", "rect": [-120, -120, 240, 240]},
+    "mark": {"texture": "mark", "rect": [-410, -410, 820, 820]},
     "rim": {"texture": "rim", "rect": [-444, -444, 888, 888]},
     "ring560": {"texture": "ring560", "rect": [-564, -564, 1128, 1128]},
     "ring700": {"texture": "ring700", "rect": [-704, -704, 1408, 1408]},
@@ -55,7 +57,6 @@
     "crownTag": {"texture": "tag", "rect": [0, -13, 118, 26]}
   },
   "texts": {
-    "glyph": {"rect": [-130, -110, 260, 220], "font": "zen-bold", "size": 200, "align": "center", "color": "#ffffff33", "text": ""},
     "badgeGlyph": {"rect": [-20, -13, 40, 26], "font": "zen-bold", "size": 20, "align": "center", "color": "#ffffff", "text": "演"},
     "heading": {"rect": [0, -14, 300, 28], "font": "zen-bold", "size": 20, "align": "left", "color": "#f3ebe8", "text": "Songs"},
     "genre": {"rect": [0, -10, 500, 20], "font": "zen-bold", "size": 15, "align": "left", "color": "#f3ebe8", "text": ""},
@@ -133,7 +134,7 @@
       {"character": "ripple", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "ripple1"},
       {"character": "rim", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "rim"},
       {"character": "head", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "head"},
-      {"character": "glyph", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "glyph"},
+      {"character": "mark", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "mark"},
       {"character": "logo", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "logo"},
       {"character": "holder", "keys": [{"frame": 0}], "name": "list"},
       {"character": "badge", "keys": [{"frame": 0, "x": 52, "y": 32}], "name": "badge", "anchor": "left"},
