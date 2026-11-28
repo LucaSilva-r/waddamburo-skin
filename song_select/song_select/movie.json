@@ -1,289 +1,167 @@
+// song_select: the Drumhead song wheel. The selected song's genre colours a big drum off the left edge (its first
+// letter on the drumhead, ripples on the beat); the library sits on the drum's rim as spokes, the cursor's row level on
+// the right of the drum. Right: the song's details, its five courses as crests, the online top three. The screen opens
+// from the entry's drum (same place, size and rings), which glides left and grows into the wheel.
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
     "bg": "textures/bg.svg",
-    "bar": "textures/bar.svg",
-    "card": "textures/card.svg",
+    "wash": "textures/wash.svg",
+    "glow": "textures/glow.svg",
+    "head": "textures/head.svg",
+    "logo": "textures/logo.svg",
+    "rim": "textures/rim.svg",
+    "ring560": "textures/ring560.svg",
+    "ring700": "textures/ring700.svg",
+    "ripple": "textures/ripple.svg",
+    "dot": "textures/dot.svg",
+    "ring": "textures/ring.svg",
+    "disc": "textures/disc.svg",
     "pill": "textures/pill.svg",
-    "panel_folder": "textures/panel_folder.svg",
-    "panel_song": "textures/panel_song.svg",
-    "panel_chart": "textures/panel_chart.svg",
-    "select": "textures/select.svg",
-    "chip_easy": "textures/chip_easy.svg",
-    "chip_normal": "textures/chip_normal.svg",
-    "chip_hard": "textures/chip_hard.svg",
-    "chip_oni": "textures/chip_oni.svg",
-    "chip_ura": "textures/chip_ura.svg"
+    "tag": "textures/tag.svg",
+    "rule": "textures/rule.svg",
+    "bar": "textures/bar.svg",
+    "ka": "textures/ka.svg",
+    "don": "textures/don.svg"
   },
   "shapes": {
-    "background": { "texture": "bg", "rect": [0, 0, 1280, 720] },
-    "topbar": { "texture": "bar", "rect": [0, 0, 1280, 56] },
-    "cardbg": { "texture": "card", "rect": [0, 0, 560, 360] },
-    "pillbg": { "texture": "pill", "rect": [0, 0, 120, 36] },
-    "bg_folder": { "texture": "panel_folder", "rect": [0, -36, 760, 72] },
-    "bg_song": { "texture": "panel_song", "rect": [0, -33, 760, 66] },
-    "bg_chart": { "texture": "panel_chart", "rect": [0, -23, 760, 46] },
-    "selglow": { "texture": "select", "rect": [0, -36, 760, 72] },
-    "chip_easy": { "texture": "chip_easy", "rect": [0, -15, 100, 30] },
-    "chip_normal": { "texture": "chip_normal", "rect": [0, -15, 100, 30] },
-    "chip_hard": { "texture": "chip_hard", "rect": [0, -15, 100, 30] },
-    "chip_oni": { "texture": "chip_oni", "rect": [0, -15, 100, 30] },
-    "chip_ura": { "texture": "chip_ura", "rect": [0, -15, 100, 30] }
+    "background": {"texture": "bg", "rect": [0, 0, 1280, 720]},
+    "wash": {"texture": "wash", "rect": [-600, -500, 1200, 1000]},
+    "glow": {"texture": "glow", "rect": [-550, -550, 1100, 1100]},
+    "head": {"texture": "head", "rect": [-410, -410, 820, 820]},
+    "logo": {"texture": "logo", "rect": [-120, -120, 240, 240]},
+    "rim": {"texture": "rim", "rect": [-444, -444, 888, 888]},
+    "ring560": {"texture": "ring560", "rect": [-564, -564, 1128, 1128]},
+    "ring700": {"texture": "ring700", "rect": [-704, -704, 1408, 1408]},
+    "ripple": {"texture": "ripple", "rect": [-412, -412, 824, 824]},
+    "bead": {"texture": "dot", "rect": [-7, -7, 14, 14]},
+    "beadRing": {"texture": "ring", "rect": [-8, -8, 16, 16]},
+    "beadBig": {"texture": "dot", "rect": [-13, -13, 26, 26]},
+    "halo": {"texture": "dot", "rect": [-19, -19, 38, 38]},
+    "lvRing": {"texture": "ring", "rect": [-13, -13, 26, 26]},
+    "lvRingBig": {"texture": "ring", "rect": [-17, -17, 34, 34]},
+    "crestDisc": {"texture": "disc", "rect": [-34, -34, 68, 68]},
+    "crestRing": {"texture": "ring", "rect": [-34, -34, 68, 68]},
+    "crestHalo": {"texture": "disc", "rect": [-40, -40, 80, 80]},
+    "pip": {"texture": "pill", "rect": [0, -3, 18, 6]},
+    "tag": {"texture": "tag", "rect": [0, 0, 90, 26]},
+    "hrule": {"texture": "rule", "rect": [0, 0, 400, 1]},
+    "bar": {"texture": "bar", "rect": [0, 0, 1280, 52]},
+    "ka": {"texture": "ka", "rect": [-11, -11, 22, 22]},
+    "don": {"texture": "don", "rect": [-11, -11, 22, 22]},
+    "badge": {"texture": "don", "rect": [-20, -20, 40, 40]}
   },
   "texts": {
-    "heading": { "rect": [0, 0, 400, 40], "size": 26, "align": "left", "color": "#ffffff" },
-    "hint": { "rect": [0, 0, 600, 30], "size": 18, "align": "center", "color": "#7f89b0" },
-    "clock": { "rect": [0, 0, 120, 36], "size": 24, "align": "center", "color": "#ffffff" },
-    "i_title": { "rect": [0, 0, 500, 56], "size": 40, "align": "left", "color": "#ffffff" },
-    "i_sub": { "rect": [0, 0, 500, 34], "size": 22, "align": "left", "color": "#9aa6d8" },
-    "i_meta": { "rect": [0, 0, 500, 34], "size": 24, "align": "left", "color": "#ffd84a" },
-    "i_label": { "rect": [0, 0, 500, 26], "size": 16, "align": "left", "color": "#7f89b0" },
-    "i_rank": { "rect": [0, 0, 500, 32], "size": 22, "align": "left", "color": "#ffffff" },
-    "p_title": { "rect": [0, 0, 600, 40], "size": 26, "align": "left", "color": "#ffffff" },
-    "p_sub": { "rect": [0, 0, 600, 24], "size": 16, "align": "left", "color": "#9aa6d8" },
-    "p_meta": { "rect": [0, 0, 130, 30], "size": 20, "align": "right", "color": "#c8d0f0" },
-    "p_chart": { "rect": [0, 0, 420, 30], "size": 22, "align": "left", "color": "#ffffff" },
-    "p_chip": { "rect": [0, 0, 76, 28], "size": 18, "align": "center", "color": "#ffffff" }
+    "glyph": {"rect": [-130, -110, 260, 220], "font": "zen-bold", "size": 200, "align": "center", "color": "#ffffff33", "text": ""},
+    "badgeGlyph": {"rect": [-20, -13, 40, 26], "font": "zen-bold", "size": 20, "align": "center", "color": "#ffffff", "text": "演"},
+    "heading": {"rect": [0, -14, 300, 28], "font": "zen-bold", "size": 20, "align": "left", "color": "#f3ebe8", "text": "Songs"},
+    "genre": {"rect": [0, -10, 500, 20], "font": "zen-bold", "size": 15, "align": "left", "color": "#f3ebe8", "text": ""},
+    "timer": {"rect": [-100, -14, 100, 28], "font": "barlow", "size": 24, "align": "right", "color": "#f3ebe8", "text": ""},
+    "d_title": {"rect": [0, -16, 400, 32], "font": "zen-bold", "size": 24, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
+    "d_sub": {"rect": [0, -11, 400, 22], "font": "zen", "size": 15, "align": "left", "color": "#b3a5a6", "fit": "shrink", "text": ""},
+    "d_tag": {"rect": [0, -11, 90, 22], "font": "barlow", "size": 16, "align": "center", "color": "#f3ebe8", "text": ""},
+    "c_glyph": {"rect": [-30, -18, 60, 36], "font": "zen-bold", "size": 28, "align": "center", "color": "#f3ebe8", "text": ""},
+    "c_level": {"rect": [-30, -12, 60, 24], "font": "barlow", "size": 22, "align": "center", "color": "#f3ebe8", "text": ""},
+    "c_name": {"rect": [0, -10, 100, 20], "font": "zen-bold", "size": 14, "align": "left", "color": "#f3ebe8", "text": ""},
+    "s_label": {"rect": [0, -10, 400, 20], "font": "zen", "size": 14, "align": "left", "color": "#b3a5a6", "text": ""},
+    "r_num": {"rect": [0, -12, 30, 24], "font": "barlow", "size": 20, "align": "left", "color": "#b3a5a6", "text": ""},
+    "r_name": {"rect": [0, -10, 230, 20], "font": "zen-bold", "size": 14, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
+    "r_score": {"rect": [-200, -14, 200, 28], "font": "barlow", "size": 26, "align": "right", "color": "#f3ebe8", "text": ""},
+    "h_text": {"rect": [0, -11, 480, 22], "font": "zen-bold", "size": 17, "align": "left", "color": "#f3ebe8", "text": ""},
+    "h_count": {"rect": [0, -8, 300, 16], "font": "zen", "size": 12, "align": "left", "color": "#b3a5a6", "text": ""},
+    "p_title": {"rect": [0, -13, 460, 26], "font": "zen-bold", "size": 19, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
+    "p_level": {"rect": [-13, -10, 26, 20], "font": "barlow", "size": 15, "align": "center", "color": "#f3ebe8", "text": ""},
+    "b_title": {"rect": [0, -24, 520, 48], "font": "zen-bold", "size": 38, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
+    "b_sub": {"rect": [0, -10, 500, 20], "font": "zen", "size": 14, "align": "left", "color": "#b3a5a6", "fit": "shrink", "text": ""},
+    "b_level": {"rect": [-17, -12, 34, 24], "font": "barlow", "size": 19, "align": "center", "color": "#f3ebe8", "text": ""},
+    "hint": {"rect": [0, -10, 260, 20], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6", "text": ""}
   },
   "sprites": {
-    "chip": {
-      "frames": 1,
-      "layers": [
-        {
-          "character": "chip_easy",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "easy"
-        },
-        {
-          "character": "chip_normal",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "normal"
-        },
-        {
-          "character": "chip_hard",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "hard"
-        },
-        {
-          "character": "chip_oni",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "oni"
-        },
-        {
-          "character": "chip_ura",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "ura"
-        },
-        {
-          "character": "p_chip",
-          "keys": [
-            { "frame": 0, "x": 18, "y": -14 }
-          ],
-          "name": "label"
-        }
-      ]
-    },
-    "panel": {
-      "frames": 1,
-      "export": "panel",
-      "layers": [
-        {
-          "character": "bg_folder",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "folder"
-        },
-        {
-          "character": "bg_song",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "song"
-        },
-        {
-          "character": "bg_chart",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "chart"
-        },
-        {
-          "character": "selglow",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "glow"
-        },
-        {
-          "character": "p_title",
-          "keys": [
-            { "frame": 0, "x": 28, "y": -20 }
-          ],
-          "name": "title"
-        },
-        {
-          "character": "p_sub",
-          "keys": [
-            { "frame": 0, "x": 28, "y": 7 }
-          ],
-          "name": "sub"
-        },
-        {
-          "character": "p_chart",
-          "keys": [
-            { "frame": 0, "x": 130, "y": -15 }
-          ],
-          "name": "chart_title"
-        },
-        {
-          "character": "chip",
-          "keys": [
-            { "frame": 0, "x": 16, "y": 0 }
-          ],
-          "name": "chip"
-        },
-        {
-          "character": "p_meta",
-          "keys": [
-            { "frame": 0, "x": 600, "y": -15 }
-          ],
-          "name": "meta"
-        }
-      ]
-    },
-    "list": { "frames": 1, "layers": [] },
-    "info": {
-      "frames": 1,
-      "layers": [
-        {
-          "character": "cardbg",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ]
-        },
-        {
-          "character": "i_title",
-          "keys": [
-            { "frame": 0, "x": 32, "y": 28 }
-          ],
-          "name": "title"
-        },
-        {
-          "character": "i_sub",
-          "keys": [
-            { "frame": 0, "x": 32, "y": 88 }
-          ],
-          "name": "sub"
-        },
-        {
-          "character": "i_meta",
-          "keys": [
-            { "frame": 0, "x": 32, "y": 128 }
-          ],
-          "name": "meta"
-        },
-        {
-          "character": "i_label",
-          "keys": [
-            { "frame": 0, "x": 32, "y": 196 }
-          ],
-          "name": "label"
-        },
-        {
-          "character": "i_rank",
-          "keys": [
-            { "frame": 0, "x": 32, "y": 228 }
-          ],
-          "name": "rank0"
-        },
-        {
-          "character": "i_rank",
-          "keys": [
-            { "frame": 0, "x": 32, "y": 266 }
-          ],
-          "name": "rank1"
-        },
-        {
-          "character": "i_rank",
-          "keys": [
-            { "frame": 0, "x": 32, "y": 304 }
-          ],
-          "name": "rank2"
-        }
-      ]
-    },
-    "main": {
-      "frames": 1,
-      "scripts": { "0": "scripts/main.as" },
-      "layers": [
-        {
-          "anchor": "stretch", "character": "background",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ]
-        },
-        {
-          "character": "list",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ],
-          "name": "list"
-        },
-        {
-          "character": "info",
-          "keys": [
-            { "frame": 0, "x": 40, "y": 96 }
-          ],
-          "name": "info"
-        },
-        {
-          "character": "topbar",
-          "keys": [
-            { "frame": 0, "x": 0, "y": 0 }
-          ]
-        },
-        {
-          "character": "heading",
-          "keys": [
-            { "frame": 0, "x": 150, "y": 10 }
-          ],
-          "name": "heading"
-        },
-        {
-          "character": "pillbg",
-          "keys": [
-            { "frame": 0, "x": 1120, "y": 10 }
-          ],
-          "name": "pill"
-        },
-        {
-          "character": "clock",
-          "keys": [
-            { "frame": 0, "x": 1120, "y": 12 }
-          ],
-          "name": "clock"
-        },
-        {
-          "character": "hint",
-          "keys": [
-            { "frame": 0, "x": 340, "y": 684 }
-          ],
-          "name": "hint"
-        }
-      ]
-    }
+    "crest": { "frames": 1, "layers": [
+      {"character": "crestHalo", "keys": [{"frame": 0}], "name": "halo"},
+      {"character": "crestDisc", "keys": [{"frame": 0}], "name": "disc"},
+      {"character": "crestRing", "keys": [{"frame": 0}], "name": "ring"},
+      {"character": "c_glyph", "keys": [{"frame": 0}], "name": "glyph"},
+      {"character": "c_level", "keys": [{"frame": 0, "y": 54}], "name": "level"}
+    ] },
+    "detail": { "frames": 1, "layers": [
+      {"character": "d_title", "keys": [{"frame": 0, "y": 16}], "name": "title"},
+      {"character": "d_sub", "keys": [{"frame": 0, "y": 48}], "name": "sub"},
+      {"character": "tag", "keys": [{"frame": 0, "y": 68}], "name": "tagBg"},
+      {"character": "d_tag", "keys": [{"frame": 0, "y": 81}], "name": "bpm"}
+    ] },
+    "rankrow": { "frames": 1, "layers": [
+      {"character": "r_num", "keys": [{"frame": 0}], "name": "num"},
+      {"character": "r_name", "keys": [{"frame": 0, "x": 30}], "name": "who"},
+      {"character": "r_score", "keys": [{"frame": 0, "x": 400}], "name": "score"}
+    ] },
+    "row": { "frames": 1, "export": "row", "layers": [
+      {"character": "beadRing", "keys": [{"frame": 0}], "name": "bring"},
+      {"character": "bead", "keys": [{"frame": 0}], "name": "bead"},
+      {"character": "h_text", "keys": [{"frame": 0, "x": 24, "y": -4}], "name": "htext"},
+      {"character": "h_count", "keys": [{"frame": 0, "x": 24, "y": 14}], "name": "hcount"},
+      {"character": "lvRing", "keys": [{"frame": 0, "x": 30}], "name": "lring"},
+      {"character": "p_level", "keys": [{"frame": 0, "x": 30}], "name": "lnum"},
+      {"character": "p_title", "keys": [{"frame": 0, "x": 54}], "name": "title"},
+      {"character": "halo", "keys": [{"frame": 0}], "name": "halo"},
+      {"character": "beadBig", "keys": [{"frame": 0}], "name": "bbead"},
+      {"character": "lvRingBig", "keys": [{"frame": 0, "x": 46}], "name": "blring"},
+      {"character": "b_level", "keys": [{"frame": 0, "x": 46}], "name": "blnum"},
+      {"character": "b_title", "keys": [{"frame": 0, "x": 78, "y": -8}], "name": "btitle"},
+      {"character": "b_sub", "keys": [{"frame": 0, "x": 80, "y": 26}], "name": "bsub"}
+    ] },
+    "holder": { "frames": 1, "layers": [
+    ] },
+    "main": { "frames": 1, "layers": [
+      {"character": "background", "keys": [{"frame": 0}], "anchor": "stretch"},
+      {"character": "wash", "keys": [{"frame": 0, "x": -60, "y": 360}], "name": "wash"},
+      {"character": "glow", "keys": [{"frame": 0, "x": 640, "y": 280, "alpha": 0.22}], "name": "glow"},
+      {"character": "ring700", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "ringC"},
+      {"character": "ring700", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "ringB"},
+      {"character": "ring560", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "ringA"},
+      {"character": "ripple", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "ripple0"},
+      {"character": "ripple", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "ripple1"},
+      {"character": "rim", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "rim"},
+      {"character": "head", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "head"},
+      {"character": "glyph", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "glyph"},
+      {"character": "logo", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "logo"},
+      {"character": "holder", "keys": [{"frame": 0}], "name": "list"},
+      {"character": "badge", "keys": [{"frame": 0, "x": 52, "y": 32}], "name": "badge"},
+      {"character": "badgeGlyph", "keys": [{"frame": 0, "x": 52, "y": 32}], "name": "badgeGlyph"},
+      {"character": "heading", "keys": [{"frame": 0, "x": 84, "y": 32}], "name": "heading"},
+      {"character": "genre", "keys": [{"frame": 0, "x": 32, "y": 88}], "name": "genre"},
+      {"character": "timer", "keys": [{"frame": 0, "x": 1248, "y": 32}], "name": "timer", "anchor": "right"},
+      {"character": "detail", "keys": [{"frame": 0, "x": 848, "y": 96}], "name": "detail"},
+      {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "back"},
+      {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "c0"},
+      {"character": "crest", "keys": [{"frame": 0, "x": 952, "y": 250}], "name": "c1"},
+      {"character": "crest", "keys": [{"frame": 0, "x": 1022, "y": 250}], "name": "c2"},
+      {"character": "crest", "keys": [{"frame": 0, "x": 1092, "y": 250}], "name": "c3"},
+      {"character": "crest", "keys": [{"frame": 0, "x": 1162, "y": 250}], "name": "c4"},
+      {"character": "c_name", "keys": [{"frame": 0, "x": 848, "y": 346}], "name": "courseName"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 950, "y": 346}], "name": "pip0"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 973, "y": 346}], "name": "pip1"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 996, "y": 346}], "name": "pip2"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 1019, "y": 346}], "name": "pip3"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 1042, "y": 346}], "name": "pip4"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 1065, "y": 346}], "name": "pip5"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 1088, "y": 346}], "name": "pip6"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 1111, "y": 346}], "name": "pip7"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 1134, "y": 346}], "name": "pip8"},
+      {"character": "pip", "keys": [{"frame": 0, "x": 1157, "y": 346}], "name": "pip9"},
+      {"character": "hrule", "keys": [{"frame": 0, "x": 848, "y": 384}], "name": "sRule"},
+      {"character": "s_label", "keys": [{"frame": 0, "x": 848, "y": 410}], "name": "sLabel"},
+      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 446}], "name": "r0"},
+      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 480}], "name": "r1"},
+      {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 514}], "name": "r2"},
+      {"character": "bar", "keys": [{"frame": 0, "y": 668}], "anchor": "stretch"},
+      {"character": "ka", "keys": [{"frame": 0, "x": 552, "y": 694}], "name": "ka0"},
+      {"character": "ka", "keys": [{"frame": 0, "x": 580, "y": 694}], "name": "ka1"},
+      {"character": "hint", "keys": [{"frame": 0, "x": 598, "y": 694}], "name": "hintKa"},
+      {"character": "don", "keys": [{"frame": 0, "x": 700, "y": 694}], "name": "donChip"},
+      {"character": "hint", "keys": [{"frame": 0, "x": 718, "y": 694}], "name": "hintDon"}
+    ], "scripts": {"0": "scripts/main.as"} }
   }
 }

@@ -38,6 +38,11 @@ var faceCount = 1;             // Guest and the accounts
 var face = 0;                  // the face on the cursor (0 Guest)
 var defaulted = false;
 var faceShown = 0;
+// Play: the screen settles to its bare drum (the dial folds in, the words fade, the rings rest) before the switch, so
+// Song Select can open from the same picture: its drum starts here and glides into its wheel.
+var LEAVE = 16;                // frames
+var leaving = -1;              // the frame the leave began; -1 none
+var calm = 1;                  // 1 to 0 while leaving: the beat's swell and the rings' flash die down
 
 function dial(item, angle) {
     item.angle = angle;
@@ -125,6 +130,15 @@ function start(name) {
     }
 }
 
+// Play goes through the leave first; the other modes switch at once.
+function choose(name) {
+    if (name == "normal" && !done && leaving < 0) {
+        leaving = frame;
+    } else if (name != "normal") {
+        start(name);
+    }
+}
+
 // Eases an item of a dial toward its place: off steps from the bottom, out (0 to 1) how far the dial has come out.
 function orbit(item, off, step, out) {
     var far = Math.abs(off);
@@ -143,9 +157,19 @@ function orbit(item, off, step, out) {
 
 this.onEnterFrame = function() {
     frame++;
+    if (leaving >= 0) {
+        calm = Math.max(0, 1 - (frame - leaving) / LEAVE);
+        var words = calm * 100;
+        self.label._alpha = words;
+        self.desc._alpha = words;
+        self.wordmark._alpha = words;
+        if (frame - leaving >= LEAVE) {
+            start("normal");
+        }
+    }
     // The drum beats: the logo swells on the beat and settles, two ripples take turns spreading out.
     var beat = (frame % BEAT) / BEAT;
-    var swell = 100 + 3.5 * Math.max(0, 1 - beat / 0.35);
+    var swell = 100 + 3.5 * Math.max(0, 1 - beat / 0.35) * calm;
     self.logo._xscale = swell;
     self.logo._yscale = swell;
     var ripples = [self.ripple0, self.ripple1];
@@ -154,11 +178,11 @@ this.onEnterFrame = function() {
         var out = 1 - Math.pow(1 - p, 3);
         ripples[r]._xscale = 100 + 130 * out;
         ripples[r]._yscale = 100 + 130 * out;
-        ripples[r]._alpha = 55 * (1 - p);
+        ripples[r]._alpha = 55 * (1 - p) * calm;
     }
     var travel = (frame % BEAT) / FRONT_FRAMES;    // 0 to 1 while the front crosses; over 1 it has gone
     var front = FRONT_FROM + (FRONT_TO - FRONT_FROM) * travel;
-    var strength = travel > 1 ? 0 : 1 - 0.5 * travel;
+    var strength = (travel > 1 ? 0 : 1 - 0.5 * travel) * calm;
     for (var k = 0; k < RINGS.length; k++) {
         var ring = RINGS[k];
         var gap = (front - ring.r) / 18;
@@ -167,7 +191,7 @@ this.onEnterFrame = function() {
 
     // One dial at a time comes out of the drum: the faces while choosing who plays, then the modes.
     faceShown += ((picking ? 1 : 0) - faceShown) * 0.12;
-    shown += ((choosing && !picking ? 1 : 0) - shown) * 0.12;
+    shown += ((choosing && !picking && leaving < 0 ? 1 : 0) - shown) * (leaving < 0 ? 0.12 : 0.3);
     // Up to nine faces sit 40 degrees apart around the bottom; more spread around the whole drum.
     var faceStep = Math.min(40, 360 / faceCount);
     for (var f = 0; f < FACES.length; f++) {
@@ -231,14 +255,14 @@ Wd.on("entry.setup", function(open) {
 });
 Wd.on("entry.timeLeft", function(left) {
     if (left == 0 && (joined[0] || joined[1])) {
-        start(choosing ? MODES[mode].mode : "normal");
+        choose(choosing ? MODES[mode].mode : "normal");
     }
 });
 
 // A hit of drum d (0 left, 1 right): while choosing who plays, rims turn and DON picks; then DON joins, opens the modes
 // and decides, a joined drum's rims turning them.
 function hit(d, side, part) {
-    if (done || setup || picked) {
+    if (done || setup || picked || leaving >= 0) {
         return;
     }
     if (picking) {
@@ -264,7 +288,7 @@ function hit(d, side, part) {
                 Wd.request("player.join", d + 1);
             }
         } else if (joined[d]) {
-            start(MODES[mode].mode);
+            choose(MODES[mode].mode);
         }
         return;
     }

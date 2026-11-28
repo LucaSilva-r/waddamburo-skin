@@ -1,47 +1,101 @@
-// Song select as a carousel, after osu!lazer's: the row under the cursor sits at the list's centre and every other
-// panel eases to its place on an arc (lazer's Carousel: panels damp towards their positions, x = the arc's offset); a
-// row opened in place lets its nodes slide out of it, a closed one folds them back in. The rims move the cursor; DON
-// opens or closes a folder or a song, and on a chart plays it (song.start). Either drum drives the one cursor.
+// Song select, Drumhead wheel. A big drum sits off the left edge in the genre colour of what is under the cursor (its
+// first letter on the drumhead, ripples on the beat). The library rides the drum's rim as spokes: genre folders (DON
+// opens or closes one in place), songs with their level for the shown course; the cursor's row level on the right of
+// the drum, grown. Right: the song's details, its five courses as crests, the online top three for the shown course.
+// DON on a song moves the drum to the crests: rims pick one (or the back crest), DON plays it (select.course, then
+// song.start). Either drum drives the one cursor.
 //
-// The engine gives rows by index only: the movie keeps each panel on its node across an open or a close by shifting
-// the rows under the opened one by the change in rows.count.
+// The screen opens from the entry's drum: its logo, rings and glow start where the entry left them (centre 640,280)
+// and glide left, growing into the drumhead and its rims, while the spokes come out along the rim.
+//
+// The engine gives rows by index only: the movie keeps each row's clip on its node across an open or a close by
+// shifting the rows under the opened one by the change in rows.count.
 
-var CENTER = 380;           // the cursor's row, on screen
-var LIST_X = 600;           // where the panels start (before the arc and the indent)
-var HALF = 360;             // the arc's half height (lazer: the carousel's visible half height)
-var GAP = 8;
-var EASE_Y = 0.80;          // what is left of the distance after one tick (lazer: a 50 ms half-life, here a bit softer)
-var EASE_X = 0.82;
+var CX = -60, CY = 360;     // the drum's centre once in place
+var RIM = 440;              // the rim the spokes stand on
+var HEAD = 410;             // the drumhead's radius
+var FROM_X = 640, FROM_Y = 280; // the entry's drum
+var FROM_HEAD = 120, FROM_RIM = 170;
+var INTRO = 42;             // frames the drum takes from the entry's place to its own
+var BEAT = 47;              // frames per pulse, as the entry
+var GAP = 6;                // arc length between spokes
+var EASE_S = 0.80;          // what is left of the distance after one tick
 var EASE_FADE = 0.78;
 var WINDOW = 24;            // rows asked for on each side of the cursor
-var COURSES = {easy: "Easy", normal: "Normal", hard: "Hard", oni: "Oni", ura: "Ura Oni"};
+var SEEN = 1.05;            // radians either side of the cursor that are on screen
+
+// The rings: where the entry had them (radius, alpha) and where they end up on the wheel.
+var RINGS = [
+    { name: "rim", from: 170, fromA: 7, to: 440, toA: 22, size: 440 },
+    { name: "ringA", from: 250, fromA: 13, to: 560, toA: 6, size: 560 },
+    { name: "ringB", from: 360, fromA: 5, to: 700, toA: 4, size: 700 },
+    { name: "ringC", from: 480, fromA: 3.5, to: 900, toA: 3, size: 700 }
+];
+
+var COURSES = ["easy", "normal", "hard", "oni", "ura"];
+var COURSE_JA = ["かんたん", "ふつう", "むずかしい", "おに", "おに 裏"];
+var COURSE_EN = ["Easy", "Normal", "Hard", "Oni", "Ura"];
+var COURSE_GLYPH = ["易", "普", "難", "鬼", "裏"];
+var COURSE_RGB = [[240, 138, 42], [124, 191, 58], [74, 143, 214], [224, 54, 122], [138, 82, 217]];
+var WHITE = [243, 235, 232];
+var MUTED = [179, 165, 166];
+var SURFACE = [27, 21, 23];
+var KA = [66, 169, 207];
+// Genre colours: a folder's name picks one by a word in it, else by its letters.
+var GENRES = [
+    { words: ["vocaloid", "ボーカロイド", "ボカロ"], rgb: [47, 181, 172] },
+    { words: ["anime", "アニメ"], rgb: [240, 122, 58] },
+    { words: ["pop", "ポップ"], rgb: [224, 80, 122] },
+    { words: ["child", "kids", "folk", "どうよう", "童謡"], rgb: [74, 155, 224] },
+    { words: ["variety", "バラエティ"], rgb: [107, 191, 74] },
+    { words: ["classic", "クラシック"], rgb: [176, 138, 90] },
+    { words: ["game", "ゲーム"], rgb: [122, 106, 224] },
+    { words: ["namco", "ナムコ"], rgb: [217, 166, 46] }
+];
 
 var self = this;
 var list = this.list;
-var panels = [];            // every panel clip made, bound or not
+var panels = [];            // every row clip made, bound or not
 var byRow = {};             // row -> panel
 var made = 0;
 var started = false;
 var frame = 0;
 var pending = undefined;    // an open or a close waiting for rows.count to change
 var opened = undefined;     // {row, from, to, until}: nodes that slide out of their parent
-var shownKey = "";
 var windowFirst = -1;
+var look = 0;               // bumped when every row's look must be redone (the shown course changed)
+var shownKey = "";
+var lastGenre = "";
+var genreRgbNow = MUTED;    // the drum's colour, eased toward the cursor's genre
+var genreTo = MUTED;
 
-function height(kind) {
-    return kind == "folder" ? 72 : kind == "chart" ? 46 : 66;
-}
+var courseTold = false;     // the engine has the shown course (asked again each frame until it takes it)
+var mode = "browse";        // browse the wheel, or "course": the drum picks a course of the song under the cursor
+var course = 3;             // the course shown (and played): oni
+var choice = 3;             // the crest under the drum in course mode; -1 the back crest
 
-function arc(y) {
-    var dist = Math.abs(y - CENTER) / HALF;
-    var d = 9 - dist * dist;
-    return (3 - Math.sqrt(d > 0 ? d : 0)) * HALF;
-}
+// The drum this frame (the intro moves it): centre, drumhead and rim radii, 0 to 1 how far in.
+var drumX = FROM_X, drumY = FROM_Y, headR = FROM_HEAD, rimR = FROM_RIM, inward = 0;
+
+// ---- helpers --------------------------------------------------------------------------------------------------------
 
 function setText(field, text) {
     if (field.text != text) {
         field.text = text;
     }
+}
+
+function tint(clip, rgb, alpha) {
+    clip.transform.colorTransform = new flash.geom.ColorTransform(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255,
+        alpha == undefined ? 1 : alpha, 0, 0, 0, 0);
+}
+
+function mix(a, b, k) {
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+}
+
+function ease(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 function thousands(n) {
@@ -54,7 +108,72 @@ function thousands(n) {
     return s + out;
 }
 
-// ---- panels -------------------------------------------------------------------------------------------------------
+function genreRgb(name) {
+    if (name == undefined || name == "") {
+        return MUTED;
+    }
+    var low = name.toLowerCase();
+    for (var g = 0; g < GENRES.length; g++) {
+        for (var w = 0; w < GENRES[g].words.length; w++) {
+            if (low.indexOf(GENRES[g].words[w]) >= 0) {
+                return GENRES[g].rgb;
+            }
+        }
+    }
+    var sum = 0;
+    for (var c = 0; c < name.length; c++) {
+        sum += name.charCodeAt(c);
+    }
+    return GENRES[sum % GENRES.length].rgb;
+}
+
+// The folder a row sits in (its own name for a folder); the last one found when it is out of the rows given.
+function genreOf(r) {
+    var depth = Wd.get("row.depth", r);
+    if (Wd.get("row.kind", r) == "folder" || depth == 0) {
+        return Wd.get("row.title", r);
+    }
+    for (var up = r - 1; up >= 0 && up >= r - WINDOW * 2; up--) {
+        var d = Wd.get("row.depth", up);
+        if (d == undefined) {
+            break;
+        }
+        if (d < depth && Wd.get("row.kind", up) == "folder") {
+            return Wd.get("row.title", up);
+        }
+    }
+    return lastGenre;
+}
+
+// row.levels as five numbers (undefined where the song has no such course); undefined for a row without them.
+function levelsOf(r) {
+    var text = Wd.get("row.levels", r);
+    if (text == undefined) {
+        return undefined;
+    }
+    var out = [];
+    var part = "";
+    for (var i = 0; i <= text.length; i++) {
+        var ch = i < text.length ? text.charAt(i) : ",";
+        if (ch == ",") {
+            out.push(part == "" ? undefined : parseInt(part, 10));
+            part = "";
+        } else {
+            part += ch;
+        }
+    }
+    return out;
+}
+
+// A spoke's share of the rim, as arc length.
+function size(kind, selected) {
+    if (kind == "folder") {
+        return selected ? 60 : 44;
+    }
+    return selected ? 116 : 40;
+}
+
+// ---- spokes ---------------------------------------------------------------------------------------------------------
 
 function take() {
     for (var i = 0; i < panels.length; i++) {
@@ -62,64 +181,85 @@ function take() {
             return panels[i];
         }
     }
-    var clip = list.attachMovie("panel", "p" + made, made);
+    var clip = list.attachMovie("row", "p" + made, made);
     made++;
-    var p = {clip: clip, row: undefined, y: 0, x: 1400, alpha: 0, glow: 0, dying: false};
+    var p = {clip: clip, row: undefined, s: 0, out: 0, alpha: 0, dying: false, sel: undefined, look: -1};
     panels.push(p);
     return p;
 }
 
-// Fills a panel with its row's look.
-function dress(p) {
+// Fills a spoke with its node's look (again when it is selected or not, or the shown course changed).
+function dress(p, selected) {
     var r = p.row;
     var kind = Wd.get("row.kind", r);
     var c = p.clip;
     p.kind = kind;
-    p.depth = Wd.get("row.depth", r);
+    p.sel = selected;
+    p.look = look;
     p.playable = Wd.get("row.playable", r) != false;
-    c.folder._visible = kind == "folder";
-    c.song._visible = kind == "song" || kind == "course";
-    c.chart._visible = kind == "chart";
-    c.glow._yscale = height(kind) / 72 * 100;
+    var folder = kind == "folder";
+    var genre = genreOf(r);
+    var rgb = genreRgb(genre);
     var title = Wd.get("row.title", r);
     var sub = Wd.get("row.subtitle", r);
-    if (kind == "chart") {
-        setText(c.title, "");
-        setText(c.sub, "");
-        setText(c.chart_title, title == undefined ? "" : title);
-        var course = Wd.get("row.course", r);
-        var stars = Wd.get("row.stars", r);
-        c.chip._visible = true;
-        c.chip.easy._visible = course == "easy";
-        c.chip.normal._visible = course == "normal" || course == undefined;
-        c.chip.hard._visible = course == "hard";
-        c.chip.oni._visible = course == "oni";
-        c.chip.ura._visible = course == "ura";
-        setText(c.chip.label, stars == undefined ? "-" : "" + stars);
-        setText(c.meta, "");
-    } else {
-        c.chip._visible = false;
-        setText(c.chart_title, "");
-        setText(c.title, title == undefined ? "" : title);
-        setText(c.sub, sub == undefined ? "" : sub);
-        c.title._y = sub == undefined ? -17 : -29;
+    title = title == undefined ? "" : title;
+    sub = sub == undefined ? "" : sub;
+
+    // A folder: a hollow bead, its name in its colour and how many songs.
+    c.bring._visible = folder;
+    c.htext._visible = folder;
+    c.hcount._visible = folder;
+    if (folder) {
+        tint(c.bring, rgb);
+        setText(c.htext, title.toUpperCase());
+        tint(c.htext, rgb);
         var count = Wd.get("row.count", r);
-        setText(c.meta, count == undefined ? "" : "" + count);
+        setText(c.hcount, count == undefined ? "" : count + (count == 1 ? " song" : " songs"));
+    }
+
+    var levels = levelsOf(r);
+    var compact = !folder && !selected;
+    c.bead._visible = compact;
+    c.lring._visible = compact;
+    c.lnum._visible = compact;
+    c.title._visible = compact;
+    if (compact) {
+        tint(c.bead, rgb);
+        setText(c.title, title);
+        var level = levels == undefined ? undefined : levels[course];
+        setText(c.lnum, level == undefined ? "–" : "" + level);
+        tint(c.lring, level == undefined ? WHITE : COURSE_RGB[course], level == undefined ? 0.15 : 1);
+        tint(c.lnum, level == undefined ? MUTED : WHITE, level == undefined ? 0.5 : 1);
+    }
+
+    // The cursor's row: a big bead with a halo; a song also shows its level big, its title and artist.
+    var big = !folder && selected;
+    c.halo._visible = selected;
+    c.bbead._visible = big;
+    c.blring._visible = big;
+    c.blnum._visible = big;
+    c.btitle._visible = big;
+    c.bsub._visible = big;
+    tint(c.halo, rgb, 0.22);
+    if (big) {
+        tint(c.bbead, rgb);
+        var shown = levels == undefined ? undefined : levels[course];
+        setText(c.blnum, shown == undefined ? "–" : "" + shown);
+        tint(c.blring, shown == undefined ? WHITE : COURSE_RGB[course], shown == undefined ? 0.15 : 1);
+        setText(c.btitle, title);
+        setText(c.bsub, sub);
     }
     c._visible = true;
 }
 
-function bind(r, y, alpha, x) {
+function bind(r, s, alpha, out, selected) {
     var p = take();
     p.row = r;
-    p.y = y;
+    p.s = s;
     p.alpha = alpha;
-    p.glow = 0;
-    if (x != undefined) {
-        p.x = x;
-    }
+    p.out = out;
     byRow[r] = p;
-    dress(p);
+    dress(p, selected);
     return p;
 }
 
@@ -132,7 +272,7 @@ function release(p) {
     p.clip._visible = false;
 }
 
-// The panel showing row r, if any (an entry counts only while its panel still holds that row).
+// The clip showing row r, if any (an entry counts only while its clip still holds that row).
 function panelOf(r) {
     var p = byRow[r];
     return p != undefined && p.row == r ? p : undefined;
@@ -179,27 +319,40 @@ function shift(op, count) {
 
 // ---- layout ---------------------------------------------------------------------------------------------------------
 
-// Each row's place on screen, outwards from the cursor's row at the centre.
+// Each row's place along the rim (arc length from the cursor's row, which sits level with the drum's centre).
 function targets(cur, count) {
     var t = {};
-    t[cur] = CENTER;
-    var y = CENTER;
-    var h = height(Wd.get("row.kind", cur));
-    for (var r = cur + 1; r < count && y < 900; r++) {
-        var hr = height(Wd.get("row.kind", r));
-        y += h / 2 + GAP + hr / 2;
-        t[r] = y;
+    var limit = SEEN * RIM + 120;
+    t[cur] = 0;
+    var s = 0;
+    var h = size(Wd.get("row.kind", cur), true);
+    for (var r = cur + 1; r < count && s < limit; r++) {
+        var hr = size(Wd.get("row.kind", r), false);
+        s += h / 2 + GAP + hr / 2;
+        t[r] = s;
         h = hr;
     }
-    y = CENTER;
-    h = height(Wd.get("row.kind", cur));
-    for (var q = cur - 1; q >= 0 && y > -180; q--) {
-        var hq = height(Wd.get("row.kind", q));
-        y -= h / 2 + GAP + hq / 2;
-        t[q] = y;
+    s = 0;
+    h = size(Wd.get("row.kind", cur), true);
+    for (var q = cur - 1; q >= 0 && s > -limit; q--) {
+        var hq = size(Wd.get("row.kind", q), false);
+        s -= h / 2 + GAP + hq / 2;
+        t[q] = s;
         h = hq;
     }
     return t;
+}
+
+// Puts a spoke on the rim at arc length s, out pixels beyond it, standing along the radius.
+function place(c, s, out) {
+    var a = s / RIM;
+    var radius = rimR + out;
+    c._x = drumX + radius * Math.cos(a);
+    c._y = drumY + radius * Math.sin(a);
+    c._rotation = a * 180 / Math.PI;
+    var k = 0.55 + 0.45 * inward;
+    c._xscale = k * 100;
+    c._yscale = k * 100;
 }
 
 function layout() {
@@ -209,125 +362,247 @@ function layout() {
         return;
     }
     var t = targets(cur, count);
-    var first = frame == 1 || panels.length == 0;
+    var limit = SEEN * RIM;
 
-    // How far behind their places the settled panels are: one that comes in joins them where they are.
+    // How far behind their places the settled spokes are: one that comes in joins them where they are.
     var lag = 0;
     var lagged = 0;
     for (var i = 0; i < panels.length; i++) {
         var p = panels[i];
         if (p.row != undefined && t[p.row] != undefined) {
-            lag += p.y - t[p.row];
+            lag += p.s - t[p.row];
             lagged++;
         }
     }
     lag = lagged > 0 ? lag / lagged : 0;
+    var first = panels.length == 0;
 
-    // Rows that should be on screen get a panel.
     for (var r = Math.max(0, cur - WINDOW); r < Math.min(count, cur + WINDOW); r++) {
-        if (t[r] == undefined || t[r] < -120 || t[r] > 840 || panelOf(r) != undefined || Wd.get("row.kind", r) == undefined) {
+        if (t[r] == undefined || Math.abs(t[r]) > limit || panelOf(r) != undefined || Wd.get("row.kind", r) == undefined) {
             continue;
         }
         if (opened != undefined && r >= opened.from && r <= opened.to && panelOf(opened.row) != undefined) {
-            bind(r, panelOf(opened.row).y, 0, panelOf(opened.row).x);
-        } else if (panels.length == 0 || shownKey == "") {
-            // The screen's first frame: the list sweeps in from the right, the far rows last.
-            bind(r, t[r], 0, LIST_X + 300 + Math.abs(t[r] - CENTER) * 0.6);
+            bind(r, panelOf(opened.row).s, 0, 0, r == cur);
+        } else if (first) {
+            // The screen's first rows come out of the drum, the far ones last.
+            bind(r, t[r] * 0.4, 0, -160 - Math.abs(t[r]) * 0.3, r == cur);
         } else {
-            bind(r, t[r] + lag, 1);
+            bind(r, t[r] + lag, 1, 0, r == cur);
         }
     }
     if (opened != undefined && frame > opened.until) {
         opened = undefined;
     }
 
-    // Every panel eases towards its place.
     for (var k = 0; k < panels.length; k++) {
         var q = panels[k];
         if (q.row == undefined && !q.dying) {
             continue;
         }
-        var ty;
-        var ta;
         var selected = q.row == cur;
+        if (!q.dying && (q.sel != selected || q.look != look)) {
+            dress(q, selected);
+        }
+        var ts;
+        var ta;
         if (q.dying) {
-            ty = q.into != undefined && q.into.row != undefined ? q.into.y : q.y;
+            ts = q.into != undefined && q.into.row != undefined ? q.into.s : q.s;
             ta = 0;
         } else if (t[q.row] == undefined) {
-            ty = q.row < cur ? -300 : 1100;  // off the list's ends: slides away
-            ta = 1;
+            ts = q.row < cur ? -limit - 300 : limit + 300;  // off the window's ends: swings away
+            ta = 0;
         } else {
-            ty = t[q.row];
-            ta = q.playable ? 1 : 0.45;
+            ts = t[q.row];
+            // Fainter away from the cursor; while the drum is on the crests the wheel steps back.
+            var far = Math.min(1, Math.abs(ts) / limit);
+            ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * (mode == "course" && !selected ? 0.4 : 1);
         }
-        q.y = ty + (q.y - ty) * EASE_Y;
-        var tx = LIST_X + arc(q.y) + q.depth * 26 + (selected ? 0 : q.kind == "chart" ? 36 : 60);
-        q.x = tx + (q.x - tx) * EASE_X;
+        q.s = ts + (q.s - ts) * EASE_S;
+        q.out = q.out * 0.84;
         q.alpha = ta + (q.alpha - ta) * EASE_FADE;
-        var tg = selected ? 0.85 + 0.15 * Math.sin(frame / 18) : 0;
-        q.glow = tg + (q.glow - tg) * (selected ? 0.7 : 0.85);
         var c = q.clip;
-        c._x = q.x;
-        c._y = q.y;
-        c._alpha = q.alpha * 100;
-        c.glow._alpha = q.glow * 100;
+        place(c, q.s, q.out);
+        c._alpha = q.alpha * 100 * Math.min(1, inward * 1.6);
         if (q.dying && q.alpha < 0.02) {
             release(q);
-        } else if (!q.dying && (q.y < -160 || q.y > 880) && (t[q.row] == undefined || t[q.row] < -160 || t[q.row] > 880)) {
+        } else if (!q.dying && Math.abs(q.s) > limit + 200 && (t[q.row] == undefined || Math.abs(t[q.row]) > limit + 200)) {
             release(q);
         }
     }
 }
 
-// ---- the selection's details ---------------------------------------------------------------------------------------
+// ---- the drum -------------------------------------------------------------------------------------------------------
 
-var info = this.info;
-var infoAlpha = 0;
-var infoX = 40;
+function drum() {
+    var e = ease(Math.min(1, frame / INTRO));
+    inward = e;
+    drumX = FROM_X + (CX - FROM_X) * e;
+    drumY = FROM_Y + (CY - FROM_Y) * e;
+    headR = FROM_HEAD + (HEAD - FROM_HEAD) * e;
+    rimR = FROM_RIM + (RIM - FROM_RIM) * e;
+
+    genreRgbNow = mix(genreRgbNow, genreTo, 0.12);
+    var beat = (frame % BEAT) / BEAT;
+    var swell = 1 + 0.012 * Math.max(0, 1 - beat / 0.35);
+
+    var head = self.head;
+    head._x = drumX;
+    head._y = drumY;
+    head._xscale = headR / HEAD * swell * 100;
+    head._yscale = head._xscale;
+    tint(head, genreRgbNow, Math.min(1, e * 2.5));
+
+    // The entry's logo grows with the drumhead and gives way to it.
+    var logo = self.logo;
+    logo._x = drumX;
+    logo._y = drumY;
+    logo._xscale = headR / FROM_HEAD * 100;
+    logo._yscale = logo._xscale;
+    logo._alpha = Math.max(0, 1 - e * 2.2) * 100;
+
+    self.glyph._x = drumX + 210 * e;
+    self.glyph._y = drumY;
+    self.glyph._alpha = Math.max(0, e * 2 - 1) * 100;
+
+    // The entry's red glow fades; the genre's wash comes up behind the drum.
+    self.glow._x = drumX;
+    self.glow._y = drumY;
+    self.glow._alpha = 22 * (1 - e);
+    tint(self.wash, genreRgbNow, 0.28 * e);
+
+    for (var k = 0; k < RINGS.length; k++) {
+        var ring = RINGS[k];
+        var clip = self[ring.name];
+        clip._x = drumX;
+        clip._y = drumY;
+        clip._xscale = (ring.from + (ring.to - ring.from) * e) / ring.size * 100;
+        clip._yscale = clip._xscale;
+        clip._alpha = ring.fromA + (ring.toA - ring.fromA) * e;
+    }
+
+    // Two ripples take turns leaving the drumhead's edge, as the entry's leave its logo.
+    var ripples = [self.ripple0, self.ripple1];
+    for (var r = 0; r < 2; r++) {
+        var p = ((frame + r * BEAT) % (BEAT * 2)) / (BEAT * 2);
+        var out = 1 - Math.pow(1 - p, 3);
+        var clipR = ripples[r];
+        clipR._x = drumX;
+        clipR._y = drumY;
+        clipR._xscale = headR / HEAD * (1 + (0.32 + 0.98 * (1 - e)) * out) * 100;
+        clipR._yscale = clipR._xscale;
+        tint(clipR, mix([214, 34, 43], genreRgbNow, e), 0.55 * (1 - p) * e);
+    }
+}
+
+// ---- the right side: the selection, its courses, the scores ---------------------------------------------------------
+
+var detail = this.detail;
+var detailAlpha = 0;
+var detailX = 888;
+var levels = undefined;     // the cursor's song's levels
 
 function details() {
     var cur = Wd.get("selected.row");
     var title = Wd.get("selected.title");
-    var key = cur + "|" + title;
-    if (key != shownKey && title != undefined) {
-        shownKey = key;
-        var kind = Wd.get("selected.kind");
-        var sub = Wd.get("row.subtitle", cur);
-        if (kind == "chart") {
-            // A chart: its song's title and subtitle (the row it sits under).
-            var depth = Wd.get("row.depth", cur);
-            for (var up = cur - 1; up >= 0 && Wd.get("row.depth", up) != undefined; up--) {
-                if (Wd.get("row.depth", up) < depth) {
-                    title = Wd.get("row.title", up);
-                    sub = Wd.get("row.subtitle", up);
-                    break;
-                }
+    var shownIn = Math.max(0, Math.min(1, (frame - INTRO * 0.5) / (INTRO * 0.6)));
+    if (title != undefined) {
+        // Again whenever anything shown changes (the rows arrive a frame after the cursor moves).
+        var key = cur + "|" + title + "|" + course + "|" + Wd.get("selected.bpm") + "|" + Wd.get("row.levels", cur) + "|" + genreOf(cur);
+        if (key != shownKey) {
+            var moved = shownKey.indexOf(cur + "|" + title + "|") != 0;
+            shownKey = key;
+            var kind = Wd.get("selected.kind");
+            var genre = genreOf(cur);
+            if (genre != undefined && genre != "") {
+                lastGenre = genre;
+            }
+            var rgb = genreRgb(genre);
+            genreTo = rgb;
+            setText(self.glyph, title.charAt(0));
+            setText(self.genre, genre == undefined ? "" : genre);
+            tint(self.genre, rgb);
+            setText(detail.title, title);
+            var bpm = Wd.get("selected.bpm");
+            detail.tagBg._visible = bpm != undefined;
+            setText(detail.bpm, bpm == undefined ? "" : "BPM " + bpm);
+            if (kind == "folder") {
+                var count = Wd.get("row.count", cur);
+                setText(detail.sub, count == undefined ? "" : count + (count == 1 ? " song" : " songs"));
+                levels = undefined;
+            } else {
+                var sub = Wd.get("row.subtitle", cur);
+                setText(detail.sub, sub == undefined ? "" : sub);
+                levels = levelsOf(cur);
+            }
+            if (moved) {
+                detailAlpha = 0;
+                detailX = 868;
             }
         }
-        setText(info.title, title);
-        setText(info.sub, sub == undefined ? "" : sub);
-        var meta = "";
-        if (kind == "chart") {
-            var course = Wd.get("row.course", cur);
-            var stars = Wd.get("row.stars", cur);
-            meta = (course == undefined ? Wd.get("row.title", cur) : COURSES[course]) + (stars == undefined ? "" : "   Lv " + stars);
-        } else if (Wd.get("row.count", cur) != undefined) {
-            meta = Wd.get("row.count", cur) + (kind == "folder" ? " songs" : kind == "song" ? " charts" : " songs");
-        }
-        setText(info.meta, meta);
-        infoAlpha = 0;
-        infoX = 16;
     }
+    detailAlpha = 1 + (detailAlpha - 1) * 0.8;
+    detailX = 848 + (detailX - 848) * 0.82;
+    detail._alpha = detailAlpha * shownIn * 100;
+    detail._x = detailX + 40 * (1 - shownIn);
+    self.genre._alpha = shownIn * 100;
+
+    // The crests: each course's level; the shown course filled. In course mode the drum's crest has a ka-blue halo
+    // and they make room for the back crest.
+    var onSong = levels != undefined;
+    for (var i = 0; i < 5; i++) {
+        var crest = self["c" + i];
+        var v = onSong ? levels[i] : undefined;
+        setText(crest.glyph, COURSE_GLYPH[i]);
+        setText(crest.level, v == undefined ? "–" : "" + v);
+        var on = i == course && v != undefined;
+        tint(crest.disc, on ? COURSE_RGB[i] : SURFACE);
+        tint(crest.ring, COURSE_RGB[i], on ? 1 : 0.55);
+        var picked = mode == "course" && i == choice;
+        tint(crest.halo, picked ? KA : COURSE_RGB[i], picked ? 0.35 : on ? 0.2 : 0);
+        var scale = on ? 100 : 82;
+        crest._xscale += (scale - crest._xscale) * 0.3;
+        crest._yscale = crest._xscale;
+        crest._x += ((mode == "course" ? 952 : 882) + i * 70 - crest._x) * 0.3;
+        crest._alpha = (v == undefined ? 30 : 100) * shownIn;
+    }
+    var back = self.back;
+    setText(back.glyph, "戻");
+    setText(back.level, "");
+    tint(back.disc, SURFACE);
+    tint(back.ring, WHITE, 0.3);
+    tint(back.halo, KA, mode == "course" && choice == -1 ? 0.35 : 0);
+    back._xscale = 82;
+    back._yscale = 82;
+    back._alpha += ((mode == "course" ? 100 : 0) - back._alpha) * 0.3;
+
+    var lv = onSong ? levels[course] : undefined;
+    setText(self.courseName, onSong ? COURSE_JA[course] : "");
+    for (var p = 0; p < 10; p++) {
+        var pip = self["pip" + p];
+        pip._visible = onSong;
+        tint(pip, lv != undefined && p < lv ? COURSE_RGB[course] : WHITE, lv != undefined && p < lv ? 1 : 0.1);
+        pip._alpha = shownIn * 100;
+    }
+
+    // The online top three for the shown course.
     var ranks = Wd.get("scores.count");
-    setText(info.label, ranks == undefined || ranks == 0 ? "" : "TOP SCORES");
-    for (var r = 0; r < 3; r++) {
-        setText(info["rank" + r], ranks == undefined || r >= ranks ? ""
-            : "#" + (r + 1) + "   " + Wd.get("scores.name", r) + "   " + thousands(Wd.get("scores.score", r)));
+    var kindNow = Wd.get("selected.kind");
+    var scored = kindNow == "song" || kindNow == "chart";
+    self.sRule._alpha = shownIn * 100;
+    setText(self.sLabel, !scored ? "" : ranks == undefined || ranks == 0
+        ? "No online scores for " + COURSE_EN[course] + " yet" : "TaikOnline · " + COURSE_EN[course]);
+    self.sLabel._alpha = shownIn * 100;
+    for (var rk = 0; rk < 3; rk++) {
+        var row = self["r" + rk];
+        var has = scored && ranks != undefined && rk < ranks;
+        row._visible = has;
+        row._alpha = shownIn * 100;
+        if (has) {
+            setText(row.num, "" + (rk + 1));
+            setText(row.who, Wd.get("scores.name", rk));
+            setText(row.score, thousands(Wd.get("scores.score", rk)));
+        }
     }
-    infoAlpha = 1 + (infoAlpha - 1) * 0.8;
-    infoX = 40 + (infoX - 40) * 0.82;
-    info._alpha = infoAlpha * 100;
-    info._x = infoX;
 }
 
 // ---- input ----------------------------------------------------------------------------------------------------------
@@ -340,12 +615,66 @@ function show(row) {
     Wd.request("select.row", Math.max(0, Math.min(count - 1, row)));
 }
 
+function showCourse(i) {
+    if (i != course) {
+        course = i;
+        look++;
+        Wd.request("select.course", COURSES[i]);
+    }
+}
+
+// The crest the drum starts on: the shown course if the song has it, else the hardest up to oni it has.
+function firstChoice() {
+    if (levels == undefined) {
+        return -1;
+    }
+    if (levels[course] != undefined) {
+        return course;
+    }
+    for (var i = 3; i >= 0; i--) {
+        if (levels[i] != undefined) {
+            return i;
+        }
+    }
+    return levels[4] != undefined ? 4 : -1;
+}
+
+// The next crest the rims reach: the back crest, then each course the song has.
+function stepChoice(dir) {
+    var at = choice;
+    for (var n = 0; n < 6; n++) {
+        at += dir;
+        if (at < -1) {
+            at = 4;
+        } else if (at > 4) {
+            at = -1;
+        }
+        if (at == -1 || (levels != undefined && levels[at] != undefined)) {
+            return at;
+        }
+    }
+    return choice;
+}
+
+function playChoice() {
+    showCourse(choice);
+    started = Wd.request("song.start");
+}
+
 function decide() {
     if (pending != undefined) {
         return;
     }
     var row = Wd.get("selected.row");
     var kind = Wd.get("selected.kind");
+    if (kind == "song") {
+        choice = firstChoice();
+        if (choice >= 0) {
+            mode = "course";
+            showCourse(choice);
+        }
+        return;
+    }
     if (kind == "chart") {
         started = Wd.request("song.start");
         return;
@@ -355,11 +684,20 @@ function decide() {
     Wd.request(open ? "row.open" : "row.close", row);
 }
 
-// Out of time: one step a frame towards a chart (open what is closed, go down into it), then play it.
+// Out of time: one step a frame towards a song (open what is closed, go down into it), then play its course.
 function pickForThePlayer() {
     var row = Wd.get("selected.row");
-    if (Wd.get("selected.kind") == "chart") {
-        decide();
+    var kind = Wd.get("selected.kind");
+    if (mode == "course") {
+        if (choice < 0) {
+            choice = firstChoice();
+        }
+        playChoice();
+    } else if (kind == "song") {
+        choice = firstChoice();
+        if (choice >= 0) {
+            playChoice();
+        }
     } else if (Wd.get("row.opened", row) == true) {
         show(row + 1);
     } else {
@@ -369,6 +707,21 @@ function pickForThePlayer() {
 
 function hit(side, part) {
     if (started) {
+        return;
+    }
+    if (mode == "course") {
+        if (part == "don") {
+            if (choice == -1) {
+                mode = "browse";
+            } else {
+                playChoice();
+            }
+        } else {
+            choice = stepChoice(side == "left" ? -1 : 1);
+            if (choice >= 0) {
+                showCourse(choice);
+            }
+        }
         return;
     }
     if (part == "don") {
@@ -385,8 +738,23 @@ Wd.on("drum.hit", function(side, part) {
     hit(side, part);
 }, 2);
 
+function hints() {
+    var kind = Wd.get("selected.kind");
+    if (mode == "course") {
+        setText(self.hintKa, "Ka · course");
+        setText(self.hintDon, choice == -1 ? "Don · back" : "Don · play");
+    } else {
+        setText(self.hintKa, "Ka · turn");
+        setText(self.hintDon, kind == "song" ? "Don · choose course" : kind == "folder"
+            ? (Wd.get("row.opened", Wd.get("selected.row")) == true ? "Don · close" : "Don · open") : "Don · play");
+    }
+}
+
 this.onEnterFrame = function() {
     frame++;
+    if (!courseTold) {
+        courseTold = Wd.request("select.course", COURSES[course]);
+    }
     var count = Wd.get("rows.count");
     if (pending != undefined && count != undefined && count != pending.count) {
         shift(pending, count);
@@ -402,18 +770,22 @@ this.onEnterFrame = function() {
             Wd.request("rows.window", first, WINDOW * 2);
         }
     }
+    if (mode == "course" && Wd.get("selected.kind") != "song") {
+        mode = "browse";
+    }
     if (!started && Wd.get("select.timeLeft") == 0) {
         pickForThePlayer();
     }
+    drum();
     layout();
     details();
+    hints();
     var left = Wd.get("select.timeLeft");
-    self.pill._visible = left != undefined;
-    setText(self.clock, left == undefined ? "" : "" + left);
-    self.clock._alpha = left != undefined && left <= 10 ? 70 + 30 * Math.sin(frame / 5) : 100;
+    setText(self.timer, left == undefined ? "" : "" + left);
+    self.timer._alpha = left != undefined && left <= 10 ? 70 + 30 * Math.sin(frame / 5) : 100;
 };
 
-setText(this.heading, "SONG SELECT");
-setText(this.hint, "RIM  move        DON  open / play");
-info._alpha = 0;
+detail._alpha = 0;
+this.back._alpha = 0;
+drum();
 stop();
