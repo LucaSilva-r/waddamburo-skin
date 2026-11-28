@@ -1,41 +1,256 @@
-// song_info: the song's title and subtitle, read from the provider (Wd).
+// song_info: the song column under the lane: title, course, time with the song's progress, the play's counts (Wd).
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "box": "textures/box.svg"
+    "track": "textures/track.svg",
+    "fill": "textures/fill.svg",
+    "rule": "textures/rule.svg",
+    "disc": "textures/disc.svg"
   },
   "shapes": {
-    "box": {
-      "texture": "box",
+    "track": {
+      "texture": "track",
       "rect": [
-        -32,
-        -32,
-        64,
-        64
+        0,
+        0,
+        240,
+        4
+      ]
+    },
+    "fill": {
+      "texture": "fill",
+      "rect": [
+        0,
+        0,
+        240,
+        4
+      ]
+    },
+    "rule": {
+      "texture": "rule",
+      "rect": [
+        0,
+        0,
+        240,
+        1
+      ]
+    },
+    "disc": {
+      "texture": "disc",
+      "rect": [
+        -16,
+        -16,
+        32,
+        32
       ]
     }
   },
+  "texts": {
+    "title": {
+      "rect": [
+        600,
+        362,
+        640,
+        40
+      ],
+      "font": "zen-bold",
+      "size": 28,
+      "align": "right",
+      "color": "#f3ebe8",
+      "fit": "shrink"
+    },
+    "subtitle": {
+      "rect": [
+        600,
+        402,
+        640,
+        24
+      ],
+      "font": "zen",
+      "size": 16,
+      "align": "right",
+      "color": "#b3a5a6",
+      "fit": "shrink"
+    },
+    "courseGlyph": {
+      "rect": [
+        -16,
+        -12,
+        32,
+        24
+      ],
+      "font": "zen-bold",
+      "size": 17,
+      "align": "center",
+      "color": "#f3ebe8"
+    },
+    "course": {
+      "rect": [
+        940,
+        434,
+        262,
+        26
+      ],
+      "font": "zen",
+      "size": 16,
+      "align": "right",
+      "color": "#b3a5a6"
+    },
+    "time": {
+      "rect": [
+        1000,
+        470,
+        240,
+        30
+      ],
+      "font": "barlow",
+      "size": 26,
+      "align": "right",
+      "color": "#f3ebe8"
+    },
+    "goodLabel": {
+      "rect": [
+        0,
+        -12,
+        120,
+        24
+      ],
+      "font": "zen-bold",
+      "size": 17,
+      "align": "left",
+      "color": "#f2c14e",
+      "text": "良"
+    },
+    "okLabel": {
+      "rect": [
+        0,
+        -12,
+        120,
+        24
+      ],
+      "font": "zen-bold",
+      "size": 17,
+      "align": "left",
+      "color": "#f3ebe8",
+      "text": "可"
+    },
+    "badLabel": {
+      "rect": [
+        0,
+        -12,
+        120,
+        24
+      ],
+      "font": "zen-bold",
+      "size": 17,
+      "align": "left",
+      "color": "#b3a5a6",
+      "text": "不可"
+    },
+    "rollLabel": {
+      "rect": [
+        0,
+        -12,
+        120,
+        24
+      ],
+      "font": "zen-bold",
+      "size": 17,
+      "align": "left",
+      "color": "#f0b43a",
+      "text": "連打"
+    },
+    "goodCount": {
+      "rect": [
+        120,
+        -16,
+        120,
+        32
+      ],
+      "font": "barlow",
+      "size": 26,
+      "align": "right",
+      "color": "#f3ebe8"
+    },
+    "okCount": {
+      "rect": [
+        120,
+        -16,
+        120,
+        32
+      ],
+      "font": "barlow",
+      "size": 26,
+      "align": "right",
+      "color": "#f3ebe8"
+    },
+    "badCount": {
+      "rect": [
+        120,
+        -16,
+        120,
+        32
+      ],
+      "font": "barlow",
+      "size": 26,
+      "align": "right",
+      "color": "#f3ebe8"
+    },
+    "rollCount": {
+      "rect": [
+        120,
+        -16,
+        120,
+        32
+      ],
+      "font": "barlow",
+      "size": 26,
+      "align": "right",
+      "color": "#f3ebe8"
+    }
+  },
   "sprites": {
-    "stage": {
+    "crest": {
       "frames": 1,
-      "layers": []
+      "layers": [
+        {
+          "character": "disc",
+          "name": "disc",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "courseGlyph",
+          "name": "glyph",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
+    },
+    "bar": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "fill",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
     },
     "main": {
       "frames": 1,
       "layers": [
-        {
-          "character": "stage",
-          "name": "stage",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 100,
-              "y": 100
-            }
-          ]
-        },
         {
           "character": "title",
           "name": "title",
@@ -53,37 +268,175 @@
               "frame": 0
             }
           ]
+        },
+        {
+          "character": "crest",
+          "name": "crest",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1224,
+              "y": 447
+            }
+          ]
+        },
+        {
+          "character": "course",
+          "name": "course",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "time",
+          "name": "time",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "track",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 506
+            }
+          ]
+        },
+        {
+          "character": "bar",
+          "name": "bar",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 506
+            }
+          ]
+        },
+        {
+          "character": "goodLabel",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 548
+            }
+          ]
+        },
+        {
+          "character": "goodCount",
+          "name": "good",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 548
+            }
+          ]
+        },
+        {
+          "character": "rule",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "character": "okLabel",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 586
+            }
+          ]
+        },
+        {
+          "character": "okCount",
+          "name": "ok",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 586
+            }
+          ]
+        },
+        {
+          "character": "rule",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 605
+            }
+          ]
+        },
+        {
+          "character": "badLabel",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 624
+            }
+          ]
+        },
+        {
+          "character": "badCount",
+          "name": "bad",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 624
+            }
+          ]
+        },
+        {
+          "character": "rule",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 643
+            }
+          ]
+        },
+        {
+          "character": "rollLabel",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 662
+            }
+          ]
+        },
+        {
+          "character": "rollCount",
+          "name": "roll",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1000,
+              "y": 662
+            }
+          ]
         }
       ],
       "scripts": {
         "0": "scripts/main.as"
       }
-    }
-  },
-  "texts": {
-    "title": {
-      "rect": [
-        -340,
-        -30,
-        710,
-        44
-      ],
-      "size": 28,
-      "align": "right",
-      "color": "#f3ebe8",
-      "font": "zen-bold"
-    },
-    "subtitle": {
-      "rect": [
-        -340,
-        16,
-        710,
-        30
-      ],
-      "size": 16,
-      "align": "right",
-      "color": "#b3a5a6",
-      "font": "zen"
     }
   }
 }
