@@ -5,7 +5,8 @@
   "root": "main",
   "textures": {
     "head": "textures/head.svg",
-    "body": "textures/body.svg"
+    "body": "textures/body.svg",
+    "end": "textures/end.svg"
   },
   "shapes": {
     "head": {
@@ -24,6 +25,15 @@
         -38,
         100,
         76
+      ]
+    },
+    "end": {
+      "texture": "end",
+      "rect": [
+        -64,
+        -64,
+        128,
+        128
       ]
     }
   },
@@ -70,7 +80,7 @@
           ]
         },
         {
-          "character": "cap",
+          "character": "endCap",
           "name": "tail",
           "keys": [
             {
@@ -81,6 +91,19 @@
         {
           "character": "cap",
           "name": "head",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
+    },
+    "endCap": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "end",
           "keys": [
             {
               "frame": 0

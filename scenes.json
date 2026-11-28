@@ -27,6 +27,7 @@
     "dan-exit-cover": { "layers": [ { "movie": "intermission/scene_change_dani2", "role": "rainbow-transition" } ] },
     "dan-shutter": { "layers": [ { "movie": "intermission/dani_shutter", "role": "rainbow-transition" } ] },
     "gameplay": { "layers": [], "places": {
+      "renda_num": { "x": 0, "y": 0 },
       "score_add_don_1p": { "x": 0, "y": 0 },
       "score_add_1p": { "x": 0, "y": 0 },
       "song_info": { "x": 0, "y": 0, "anchor": "right" },

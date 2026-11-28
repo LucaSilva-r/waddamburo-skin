@@ -61,24 +61,6 @@
       },
       "layers": [
         {
-          "character": "bar",
-          "name": "body",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "cap",
-          "name": "tail",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
           "character": "cap",
           "name": "head",
           "keys": [

@@ -1,11 +1,10 @@
-// A balloon: the engine places the movie at the head, turned along it; note.length is how far its window runs.
+// A balloon: its head alone, ringed like a balloon; the engine places it, note.length is how far its window runs.
 var self = this;
 
 Wd.on("note.length", function(length) {
     if (length == undefined)
         return;
-    self.body._xscale = length; // the body is 100 pixels wide at 100%
-    self.tail._x = length;
+    // ponytail: the window is not drawn (a balloon is its head); note.length is kept for a skin that draws it.
 });
 // Each hit swells the head, which settles back.
 Wd.on("note.hit", function(part) {

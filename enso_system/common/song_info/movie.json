@@ -3,20 +3,8 @@
   "format": 2,
   "frameRate": 60,
   "root": "main",
-  "textures": {
-    "rule": "textures/rule.svg"
-  },
-  "shapes": {
-    "rule": {
-      "texture": "rule",
-      "rect": [
-        0,
-        0,
-        240,
-        1
-      ]
-    }
-  },
+  "textures": {},
+  "shapes": {},
   "texts": {
     "title": {
       "rect": [
@@ -48,7 +36,7 @@
       "rect": [
         0,
         -12,
-        120,
+        60,
         24
       ],
       "font": "zen-bold",
@@ -61,7 +49,7 @@
       "rect": [
         0,
         -12,
-        120,
+        60,
         24
       ],
       "font": "zen-bold",
@@ -74,7 +62,7 @@
       "rect": [
         0,
         -12,
-        120,
+        60,
         24
       ],
       "font": "zen-bold",
@@ -87,7 +75,7 @@
       "rect": [
         0,
         -12,
-        120,
+        60,
         24
       ],
       "font": "zen-bold",
@@ -98,50 +86,50 @@
     },
     "goodCount": {
       "rect": [
-        120,
+        0,
         -16,
-        120,
+        90,
         32
       ],
       "font": "barlow",
       "size": 26,
-      "align": "right",
+      "align": "left",
       "color": "#f3ebe8"
     },
     "okCount": {
       "rect": [
-        120,
+        0,
         -16,
-        120,
+        90,
         32
       ],
       "font": "barlow",
       "size": 26,
-      "align": "right",
+      "align": "left",
       "color": "#f3ebe8"
     },
     "badCount": {
       "rect": [
-        120,
+        0,
         -16,
-        120,
+        90,
         32
       ],
       "font": "barlow",
       "size": 26,
-      "align": "right",
+      "align": "left",
       "color": "#f3ebe8"
     },
     "rollCount": {
       "rect": [
-        120,
+        0,
         -16,
-        120,
+        90,
         32
       ],
       "font": "barlow",
       "size": 26,
-      "align": "right",
+      "align": "left",
       "color": "#f3ebe8"
     }
   },
@@ -172,8 +160,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 384
+              "x": 730,
+              "y": 376
             }
           ]
         },
@@ -183,18 +171,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 384
-            }
-          ]
-        },
-        {
-          "character": "rule",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1000,
-              "y": 403
+              "x": 760,
+              "y": 376
             }
           ]
         },
@@ -203,8 +181,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 422
+              "x": 860,
+              "y": 376
             }
           ]
         },
@@ -214,18 +192,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 422
-            }
-          ]
-        },
-        {
-          "character": "rule",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1000,
-              "y": 441
+              "x": 890,
+              "y": 376
             }
           ]
         },
@@ -234,8 +202,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 460
+              "x": 990,
+              "y": 376
             }
           ]
         },
@@ -245,18 +213,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 460
-            }
-          ]
-        },
-        {
-          "character": "rule",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1000,
-              "y": 479
+              "x": 1040,
+              "y": 376
             }
           ]
         },
@@ -265,8 +223,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 498
+              "x": 1120,
+              "y": 376
             }
           ]
         },
@@ -276,8 +234,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 1000,
-              "y": 498
+              "x": 1170,
+              "y": 376
             }
           ]
         }

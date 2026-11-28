@@ -4,7 +4,8 @@
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "box": "textures/box.svg"
+    "box": "textures/box.svg",
+    "disc": "textures/disc.svg"
   },
   "shapes": {
     "box": {
@@ -15,6 +16,15 @@
         64,
         64
       ]
+    },
+    "disc": {
+      "texture": "disc",
+      "rect": [
+        -60,
+        -60,
+        120,
+        120
+      ]
     }
   },
   "sprites": {
@@ -22,13 +32,24 @@
       "frames": 31,
       "layers": [
         {
+          "character": "disc",
+          "name": "disc",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 413,
+              "y": 118
+            }
+          ]
+        },
+        {
           "character": "count",
           "name": "count",
           "keys": [
             {
               "frame": 0,
-              "x": 573,
-              "y": -70
+              "x": 413,
+              "y": 118
             }
           ]
         }
@@ -49,14 +70,14 @@
   "texts": {
     "count": {
       "rect": [
-        -70,
-        -32,
-        140,
-        60
+        -60,
+        -24,
+        120,
+        48
       ],
-      "size": 56,
+      "size": 44,
       "align": "center",
-      "color": "#f0b43a",
+      "color": "#f3ebe8",
       "font": "barlow"
     }
   }

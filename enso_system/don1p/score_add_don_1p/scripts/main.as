@@ -1,4 +1,4 @@
-// The points just scored, rising and gone, heard from the provider.
+// The points just scored under the score, heard from the provider.
 var self = this;
 var TOP = 300; // where the popup starts: under the score, rising toward it
 var left = 0;  // frames the popup still shows
@@ -13,15 +13,21 @@ function grouped(n) {
     return s + out;
 }
 
+// Each hit's points (they grow with the combo and in Go-Go): held a second, then faded.
 Wd.on("score.added", function(points) {
     self.word.text = "+" + grouped(points);
     self.word._y = TOP;
-    left = 40;
+    self.word._alpha = 100;
+    left = 60;
 });
 this.onEnterFrame = function() {
     if (left > 0) {
-        self.word._y -= 0.5;
-        if (--left == 0) self.word.text = "";
+        --left;
+        if (left < 15) {
+            self.word._alpha = left / 15 * 100;
+            self.word._y -= 0.6;
+        }
+        if (left == 0) self.word.text = "";
     }
 };
 
