@@ -23,6 +23,12 @@ var GAP = 6;                // arc length between spokes
 var EASE_S = 0.80;          // what is left of the distance after one tick
 var EASE_FADE = 0.78;
 var WINDOW = 24;            // rows asked for on each side of the cursor
+// Each depth on its own ring: a folder's rows go round HALF further out than it, and the drum moves left HALF for each
+// level open (rows.depth), so the deepest rows stay where the top ones were; shallower rows dim.
+var HALF = 130;
+var DIM = 0.35;             // how bright the rows above the deepest level stay
+var shiftX = 0;             // the drum's shift left, eased
+var arcR = RIM;             // the radius the rows' spacing is measured on (the deepest ring's), eased
 var SEEN = 1.05;            // radians either side of the cursor that are on screen
 
 // The rings: where the entry had them (radius, alpha) and where they end up on the wheel.
@@ -409,9 +415,24 @@ function fade(clip, f) {
     clip._alpha = f * (clip.tintA == undefined ? 100 : clip.tintA * 100);
 }
 
-function bind(r, s, alpha, out, selected) {
+// A row's ring beyond the rim, by its depth.
+function ringOf(r) {
+    var depth = Wd.get("row.depth", r);
+    return depth == undefined ? 0 : depth * HALF;
+}
+
+// The drum's shift and the rows' spacing follow how deep the deepest open level is.
+function followDepth() {
+    var depth = Wd.get("rows.depth");
+    depth = depth == undefined ? 0 : depth;
+    shiftX = -depth * HALF + (shiftX + depth * HALF) * EASE_S;
+    arcR = RIM + depth * HALF + (arcR - RIM - depth * HALF) * EASE_S;
+}
+
+function bind(r, s, alpha, out, selected, ring) {
     var p = take();
     p.row = r;
+    p.ring = ring == undefined ? ringOf(r) : ring;
     p.s = s;
     p.alpha = alpha;
     p.out = out;
@@ -479,7 +500,7 @@ function shift(op, count) {
 // Each row's place along the rim (arc length from the cursor's row, which sits level with the drum's centre).
 function targets(cur, count) {
     var t = {};
-    var limit = SEEN * RIM + 120;
+    var limit = SEEN * arcR + 120;
     t[cur] = 0;
     var s = 0;
     var h = size(Wd.get("row.kind", cur), true);
@@ -501,9 +522,9 @@ function targets(cur, count) {
 }
 
 // Puts a spoke on the rim at arc length s, out pixels beyond it, standing along the radius.
-function place(c, s, out) {
-    var a = s / RIM;
-    var radius = rimR + out;
+function place(c, s, out, ring) {
+    var a = s / arcR;
+    var radius = rimR + (ring == undefined ? 0 : ring) * inward + out;
     c._x = drumX + radius * Math.cos(a);
     c._y = drumY + radius * Math.sin(a);
     c._rotation = a * 180 / Math.PI;
@@ -519,7 +540,9 @@ function layout() {
         return;
     }
     var t = targets(cur, count);
-    var limit = SEEN * RIM;
+    var deepest = Wd.get("rows.depth");
+    deepest = deepest == undefined ? 0 : deepest * HALF;
+    var limit = SEEN * arcR;
 
     // How far behind their places the settled spokes are: one that comes in joins them where they are.
     var lag = 0;
@@ -539,7 +562,7 @@ function layout() {
             continue;
         }
         if (opened != undefined && r >= opened.from && r <= opened.to && panelOf(opened.row) != undefined) {
-            bind(r, panelOf(opened.row).s, 0, 0, r == cur);
+            bind(r, panelOf(opened.row).s, 0, 0, r == cur, panelOf(opened.row).ring);
         } else if (first) {
             // The screen's first rows come out of the drum, the far ones last.
             bind(r, t[r] * 0.4, 0, -160 - Math.abs(t[r]) * 0.3, r == cur);
@@ -573,6 +596,10 @@ function layout() {
             // Fainter away from the cursor; while the drum is on the crests the wheel steps back.
             var far = Math.min(1, Math.abs(ts) / limit);
             ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * (mode == "course" && !selected ? 0.4 : 1);
+            // The levels above the deepest one step back.
+            if (!selected && ringOf(q.row) < deepest) {
+                ta *= DIM;
+            }
         }
         var was = q.s;
         q.s = ts + (q.s - ts) * EASE_S;
@@ -580,9 +607,12 @@ function layout() {
             spin += (q.s - was) / RIM * 180 / Math.PI;  // the cursor's spoke turns the drum
         }
         q.out = q.out * 0.84;
+        if (!q.dying) {
+            q.ring = ringOf(q.row) + (q.ring - ringOf(q.row)) * EASE_S;
+        }
         q.alpha = ta + (q.alpha - ta) * EASE_FADE;
         var c = q.clip;
-        place(c, q.s, q.out);
+        place(c, q.s, q.out, q.ring);
         if (!q.dying) {
             blend(q);
         }
@@ -606,7 +636,7 @@ function beatCount() {
 function drum() {
     var e = ease(Math.min(1, introAt / INTRO));
     inward = e;
-    drumX = FROM_X + (homeX() - FROM_X) * e;
+    drumX = FROM_X + (homeX() + shiftX - FROM_X) * e;
     drumY = FROM_Y + (CY - FROM_Y) * e;
     headR = FROM_HEAD + (HEAD - FROM_HEAD) * e;
     rimR = FROM_RIM + (RIM - FROM_RIM) * e;
@@ -1168,6 +1198,7 @@ this.onEnterFrame = function() {
     if (!started && Wd.get("select.timeLeft") == 0) {
         pickForThePlayer();
     }
+    followDepth();
     drum();
     layout();
     details();
