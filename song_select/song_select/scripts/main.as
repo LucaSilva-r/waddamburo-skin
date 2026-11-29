@@ -720,7 +720,8 @@ function details() {
         var v = onSong ? levels[i] : undefined;
         setText(crest.glyph, COURSE_GLYPH[i]);
         setText(crest.level, v == undefined ? "–" : "" + v);
-        var on = i == course && v != undefined;
+        // Two players choosing: each drum's crest is shown as picked (not only the last one moved).
+        var on = (mode == "course" && two() ? i == picks[0] || i == picks[1] : i == course) && v != undefined;
         tint(crest.disc, on ? COURSE_RGB[i] : SURFACE);
         tint(crest.ring, COURSE_RGB[i], on ? 1 : 0.55);
         var picked = mode == "course" && (two() ? i == picks[0] || i == picks[1] : i == choice);
@@ -732,7 +733,7 @@ function details() {
         panelPart(crest, crest.home, 250, crest.size);
         crest._alpha = (v == undefined ? 30 : 100) * shownIn;
     }
-    // Two players: a 1P and a 2P marker under each drum's crest (bigger once locked in).
+    // Two players: a 1P and a 2P marker over each drum's crest (bigger once locked in).
     var both = mode == "course" && two();
     for (var m = 0; m < 2; m++) {
         var marker = self["pick" + (m + 1)];
@@ -745,7 +746,7 @@ function details() {
         setText(marker.tag, (m + 1) + "P");
         tint(marker.disc, rgb("player." + (m + 1)));
         marker._x = target._x + (shared ? (m == 0 ? -15 : 15) * panelScale : 0);
-        marker._y = target._y + 50 * panelScale;
+        marker._y = target._y - 50 * panelScale; // over the crest: its level is under it
         marker._xscale = marker._yscale = (locked[m] ? 115 : 85) * panelScale;
         marker._alpha = (locked[m] ? 100 : 70) * shownIn;
     }
