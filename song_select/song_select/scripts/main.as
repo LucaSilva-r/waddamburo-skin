@@ -1044,14 +1044,14 @@ Wd.on("drum.hit", function(side, part) {
 function hints() {
     var kind = Wd.get("selected.kind");
     if (mode == "course" && two()) {
-        setText(self.hintKa, "Ka · your course");
-        setText(self.hintDon, "Don · ready (both start it)");
+        setText(self.hintRow.kaText, "Ka · your course");
+        setText(self.hintRow.donText, "Don · ready (both start it)");
     } else if (mode == "course") {
-        setText(self.hintKa, "Ka · course");
-        setText(self.hintDon, choice == -1 ? "Don · back" : "Don · play");
+        setText(self.hintRow.kaText, "Ka · course");
+        setText(self.hintRow.donText, choice == -1 ? "Don · back" : "Don · play");
     } else {
-        setText(self.hintKa, "Ka · turn");
-        setText(self.hintDon, kind == "song" ? "Don · choose course" : kind == "folder"
+        setText(self.hintRow.kaText, "Ka · turn");
+        setText(self.hintRow.donText, kind == "song" ? "Don · choose course" : kind == "folder"
             ? (Wd.get("row.opened", Wd.get("selected.row")) == true ? "Don · close" : "Don · open") : "Don · play");
     }
 }
@@ -1077,6 +1077,8 @@ function leaveForJoin(d) {
     }
     sound("ui.confirm");
 }
+
+self.hintRow.gap._alpha = 0; // only room between the ka and the don hints (the row lays it out)
 
 this.onEnterFrame = function() {
     frame++;

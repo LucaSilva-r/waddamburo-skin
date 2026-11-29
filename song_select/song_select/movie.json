@@ -59,6 +59,7 @@
     "don": {"texture": "don", "rect": [-11, -11, 22, 22]},
     "badge": {"texture": "don", "rect": [-20, -20, 40, 40]},
     "pickDot": {"texture": "dot", "rect": [-13, -13, 26, 26]},
+    "hintGap": {"texture": "dot", "rect": [0, -1, 12, 2]},
     "crumbPill": {"texture": "crumbpill", "rect": [0, -24, 48, 48], "slice": [24, 0, 24, 0]},
     "crownTag": {"texture": "tag", "rect": [0, -13, 118, 26]}
   },
@@ -116,6 +117,16 @@
     "picker": { "frames": 1, "layers": [
       {"character": "pickDot", "keys": [{"frame": 0}], "name": "disc"},
       {"character": "pickTag", "keys": [{"frame": 0}], "name": "tag"}
+    ] },
+    "hints": { "frames": 1,
+      "layout": {"direction": "row", "box": [-440, -12, 880, 24], "justify": "center", "align": "center", "gap": 8},
+      "layers": [
+      {"character": "ka", "keys": [{"frame": 0}], "name": "ka0"},
+      {"character": "ka", "keys": [{"frame": 0}], "name": "ka1"},
+      {"character": "hint", "keys": [{"frame": 0}], "name": "kaText"},
+      {"character": "hintGap", "keys": [{"frame": 0}], "name": "gap"},
+      {"character": "don", "keys": [{"frame": 0}], "name": "chip"},
+      {"character": "hint", "keys": [{"frame": 0}], "name": "donText"}
     ] },
     "crumbMark": { "frames": 1, "layers": [
       {"character": "badge", "keys": [{"frame": 0}], "name": "badge"},
@@ -196,11 +207,7 @@
       {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 516}], "name": "r1", "anchor": "right"},
       {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 550}], "name": "r2", "anchor": "right"},
       {"character": "bar", "keys": [{"frame": 0, "y": 668}], "anchor": "stretch"},
-      {"character": "ka", "keys": [{"frame": 0, "x": 552, "y": 694}], "name": "ka0"},
-      {"character": "ka", "keys": [{"frame": 0, "x": 580, "y": 694}], "name": "ka1"},
-      {"character": "hint", "keys": [{"frame": 0, "x": 598, "y": 694}], "name": "hintKa"},
-      {"character": "don", "keys": [{"frame": 0, "x": 700, "y": 694}], "name": "donChip"},
-      {"character": "hint", "keys": [{"frame": 0, "x": 718, "y": 694}], "name": "hintDon"}
+      {"character": "hints", "keys": [{"frame": 0, "x": 640, "y": 694}], "name": "hintRow"}
     ], "scripts": {"0": "scripts/main.as"} }
   }
 }
