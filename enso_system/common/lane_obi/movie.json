@@ -13,7 +13,8 @@
     "disc": "textures/disc.svg",
     "track": "textures/track.svg",
     "fill": "textures/fill.svg",
-    "clip": "textures/clip.svg"
+    "clip": "textures/clip.svg",
+    "drum": "textures/drum.svg"
   },
   "shapes": {
     "box": {
@@ -120,6 +121,15 @@
         302,
         4
       ]
+    },
+    "drum": {
+      "texture": "drum",
+      "rect": [
+        -72,
+        -72,
+        144,
+        144
+      ]
     }
   },
   "sprites": {
@@ -136,6 +146,17 @@
           ]
         },
         {
+          "character": "drum",
+          "name": "disc",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 230,
+              "y": 72
+            }
+          ]
+        },
+        {
           "anchor": "left",
           "character": "ring",
           "keys": [
@@ -147,7 +168,8 @@
               "scaleY": 0.65,
               "alpha": 0.06
             }
-          ]
+          ],
+          "name": "ring0"
         },
         {
           "anchor": "left",
@@ -161,7 +183,8 @@
               "scaleY": 1.0,
               "alpha": 0.045
             }
-          ]
+          ],
+          "name": "ring1"
         },
         {
           "anchor": "left",
@@ -175,7 +198,8 @@
               "scaleY": 1.39,
               "alpha": 0.03
             }
-          ]
+          ],
+          "name": "ring2"
         },
         {
           "character": "score",

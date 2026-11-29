@@ -1,10 +1,33 @@
-// song_info: the song's title and subtitle top right, once for the screen (each lane's counts are on its board, lane_obi).
+// song_info: the song's title and subtitle top right, once for the screen (each lane's counts are on its board,
+// lane_obi); with two players the song's progress under them.
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
-  "textures": {},
-  "shapes": {},
+  "textures": {
+    "track": "textures/track.svg",
+    "fill": "textures/fill.svg"
+  },
+  "shapes": {
+    "track": {
+      "texture": "track",
+      "rect": [
+        0,
+        0,
+        302,
+        4
+      ]
+    },
+    "fill": {
+      "texture": "fill",
+      "rect": [
+        0,
+        0,
+        302,
+        4
+      ]
+    }
+  },
   "texts": {
     "title": {
       "rect": [
@@ -56,8 +79,41 @@
               "frame": 0
             }
           ]
+        },
+        {
+          "character": "track",
+          "name": "progressTrack",
+          "show": {
+            "play.lanes@1": "2"
+          },
+          "keys": [
+            {
+              "frame": 0,
+              "x": 938,
+              "y": 104
+            }
+          ]
+        },
+        {
+          "character": "fill",
+          "name": "progress",
+          "show": {
+            "play.lanes@1": "2"
+          },
+          "tint": "genre.{song.genre}",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 938,
+              "y": 104,
+              "scaleX": 0
+            }
+          ]
         }
-      ]
+      ],
+      "scripts": {
+        "0": "scripts/main.as"
+      }
     }
   }
 }

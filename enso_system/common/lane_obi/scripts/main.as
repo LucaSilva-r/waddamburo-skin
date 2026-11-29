@@ -62,20 +62,26 @@ var rolls = 0, balloons = 0;
 Wd.on("play.rollHits", function(value) { rolls = value == undefined ? 0 : value; self.counts.roll.text = "" + (rolls + balloons); });
 Wd.on("play.balloonHits", function(value) { balloons = value == undefined ? 0 : value; self.counts.roll.text = "" + (rolls + balloons); });
 
-// Where things go, in the board's own units: alone (under the lane, course top left), or the top or bottom of two.
-var SCORE_Y = self.score._y, LABEL_Y = self.scoreLabel._y;
+// Where things go, in the board's own units: alone (under the lane, course top left), or the top or bottom of two (the
+// course beside the name pill in its corner, the drum and score centred on the lane with its note names).
+var DRUM = ["disc", "ring0", "ring1", "ring2", "don_left", "don_right", "ka_left", "ka_right", "combo", "score", "scoreLabel"];
+var drumY = [];
+for (var i = 0; i < DRUM.length; i++) {
+    drumY.push(self[DRUM[i]]._y);
+}
 function arrange() {
     var lanes = Wd.get("play.lanes"), lane = Wd.get("play.lane");
     var two = lanes == 2;
     var top = lane != 1;
     self.counts._y = !two ? 199.7 : top ? -51.4 : 227.8;
-    self.crest._y = self.course._y = !two ? -172.6 : top ? -84.8 : 286.4; // level with the name pill
-    self.crest._x = two ? 309.7 : 20.8;
-    self.course._x = two ? 340.8 : 51.9;
-    var toward = !two ? 0 : top ? 30 : -30; // the score towards the other lane
-    self.score._y = SCORE_Y + toward;
-    self.scoreLabel._y = LABEL_Y + toward;
-    self.scoreLabel._visible = !two;
+    self.crest._y = self.course._y = !two ? -172.6 : top ? -202.6 : 335.2; // level with the name pill
+    self.crest._x = two ? 337.4 : 20.8;
+    self.course._x = two ? 368.5 : 51.9;
+    var down = two ? 14.3 : 0;
+    for (var k = 0; k < DRUM.length; k++) {
+        self[DRUM[k]]._y = drumY[k] + down;
+    }
+    // One progress bar for both (under the song's title, song_info).
     self.progressTrack._visible = self.progress._visible = !two;
 }
 Wd.on("play.lanes", arrange);
