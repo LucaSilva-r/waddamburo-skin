@@ -296,6 +296,18 @@ function seat(d) {
     var code = Wd.get("seat.code", d);
     var message = Wd.get("seat.message", d);
     var avatar = Wd.get("seat.avatar", d) == true;
+    // Nobody at this drum yet: an empty seat (what a Don would pick is not shown as if chosen).
+    var waiting = Wd.get("seat.waiting", d) == true;
+    clip.empty = (clip.empty == undefined ? 0 : clip.empty) + ((waiting ? 1 : 0) - (clip.empty == undefined ? 0 : clip.empty)) * 0.25;
+    clip.base._alpha = clip.glyph._alpha = clip.name._alpha = 100 - 55 * clip.empty;
+    if (waiting) {
+        clip.name.text = "Free";
+        clip.glyph.text = "+";
+        clip.avatar._visible = clip.hot._visible = clip.left._visible = clip.right._visible = false;
+        clip.code.text = "";
+        clip.sub.text = "Don · join as a guest   Ka · choose";
+        return;
+    }
     clip.name.text = label == undefined ? "" : label;
     clip.glyph.text = GLYPHS[choice] != undefined && GLYPHS[choice] != "" ? GLYPHS[choice]
         : label == undefined ? "" : initial("" + label);
