@@ -17,7 +17,8 @@
       "size": 28,
       "align": "right",
       "color": "#f3ebe8",
-      "fit": "shrink"
+      "fit": "shrink",
+      "bind": "song.title"
     },
     "subtitle": {
       "rect": [
@@ -30,7 +31,8 @@
       "size": 16,
       "align": "right",
       "color": "#b3a5a6",
-      "fit": "shrink"
+      "fit": "shrink",
+      "bind": "song.subtitle"
     },
     "goodLabel": {
       "rect": [
@@ -94,7 +96,9 @@
       "font": "barlow",
       "size": 26,
       "align": "left",
-      "color": "#f3ebe8"
+      "color": "#f3ebe8",
+      "bind": "play.good",
+      "empty": "0"
     },
     "okCount": {
       "rect": [
@@ -106,7 +110,9 @@
       "font": "barlow",
       "size": 26,
       "align": "left",
-      "color": "#f3ebe8"
+      "color": "#f3ebe8",
+      "bind": "play.ok",
+      "empty": "0"
     },
     "badCount": {
       "rect": [
@@ -118,7 +124,9 @@
       "font": "barlow",
       "size": 26,
       "align": "left",
-      "color": "#f3ebe8"
+      "color": "#f3ebe8",
+      "bind": "play.bad",
+      "empty": "0"
     },
     "rollCount": {
       "rect": [

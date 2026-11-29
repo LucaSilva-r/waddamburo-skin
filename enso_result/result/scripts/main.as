@@ -15,16 +15,14 @@ var EXIT = 16;
 var FROM_X = 640, FROM_Y = 360, TO_X = 360, TO_Y = 372;
 var SEGMENTS = 50;
 
-var WHITE = [243, 235, 232], MUTED = [179, 165, 166], GOLD = [242, 193, 78], RED = [214, 34, 43];
-var TRACK = [38, 30, 33], GREY_RIM = [58, 47, 51], ROLL = [240, 180, 58];
+// The skin's colours (theme.json), by name.
+var WHITE = "text", MUTED = "muted", GOLD = "gold", RED = "red", TRACK = "surfaceHigh", GREY_RIM = "line", ROLL = "roll";
 var COURSES = { easy: 0, normal: 1, hard: 2, oni: 3, ura: 4 };
+var COURSE_KEYS = ["easy", "normal", "hard", "oni", "ura"];
 var COURSE_EN = ["Easy", "Normal", "Hard", "Oni", "Ura"];
 var COURSE_GLYPH = ["易", "普", "難", "鬼", "裏"];
-var COURSE_RGB = [[240, 138, 42], [124, 191, 58], [74, 143, 214], [224, 54, 122], [138, 82, 217]];
 var GENRE_NAME = { jpop: "Pop", anime: "Anime", vocaloid: "Vocaloid", doyo: "Children & folk", variety: "Variety",
     classic: "Classical", game: "Game music", namco: "Namco original" };
-var GENRE_RGB = { jpop: [224, 80, 122], anime: [240, 122, 58], vocaloid: [47, 181, 172], doyo: [74, 155, 224],
-    variety: [107, 191, 74], classic: [176, 138, 90], game: [122, 106, 224], namco: [217, 166, 46] };
 
 var self = this;
 var drumClip = this.drum, header = this.header, panel = this.panel;
@@ -39,10 +37,14 @@ Wd.on("drum.hit", function(side, part) { if (part == "don") hitNow = true; }, 2)
 function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 function easeOut(v) { return 1 - Math.pow(1 - v, 3); }
 function ease(v) { return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
-function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
-function tint(clip, rgb, alpha) {
-    clip.transform.colorTransform = new flash.geom.ColorTransform(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255,
-        alpha == undefined ? 1 : alpha, 0, 0, 0, 0);
+// Between two of the skin's colours (by name), k of the way: [r, g, b] for Wd.tint.
+function mix(a, b, k) {
+    var x = Wd.color(a), y = Wd.color(b);
+    var from = [x >> 16 & 255, x >> 8 & 255, x & 255], to = [y >> 16 & 255, y >> 8 & 255, y & 255];
+    return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k];
+}
+function tint(clip, colour, alpha) {
+    Wd.tint(clip, colour, alpha == undefined ? 1 : alpha);
 }
 function thousands(n) {
     var s = "" + Math.floor(n);
@@ -61,7 +63,7 @@ function num(name, fallback) {
 // ---- what is shown (the engine tells the results before the first frame) ---------------------------------------
 
 var player = 1, score = 0, gauge = 0, clearLine = 0.8, cleared = false, fullCombo = false, allGood = false;
-var genreRgb = MUTED, lit = 0, clearSeg = 40, best;
+var genreRgb = "genre.none", lit = 0, clearSeg = 40, best;
 
 function load() {
     if (Wd.has("result.score", 1)) player = 1;
@@ -79,7 +81,7 @@ function load() {
     var course = COURSES[Wd.get("result.course", player)];
     if (course == undefined) course = 3;
     var genre = Wd.get("song.genre");
-    genreRgb = GENRE_RGB[genre] == undefined ? MUTED : GENRE_RGB[genre];
+    genreRgb = Wd.color("genre." + genre) == undefined ? "genre.none" : "genre." + genre;
     lit = Math.round(gauge * SEGMENTS);
     clearSeg = Math.round(clearLine * SEGMENTS);
 
@@ -88,7 +90,7 @@ function load() {
     header.meta.text = (GENRE_NAME[genre] == undefined ? "" : GENRE_NAME[genre] + "  ·  ") + COURSE_EN[course]
         + (level == undefined ? "" : "  ★" + level);
     header.courseGlyph.text = COURSE_GLYPH[course];
-    tint(header.courseDisc, COURSE_RGB[course]);
+    tint(header.courseDisc, "course." + COURSE_KEYS[course]);
     tint(header.dot, genreRgb);
 
     drumClip.scoreLabel.text = "Score";
@@ -137,7 +139,7 @@ function load() {
     var name = Wd.get("player.name", player);
     self.name.text = name == undefined ? "" : name;
     self.side.text = player + "P";
-    tint(self.tag, player == 1 ? RED : [66, 169, 207]);
+    tint(self.tag, "player." + player);
     tint(self.hintDon, RED);
     self.hint.text = "Don  ·  continue";
     var showPlayer = name != undefined;

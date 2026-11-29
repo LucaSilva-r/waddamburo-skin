@@ -299,6 +299,7 @@
         {
           "character": "progressFill",
           "name": "progress",
+          "tint": "genre.{song.genre}",
           "keys": [
             {
               "frame": 0,

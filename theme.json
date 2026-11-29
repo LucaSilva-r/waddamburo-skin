@@ -1,0 +1,28 @@
+// The skin's colours (Drumhead): what every screen paints with. Scripts read them with Wd.color("course.oni") and
+// Wd.tint(clip, "genre.anime"); a layer with "tint": "course.{play.course}". A colour may name another one.
+{
+  "format": 1,
+  "colors": {
+    "background": "#0e0b0c",
+    "surface": "#1b1517",
+    "surfaceHigh": "#261e21",
+    "line": "#3a2f33",
+    "text": "#f3ebe8",
+    "muted": "#b3a5a6",
+    "red": "#d6222b",
+    "blue": "#42a9cf",
+    "gold": "#f2c14e",
+    "roll": "#f0b43a",
+    "don": "red",
+    "ka": "blue"
+  },
+  "sets": {
+    "course": { "easy": "#f08a2a", "normal": "#7cbf3a", "hard": "#4a8fd6", "oni": "#e0367a", "ura": "#8a52d9" },
+    "genre": {
+      "jpop": "#e0507a", "anime": "#f07a3a", "vocaloid": "#2fb5ac", "doyo": "#4a9be0", "variety": "#6bbf4a",
+      "classic": "#b08a5a", "game": "#7a6ae0", "namco": "#d9a62e", "none": "muted"
+    },
+    "crown": { "none": "text", "clear": "#96a0b2", "fullCombo": "#d69c28", "dondaful": "#3cbedc" },
+    "player": { "1": "red", "2": "blue" }
+  }
+}

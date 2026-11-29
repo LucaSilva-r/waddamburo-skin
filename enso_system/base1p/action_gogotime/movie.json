@@ -34,12 +34,12 @@
               "x": 1240,
               "y": 140
             }
-          ]
+          ],
+          "show": "play.goGo"
         }
       ],
       "scripts": {
-        "19": "scripts/stop.as",
-        "0": "scripts/main.as"
+        "19": "scripts/stop.as"
       }
     }
   },
@@ -54,7 +54,8 @@
       "size": 20,
       "align": "right",
       "color": "#f08a2a",
-      "font": "zen-bold"
+      "font": "zen-bold",
+      "text": "ゴーゴータイム"
     }
   }
 }

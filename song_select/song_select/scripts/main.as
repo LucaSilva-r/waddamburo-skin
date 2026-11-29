@@ -50,28 +50,33 @@ if (!FROM_ENTRY) {
 var COURSES = ["easy", "normal", "hard", "oni", "ura"];
 var COURSE_EN = ["Easy", "Normal", "Hard", "Oni", "Ura"];
 var COURSE_GLYPH = ["易", "普", "難", "鬼", "裏"];
-var COURSE_RGB = [[240, 138, 42], [124, 191, 58], [74, 143, 214], [224, 54, 122], [138, 82, 217]];
-var WHITE = [243, 235, 232];
+// A skin colour (theme.json) as [r, g, b], for the colours this script blends.
+function rgb(name) {
+    var c = Wd.color(name);
+    return [c >> 16 & 255, c >> 8 & 255, c & 255];
+}
+var COURSE_RGB = [rgb("course.easy"), rgb("course.normal"), rgb("course.hard"), rgb("course.oni"), rgb("course.ura")];
+var WHITE = rgb("text");
 // best.crown's tags: played but not cleared, cleared, full combo, all GOOD.
 var CROWNS = {
-    none: { text: "NOT CLEARED", rgb: [243, 235, 232], a: 0.12 },
-    clear: { text: "CLEAR", rgb: [150, 160, 178], a: 0.55 },
-    fullCombo: { text: "FULL COMBO", rgb: [214, 156, 40], a: 0.85 },
-    dondaful: { text: "DONDERFUL", rgb: [60, 190, 220], a: 0.85 }
+    none: { text: "NOT CLEARED", rgb: rgb("crown.none"), a: 0.12 },
+    clear: { text: "CLEAR", rgb: rgb("crown.clear"), a: 0.55 },
+    fullCombo: { text: "FULL COMBO", rgb: rgb("crown.fullCombo"), a: 0.85 },
+    dondaful: { text: "DONDERFUL", rgb: rgb("crown.dondaful"), a: 0.85 }
 };
-var MUTED = [179, 165, 166];
-var SURFACE = [27, 21, 23];
-var ENTRY_RED = [214, 34, 43];  // the entry's ripples, which the wheel's take over
+var MUTED = rgb("muted");
+var SURFACE = rgb("surface");
+var ENTRY_RED = rgb("red");  // the entry's ripples, which the wheel's take over
 // Genre colours: a folder's name picks one by a word in it, else by its letters.
 var GENRES = [
-    { words: ["vocaloid", "ボーカロイド", "ボカロ"], rgb: [47, 181, 172] },
-    { words: ["anime", "アニメ"], rgb: [240, 122, 58] },
-    { words: ["pop", "ポップ"], rgb: [224, 80, 122] },
-    { words: ["child", "kids", "folk", "どうよう", "童謡"], rgb: [74, 155, 224] },
-    { words: ["variety", "バラエティ"], rgb: [107, 191, 74] },
-    { words: ["classic", "クラシック"], rgb: [176, 138, 90] },
-    { words: ["game", "ゲーム"], rgb: [122, 106, 224] },
-    { words: ["namco", "ナムコ"], rgb: [217, 166, 46] }
+    { words: ["vocaloid", "ボーカロイド", "ボカロ"], rgb: rgb("genre.vocaloid") },
+    { words: ["anime", "アニメ"], rgb: rgb("genre.anime") },
+    { words: ["pop", "ポップ"], rgb: rgb("genre.jpop") },
+    { words: ["child", "kids", "folk", "どうよう", "童謡"], rgb: rgb("genre.doyo") },
+    { words: ["variety", "バラエティ"], rgb: rgb("genre.variety") },
+    { words: ["classic", "クラシック"], rgb: rgb("genre.classic") },
+    { words: ["game", "ゲーム"], rgb: rgb("genre.game") },
+    { words: ["namco", "ナムコ"], rgb: rgb("genre.namco") }
 ];
 
 var self = this;

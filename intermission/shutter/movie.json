@@ -47,7 +47,7 @@
         "open": 60
       },
       "scripts": {
-        "0": "scripts/main.as",
+        "0": "scripts/stop.as",
         "50": "scripts/stop.as",
         "101": "scripts/stop.as"
       },
@@ -139,7 +139,13 @@
             }
           ]
         }
-      ]
+      ],
+      "on": {
+        "transition.phase": {
+          "cover": "close",
+          "reveal": "open"
+        }
+      }
     }
   }
 }
