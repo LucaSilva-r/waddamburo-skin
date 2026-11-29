@@ -1,19 +1,40 @@
-// shutter: doors that close when a song ends (Close) and open on the results (Open). Placeholder look.
+// shutter: two doors that close when a song ends (close) and open on the results (open), Drumhead look: each
+// carries half a drumhead, whole when shut, the mark on it. The doors run 1000 wide so a wider stage stays covered.
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "door": "textures/door.svg"
+    "door_left": "textures/door_left.svg",
+    "door_right": "textures/door_right.svg",
+    "mark": "textures/mark.svg"
   },
   "shapes": {
-    "door": {
-      "texture": "door",
+    "door_left": {
+      "texture": "door_left",
+      "rect": [
+        -1000,
+        0,
+        1000,
+        720
+      ]
+    },
+    "door_right": {
+      "texture": "door_right",
       "rect": [
         0,
         0,
-        640,
+        1000,
         720
+      ]
+    },
+    "mark": {
+      "texture": "mark",
+      "rect": [
+        -90,
+        -90,
+        180,
+        180
       ]
     }
   },
@@ -32,41 +53,43 @@
       },
       "layers": [
         {
-          "character": "door",
+          "character": "door_left",
           "until": 101,
           "keys": [
             {
               "frame": 10,
-              "x": -640,
+              "x": -240,
+              "y": 0,
               "ease": "out"
             },
             {
-              "frame": 50,
-              "x": 0,
+              "frame": 46,
+              "x": 640,
               "hold": true
             },
             {
               "frame": 60,
-              "x": 0,
+              "x": 640,
               "ease": "in"
             },
             {
-              "frame": 100,
-              "x": -640
+              "frame": 96,
+              "x": -240
             }
           ]
         },
         {
-          "character": "door",
+          "character": "door_right",
           "until": 101,
           "keys": [
             {
               "frame": 10,
-              "x": 1280,
+              "x": 1520,
+              "y": 0,
               "ease": "out"
             },
             {
-              "frame": 50,
+              "frame": 46,
               "x": 640,
               "hold": true
             },
@@ -76,8 +99,43 @@
               "ease": "in"
             },
             {
-              "frame": 100,
-              "x": 1280
+              "frame": 96,
+              "x": 1520
+            }
+          ]
+        },
+        {
+          "character": "mark",
+          "until": 101,
+          "keys": [
+            {
+              "frame": 38,
+              "x": 640,
+              "y": 360,
+              "scaleX": 0.75,
+              "scaleY": 0.75,
+              "alpha": 0,
+              "ease": "out"
+            },
+            {
+              "frame": 50,
+              "scaleX": 1,
+              "scaleY": 1,
+              "alpha": 0.95,
+              "hold": true
+            },
+            {
+              "frame": 60,
+              "scaleX": 1,
+              "scaleY": 1,
+              "alpha": 0.95,
+              "ease": "in"
+            },
+            {
+              "frame": 70,
+              "scaleX": 0.85,
+              "scaleY": 0.85,
+              "alpha": 0
             }
           ]
         }

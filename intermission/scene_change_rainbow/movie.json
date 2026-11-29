@@ -1,29 +1,51 @@
-// scene_change_rainbow: the cover between song select and a song (placeholder look). The game plays "in" / "out", or "in_extra" / "out_extra" with the song's title drawn into "scene_change_song_name", and waits for each to stop.
+// scene_change_rainbow: the cover between song select and a song (Drumhead look). A dark drumhead grows from the
+// centre with a red rim; "*_extra" also shows the song's title and subtitle (bound, the engine fills them) under the
+// mark. The reveal is a hit: a ripple runs out as the drumhead fades. The game waits for each to stop.
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "cover": "textures/cover.svg",
-    "band": "textures/band.svg"
+    "disc": "textures/disc.svg",
+    "rim": "textures/rim.svg",
+    "ripple": "textures/ripple.svg",
+    "mark": "textures/mark.svg"
   },
   "shapes": {
-    "cover": {
-      "texture": "cover",
+    "disc": {
+      "texture": "disc",
       "rect": [
-        0,
-        0,
-        1280,
-        720
+        -950,
+        -950,
+        1900,
+        1900
       ]
     },
-    "band": {
-      "texture": "band",
+    "rim": {
+      "texture": "rim",
       "rect": [
-        0,
-        0,
-        1280,
-        160
+        -980,
+        -980,
+        1960,
+        1960
+      ]
+    },
+    "ripple": {
+      "texture": "ripple",
+      "rect": [
+        -412,
+        -412,
+        824,
+        824
+      ]
+    },
+    "mark": {
+      "texture": "mark",
+      "rect": [
+        -60,
+        -60,
+        120,
+        120
       ]
     }
   },
@@ -52,96 +74,260 @@
       },
       "layers": [
         {
-          "character": "cover",
+          "character": "disc",
+          "until": 50,
           "keys": [
             {
               "frame": 10,
-              "x": 1280,
+              "x": 640,
+              "y": 360,
+              "scaleX": 0.01,
+              "scaleY": 0.01,
               "ease": "out"
+            },
+            {
+              "frame": 34,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          ]
+        },
+        {
+          "character": "rim",
+          "until": 40,
+          "keys": [
+            {
+              "frame": 10,
+              "x": 640,
+              "y": 360,
+              "scaleX": 0.01,
+              "scaleY": 0.01,
+              "alpha": 1,
+              "ease": "out"
+            },
+            {
+              "frame": 34,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            {
+              "frame": 26,
+              "alpha": 1
             },
             {
               "frame": 40,
-              "x": 0
+              "alpha": 0
             }
-          ],
-          "until": 50
+          ]
         },
         {
-          "character": "cover",
-          "keys": [
-            {
-              "frame": 90,
-              "x": 1280,
-              "ease": "out"
-            },
-            {
-              "frame": 120,
-              "x": 0
-            }
-          ],
-          "until": 130
-        },
-        {
-          "anchor": "stretch", "character": "cover",
+          "character": "disc",
+          "until": 81,
           "keys": [
             {
               "frame": 50,
-              "x": 0,
+              "x": 640,
+              "y": 360,
+              "alpha": 1,
               "ease": "in"
             },
             {
-              "frame": 80,
-              "x": -1280
+              "frame": 74,
+              "alpha": 0
             }
-          ],
-          "until": 81
+          ]
         },
         {
-          "anchor": "stretch", "character": "cover",
+          "character": "ripple",
+          "from": 50,
+          "until": 81,
           "keys": [
             {
-              "frame": 130,
-              "x": 0,
-              "ease": "in"
-            },
-            {
-              "frame": 160,
-              "x": -1280
-            }
-          ],
-          "until": 161
-        },
-        {
-          "character": "band",
-          "keys": [
-            {
-              "frame": 90,
-              "x": 1280,
+              "frame": 50,
+              "x": 640,
+              "y": 360,
+              "scaleX": 0.12,
+              "scaleY": 0.12,
+              "alpha": 0.9,
               "ease": "out"
             },
             {
-              "frame": 120,
-              "x": 0,
-              "y": 280
+              "frame": 76,
+              "scaleX": 1.5,
+              "scaleY": 1.5,
+              "alpha": 0
             }
-          ],
-          "until": 130
+          ]
         },
         {
-          "character": "band",
+          "character": "mark",
+          "until": 50,
+          "keys": [
+            {
+              "frame": 22,
+              "x": 640,
+              "y": 360,
+              "scaleX": 0.7,
+              "scaleY": 0.7,
+              "alpha": 0,
+              "ease": "out"
+            },
+            {
+              "frame": 36,
+              "scaleX": 1,
+              "scaleY": 1,
+              "alpha": 0.95
+            }
+          ]
+        },
+        {
+          "character": "mark",
+          "until": 81,
+          "keys": [
+            {
+              "frame": 50,
+              "x": 640,
+              "y": 360,
+              "scaleX": 1,
+              "scaleY": 1,
+              "alpha": 0.95,
+              "ease": "out"
+            },
+            {
+              "frame": 66,
+              "scaleX": 1.3,
+              "scaleY": 1.3,
+              "alpha": 0
+            }
+          ]
+        },
+        {
+          "character": "disc",
+          "until": 130,
+          "keys": [
+            {
+              "frame": 90,
+              "x": 640,
+              "y": 360,
+              "scaleX": 0.01,
+              "scaleY": 0.01,
+              "ease": "out"
+            },
+            {
+              "frame": 114,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          ]
+        },
+        {
+          "character": "rim",
+          "until": 120,
+          "keys": [
+            {
+              "frame": 90,
+              "x": 640,
+              "y": 360,
+              "scaleX": 0.01,
+              "scaleY": 0.01,
+              "alpha": 1,
+              "ease": "out"
+            },
+            {
+              "frame": 114,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            {
+              "frame": 106,
+              "alpha": 1
+            },
+            {
+              "frame": 120,
+              "alpha": 0
+            }
+          ]
+        },
+        {
+          "character": "disc",
+          "until": 161,
           "keys": [
             {
               "frame": 130,
-              "x": 0,
+              "x": 640,
+              "y": 360,
+              "alpha": 1,
               "ease": "in"
             },
             {
-              "frame": 160,
-              "x": -1280,
-              "y": 280
+              "frame": 154,
+              "alpha": 0
             }
-          ],
-          "until": 161
+          ]
+        },
+        {
+          "character": "ripple",
+          "from": 130,
+          "until": 161,
+          "keys": [
+            {
+              "frame": 130,
+              "x": 640,
+              "y": 360,
+              "scaleX": 0.12,
+              "scaleY": 0.12,
+              "alpha": 0.9,
+              "ease": "out"
+            },
+            {
+              "frame": 156,
+              "scaleX": 1.5,
+              "scaleY": 1.5,
+              "alpha": 0
+            }
+          ]
+        },
+        {
+          "character": "mark",
+          "until": 130,
+          "keys": [
+            {
+              "frame": 102,
+              "x": 640,
+              "y": 272,
+              "scaleX": 0.7,
+              "scaleY": 0.7,
+              "alpha": 0,
+              "ease": "out"
+            },
+            {
+              "frame": 116,
+              "scaleX": 1,
+              "scaleY": 1,
+              "alpha": 0.95
+            }
+          ]
+        },
+        {
+          "character": "mark",
+          "until": 161,
+          "keys": [
+            {
+              "frame": 130,
+              "x": 640,
+              "y": 272,
+              "scaleX": 1,
+              "scaleY": 1,
+              "alpha": 0.95,
+              "ease": "out"
+            },
+            {
+              "frame": 146,
+              "scaleX": 1.3,
+              "scaleY": 1.3,
+              "alpha": 0
+            }
+          ]
         },
         {
           "character": "title",
@@ -149,14 +335,16 @@
           "until": 130,
           "keys": [
             {
-              "frame": 90,
-              "x": 1920,
+              "frame": 104,
+              "x": 640,
+              "y": 402,
+              "alpha": 0,
               "ease": "out"
             },
             {
-              "frame": 120,
-              "x": 640,
-              "y": 360
+              "frame": 118,
+              "y": 388,
+              "alpha": 1
             }
           ]
         },
@@ -168,12 +356,52 @@
             {
               "frame": 130,
               "x": 640,
+              "y": 388,
+              "alpha": 1,
               "ease": "in"
             },
             {
-              "frame": 160,
-              "x": -640,
-              "y": 360
+              "frame": 140,
+              "y": 378,
+              "alpha": 0
+            }
+          ]
+        },
+        {
+          "character": "subtitle",
+          "name": "scene_change_song_sub",
+          "until": 130,
+          "keys": [
+            {
+              "frame": 108,
+              "x": 640,
+              "y": 450,
+              "alpha": 0,
+              "ease": "out"
+            },
+            {
+              "frame": 122,
+              "y": 436,
+              "alpha": 1
+            }
+          ]
+        },
+        {
+          "character": "subtitle",
+          "name": "scene_change_song_sub",
+          "until": 161,
+          "keys": [
+            {
+              "frame": 130,
+              "x": 640,
+              "y": 436,
+              "alpha": 1,
+              "ease": "in"
+            },
+            {
+              "frame": 140,
+              "y": 426,
+              "alpha": 0
             }
           ]
         }
@@ -184,13 +412,30 @@
     "title": {
       "rect": [
         -560,
-        -60,
+        -34,
         1120,
-        120
+        68
       ],
-      "size": 64,
+      "font": "zen-bold",
+      "size": 50,
       "align": "center",
-      "color": "#ffffff"
+      "color": "#f3ebe8",
+      "fit": "shrink",
+      "bind": "song.title"
+    },
+    "subtitle": {
+      "rect": [
+        -560,
+        -15,
+        1120,
+        30
+      ],
+      "font": "zen",
+      "size": 22,
+      "align": "center",
+      "color": "#b3a5a6",
+      "fit": "shrink",
+      "bind": "song.subtitle"
     }
   }
 }
