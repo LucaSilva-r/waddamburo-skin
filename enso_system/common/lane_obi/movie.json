@@ -307,6 +307,16 @@
               "y": 165.2
             }
           ]
+        },
+        {
+          "character": "counts",
+          "name": "counts",
+          "keys": [
+            {
+              "frame": 0,
+              "y": 199.7
+            }
+          ]
         }
       ],
       "scripts": {
@@ -474,6 +484,87 @@
           ]
         }
       ]
+    },
+    "counts": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "goodLabel",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 765.2
+            }
+          ]
+        },
+        {
+          "character": "goodCount",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 798.6
+            }
+          ],
+          "name": "good"
+        },
+        {
+          "character": "okLabel",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 909.7
+            }
+          ]
+        },
+        {
+          "character": "okCount",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 943.0
+            }
+          ],
+          "name": "ok"
+        },
+        {
+          "character": "badLabel",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1054.1
+            }
+          ]
+        },
+        {
+          "character": "badCount",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1109.7
+            }
+          ],
+          "name": "bad"
+        },
+        {
+          "character": "rollLabel",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1198.6
+            }
+          ]
+        },
+        {
+          "character": "rollCount",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1254.1
+            }
+          ],
+          "name": "roll"
+        }
+      ]
     }
   },
   "texts": {
@@ -535,6 +626,112 @@
       ],
       "font": "zen-bold",
       "size": 19,
+      "align": "left",
+      "color": "#f3ebe8"
+    },
+    "goodLabel": {
+      "rect": [
+        0.0,
+        -13.3,
+        66.7,
+        26.7
+      ],
+      "font": "zen-bold",
+      "size": 18.9,
+      "align": "left",
+      "color": "#f2c14e",
+      "text": "良"
+    },
+    "goodCount": {
+      "rect": [
+        0.0,
+        -17.8,
+        100.0,
+        35.6
+      ],
+      "font": "barlow",
+      "size": 28.9,
+      "align": "left",
+      "color": "#f3ebe8",
+      "bind": "play.good",
+      "empty": "0"
+    },
+    "okLabel": {
+      "rect": [
+        0.0,
+        -13.3,
+        66.7,
+        26.7
+      ],
+      "font": "zen-bold",
+      "size": 18.9,
+      "align": "left",
+      "color": "#f3ebe8",
+      "text": "可"
+    },
+    "okCount": {
+      "rect": [
+        0.0,
+        -17.8,
+        100.0,
+        35.6
+      ],
+      "font": "barlow",
+      "size": 28.9,
+      "align": "left",
+      "color": "#f3ebe8",
+      "bind": "play.ok",
+      "empty": "0"
+    },
+    "badLabel": {
+      "rect": [
+        0.0,
+        -13.3,
+        66.7,
+        26.7
+      ],
+      "font": "zen-bold",
+      "size": 18.9,
+      "align": "left",
+      "color": "#b3a5a6",
+      "text": "不可"
+    },
+    "badCount": {
+      "rect": [
+        0.0,
+        -17.8,
+        100.0,
+        35.6
+      ],
+      "font": "barlow",
+      "size": 28.9,
+      "align": "left",
+      "color": "#f3ebe8",
+      "bind": "play.bad",
+      "empty": "0"
+    },
+    "rollLabel": {
+      "rect": [
+        0.0,
+        -13.3,
+        66.7,
+        26.7
+      ],
+      "font": "zen-bold",
+      "size": 18.9,
+      "align": "left",
+      "color": "#f0b43a",
+      "text": "連打"
+    },
+    "rollCount": {
+      "rect": [
+        0.0,
+        -17.8,
+        100.0,
+        35.6
+      ],
+      "font": "barlow",
+      "size": 28.9,
       "align": "left",
       "color": "#f3ebe8"
     }

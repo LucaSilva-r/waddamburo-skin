@@ -18,7 +18,8 @@
   "ring": "textures/ring.svg",
   "rule": "textures/rule.svg",
   "seg": "textures/seg.svg",
-  "tick": "textures/tick.svg"
+  "tick": "textures/tick.svg",
+  "whopill": "textures/whopill.svg"
  },
  "shapes": {
   "bg": {
@@ -181,6 +182,30 @@
     -256,
     512,
     512
+   ]
+  },
+  "whoPill": {
+   "texture": "whopill",
+   "rect": [
+    0,
+    -20,
+    40,
+    40
+   ],
+   "slice": [
+    20,
+    0,
+    20,
+    0
+   ]
+  },
+  "whoDisc": {
+   "texture": "disc",
+   "rect": [
+    -13,
+    -13,
+    26,
+    26
    ]
   }
  },
@@ -372,6 +397,99 @@
    "color": "#f3ebe8",
    "text": ""
   },
+  "lowOutcome": {
+   "rect": [
+    -260,
+    -18,
+    520,
+    36
+   ],
+   "font": "zen-bold",
+   "size": 30,
+   "align": "center",
+   "color": "#f3ebe8",
+   "text": "",
+   "fit": "shrink"
+  },
+  "lowLabel": {
+   "rect": [
+    0,
+    -10,
+    70,
+    20
+   ],
+   "font": "zen-bold",
+   "size": 14,
+   "align": "left",
+   "color": "#f3ebe8",
+   "text": ""
+  },
+  "lowValue": {
+   "rect": [
+    -70,
+    -13,
+    70,
+    26
+   ],
+   "font": "barlow",
+   "size": 24,
+   "align": "right",
+   "color": "#f3ebe8",
+   "text": ""
+  },
+  "whoName": {
+   "rect": [
+    0,
+    -10,
+    220,
+    20
+   ],
+   "font": "zen-bold",
+   "size": 15,
+   "align": "left",
+   "color": "#f3ebe8",
+   "text": "",
+   "fit": "ellipsis"
+  },
+  "whoSide": {
+   "rect": [
+    -13,
+    -8,
+    26,
+    16
+   ],
+   "font": "zen-bold",
+   "size": 12,
+   "align": "center",
+   "color": "#f3ebe8",
+   "text": ""
+  },
+  "whoGlyph": {
+   "rect": [
+    -13,
+    -9,
+    26,
+    18
+   ],
+   "font": "zen-bold",
+   "size": 14,
+   "align": "center",
+   "color": "#f3ebe8",
+   "text": ""
+  },
+  "whoCourse": {
+   "rect": [
+    0,
+    -10,
+    160,
+    20
+   ],
+   "font": "zen",
+   "size": 14,
+   "align": "left",
+   "color": "#b3a5a6",
+   "text": ""
+  },
   "hint": {
    "rect": [
     -300,
@@ -479,6 +597,18 @@
      "name": "ripple"
     },
     {
+     "character": "ripple",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 960,
+       "y": 330,
+       "alpha": 0
+      }
+     ],
+     "name": "ripple2"
+    },
+    {
      "character": "drum",
      "keys": [
       {
@@ -488,6 +618,17 @@
       }
      ],
      "name": "drum"
+    },
+    {
+     "character": "drum",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 640,
+       "y": 360
+      }
+     ],
+     "name": "drum2"
     },
     {
      "character": "crest",
@@ -524,6 +665,86 @@
       }
      ],
      "name": "crestGlyph"
+    },
+    {
+     "character": "crest",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 960,
+       "y": 120,
+       "alpha": 0
+      }
+     ],
+     "name": "crest2"
+    },
+    {
+     "character": "crestRainbow",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 960,
+       "y": 120,
+       "alpha": 0
+      }
+     ],
+     "name": "crestRainbow2"
+    },
+    {
+     "character": "crestGlyph",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 960,
+       "y": 120,
+       "alpha": 0
+      }
+     ],
+     "name": "crestGlyph2"
+    },
+    {
+     "character": "low",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 320,
+       "y": 540
+      }
+     ],
+     "name": "low1"
+    },
+    {
+     "character": "low",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 960,
+       "y": 540
+      }
+     ],
+     "name": "low2"
+    },
+    {
+     "character": "who",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 320,
+       "y": 100
+      }
+     ],
+     "name": "who1"
+    },
+    {
+     "character": "who",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 960,
+       "y": 100
+      }
+     ],
+     "name": "who2"
     },
     {
      "anchor": "stretch",
@@ -1392,6 +1613,359 @@
      "name": "deltaNote"
     }
    ]
+  },
+  "low": {
+   "frames": 1,
+   "layers": [
+    {
+     "character": "lowOutcome",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "outcome"
+    },
+    {
+     "character": "lowLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -210,
+       "y": 52
+      }
+     ],
+     "name": "tl0"
+    },
+    {
+     "character": "lowValue",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -80,
+       "y": 52
+      }
+     ],
+     "name": "tv0"
+    },
+    {
+     "character": "rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -210,
+       "y": 68,
+       "scaleX": 0.25
+      }
+     ],
+     "name": "r0"
+    },
+    {
+     "character": "lowLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -65,
+       "y": 52
+      }
+     ],
+     "name": "tl1"
+    },
+    {
+     "character": "lowValue",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 65,
+       "y": 52
+      }
+     ],
+     "name": "tv1"
+    },
+    {
+     "character": "rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -65,
+       "y": 68,
+       "scaleX": 0.25
+      }
+     ],
+     "name": "r1"
+    },
+    {
+     "character": "lowLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 80,
+       "y": 52
+      }
+     ],
+     "name": "tl2"
+    },
+    {
+     "character": "lowValue",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 210,
+       "y": 52
+      }
+     ],
+     "name": "tv2"
+    },
+    {
+     "character": "rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 80,
+       "y": 68,
+       "scaleX": 0.25
+      }
+     ],
+     "name": "r2"
+    },
+    {
+     "character": "lowLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -210,
+       "y": 88
+      }
+     ],
+     "name": "tl3"
+    },
+    {
+     "character": "lowValue",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -80,
+       "y": 88
+      }
+     ],
+     "name": "tv3"
+    },
+    {
+     "character": "rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -210,
+       "y": 104,
+       "scaleX": 0.25
+      }
+     ],
+     "name": "r3"
+    },
+    {
+     "character": "lowLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -65,
+       "y": 88
+      }
+     ],
+     "name": "tl4"
+    },
+    {
+     "character": "lowValue",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 65,
+       "y": 88
+      }
+     ],
+     "name": "tv4"
+    },
+    {
+     "character": "rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": -65,
+       "y": 104,
+       "scaleX": 0.25
+      }
+     ],
+     "name": "r4"
+    },
+    {
+     "character": "lowLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 80,
+       "y": 88
+      }
+     ],
+     "name": "tl5"
+    },
+    {
+     "character": "lowValue",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 210,
+       "y": 88
+      }
+     ],
+     "name": "tv5"
+    },
+    {
+     "character": "rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 80,
+       "y": 104,
+       "scaleX": 0.25
+      }
+     ],
+     "name": "r5"
+    }
+   ]
+  },
+  "whoTag": {
+   "frames": 1,
+   "layers": [
+    {
+     "character": "whoDisc",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "disc"
+    },
+    {
+     "character": "whoSide",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "side"
+    }
+   ]
+  },
+  "whoCrest": {
+   "frames": 1,
+   "layers": [
+    {
+     "character": "whoDisc",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "disc"
+    },
+    {
+     "character": "whoGlyph",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "glyph"
+    }
+   ]
+  },
+  "who": {
+   "frames": 1,
+   "layers": [
+    {
+     "character": "whoPill",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "bubble"
+    },
+    {
+     "character": "whoTag",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "tag"
+    },
+    {
+     "character": "whoName",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "name"
+    },
+    {
+     "character": "whoCrest",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "crest"
+    },
+    {
+     "character": "whoCourse",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "course"
+    }
+   ],
+   "layout": {
+    "direction": "row",
+    "box": [
+     -300,
+     -20,
+     600,
+     40
+    ],
+    "justify": "center",
+    "align": "center",
+    "gap": 10,
+    "background": "bubble",
+    "padding": [
+     7,
+     7,
+     18,
+     7
+    ]
+   }
   },
   "header": {
    "frames": 1,

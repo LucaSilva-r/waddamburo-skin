@@ -1,19 +1,22 @@
-// The results, Drumhead look (one drum's: the first that played; ponytail: 2P shows player 1 only until its layout).
-// Opens on the shutter's shut drum: the doors part, the drum glides to the left third, the soul gauge fills round its
-// rim while the score counts up, then the crown crest lands on the rim. A DON skips to the end; another (after a
-// moment) clears the screen to the bare drum and asks the engine to go on (result.continue): the song wheel grows from
-// that drum (scenes.json opensFrom). Fifteen seconds go on by themselves.
+// The results, Drumhead look. Opens on the shutter's shut drum: the doors part and the drum glides to its place (one
+// player: the left third, the outcome and counts on the right; two: it splits, a smaller drum for each half with the
+// outcome and counts under it). The soul gauge fills round each rim while the score counts up, then the crown crest
+// lands on the rim. A DON skips to the end; another (after a moment) clears the screen to the bare drum and asks the
+// engine to go on (result.continue): the song wheel grows from that drum (scenes.json opensFrom). Fifteen seconds go
+// on by themselves.
 
 var HOLD = 60;            // frames before a DON counts (a late hit of the song must not skip the results)
 var LIMIT = 15 * 60;
 var OPEN = 30;            // the doors
 var MOVE_AT = 4, MOVE = 38;
-var IN_AT = 24, IN = 24;  // header and panel
+var IN_AT = 24, IN = 24;  // header and panels
 var GAUGE_AT = 36, GAUGE = 60;
 var CREST_AT = GAUGE_AT + GAUGE, CREST = 12;
 var EXIT = 16;
-var FROM_X = 640, FROM_Y = 360, TO_X = 360, TO_Y = 372;
+var FROM_X = 640, FROM_Y = 360;
 var SEGMENTS = 50;
+var RIM_R = 232.5;        // where the gauge's segments and the clear line's tick sit, in the drum's units
+var CREST_UP = 216;       // the crown crest above the drum's centre, in the drum's units
 
 // The skin's colours (theme.json), by name.
 var WHITE = "text", MUTED = "muted", GOLD = "gold", RED = "red", TRACK = "surfaceHigh", GREY_RIM = "line", ROLL = "roll";
@@ -25,7 +28,7 @@ var GENRE_NAME = { jpop: "Pop", anime: "Anime", vocaloid: "Vocaloid", doyo: "Chi
     classic: "Classical", game: "Game music", namco: "Namco original" };
 
 var self = this;
-var drumClip = this.drum, header = this.header, panel = this.panel;
+var header = this.header, panel = this.panel;
 var t = 0, waited = 0;
 var exiting = -1;         // frames into the exit, -1 before it
 var asked = false;
@@ -46,113 +49,213 @@ function mix(a, b, k) {
 function tint(clip, colour, alpha) {
     Wd.tint(clip, colour, alpha == undefined ? 1 : alpha);
 }
-function thousands(n) {
-    var s = "" + Math.floor(n);
-    var out = "";
-    while (s.length > 3) {
-        out = "," + s.substr(s.length - 3) + out;
-        s = s.substr(0, s.length - 3);
-    }
-    return s + out;
-}
-function num(name, fallback) {
-    var v = Wd.get(name, player);
-    return v == undefined ? fallback : v;
-}
 
 // ---- what is shown (the engine tells the results before the first frame) ---------------------------------------
 
-var player = 1, score = 0, gauge = 0, clearLine = 0.8, cleared = false, fullCombo = false, allGood = false;
-var genreRgb = "genre.none", lit = 0, clearSeg = 40, best;
+var players = [];         // each drum that played: its numbers and its clips
+var two = false;
+var genreRgb = "genre.none";
+
+function readPlayer(n, drum, crest, rainbow, glyph, ripple) {
+    function num(name, fallback) {
+        var v = Wd.get(name, n);
+        return v == undefined ? fallback : v;
+    }
+    var p = { n: n, drum: drum, crest: crest, rainbow: rainbow, glyph: glyph, ripple: ripple };
+    p.score = num("result.score", 0);
+    p.best = Wd.get("result.best", n);
+    p.good = num("result.good", 0);
+    p.ok = num("result.ok", 0);
+    p.bad = num("result.bad", 0);
+    p.gauge = num("result.gauge", 0);
+    p.clearLine = num("result.gaugeClearLine", 0.8);
+    p.cleared = Wd.get("result.cleared", n) == true;
+    p.fullCombo = Wd.get("result.fullCombo", n) == true;
+    p.allGood = p.fullCombo && p.ok == 0;
+    p.course = COURSES[Wd.get("result.course", n)];
+    if (p.course == undefined) p.course = 3;
+    p.level = Wd.get("play.level", n);
+    p.lit = Math.round(p.gauge * SEGMENTS);
+    p.clearSeg = Math.round(p.clearLine * SEGMENTS);
+    var judged = p.good + p.ok + p.bad;
+    var acc = judged == 0 ? 100 : Math.round((p.good + p.ok * 0.5) / judged * 1000) / 10;
+    p.acc = ("" + acc).indexOf(".") < 0 ? acc + ".0%" : acc + "%";
+    p.tally = [["良", GOLD, Wd.format(p.good, "{,}")], ["可", WHITE, Wd.format(p.ok, "{,}")], ["不可", MUTED, Wd.format(p.bad, "{,}")],
+        ["連打", ROLL, Wd.format(num("result.rolls", 0), "{,}")], ["Max combo", MUTED, Wd.format(num("result.maxCombo", 0), "{,}")],
+        ["Accuracy", MUTED, p.acc]];
+    p.outcome = p.allGood ? "Donderful combo" : p.fullCombo ? "Full combo" : p.cleared ? "Cleared" : "Not cleared";
+    p.outcomeColour = p.fullCombo ? GOLD : p.cleared ? WHITE : MUTED;
+    return p;
+}
+
+function dressDrum(p) {
+    var d = p.drum;
+    d.scoreLabel.text = "Score";
+    d.score.text = "0";
+    if (p.best == undefined) {
+        d.delta.text = "";
+        d.deltaNote.text = "";
+    } else if (p.score > p.best) {
+        d.delta.text = Wd.format(p.score - p.best, "+{,}");
+        d.deltaNote.text = "new best";
+    } else {
+        d.delta.text = p.score == p.best ? "±0" : Wd.format(p.best - p.score, "−{,}");
+        tint(d.delta, MUTED);
+        d.deltaNote.text = "best " + Wd.format(p.best, "{,}");
+    }
+    if (p.allGood) {
+        p.glyph.text = "極";
+    } else {
+        p.glyph.text = p.fullCombo ? "全" : p.cleared ? "成" : "";
+        tint(p.crest, p.fullCombo ? GOLD : MUTED);
+    }
+    // The clear line's tick on the gauge.
+    var angle = p.clearLine * 360;
+    d.tick._x = RIM_R * Math.sin(angle * Math.PI / 180);
+    d.tick._y = -RIM_R * Math.cos(angle * Math.PI / 180);
+    d.tick._rotation = angle;
+}
+
+// Who played (a name pill with the course: one per half with two players).
+function dressWho(who, p) {
+    var name = Wd.get("player.name", p.n);
+    who.name.text = name == undefined ? "Guest" : name;
+    who.tag.side.text = p.n + "P";
+    tint(who.tag.disc, "player." + p.n);
+    who.crest.glyph.text = COURSE_GLYPH[p.course];
+    tint(who.crest.disc, "course." + COURSE_KEYS[p.course]);
+    who.course.text = COURSE_EN[p.course] + (p.level == undefined ? "" : "  ★" + p.level);
+}
+
+// The outcome and the counts under a drum (two players).
+function dressLow(low, p) {
+    low.outcome.text = p.outcome;
+    tint(low.outcome, p.outcomeColour);
+    for (var i = 0; i < 6; i++) {
+        low["tl" + i].text = p.tally[i][0];
+        tint(low["tl" + i], p.tally[i][1]);
+        low["tv" + i].text = p.tally[i][2];
+        tint(low["r" + i], TRACK);
+    }
+}
 
 function load() {
-    if (Wd.has("result.score", 1)) player = 1;
-    else if (Wd.has("result.score", 2)) player = 2;
-    else return;
+    if (Wd.has("result.score", 1))
+        players.push(readPlayer(1, self.drum, self.crest, self.crestRainbow, self.crestGlyph, self.ripple));
+    if (Wd.has("result.score", 2))
+        players.push(players.length == 0
+            ? readPlayer(2, self.drum, self.crest, self.crestRainbow, self.crestGlyph, self.ripple)
+            : readPlayer(2, self.drum2, self.crest2, self.crestRainbow2, self.crestGlyph2, self.ripple2));
+    if (players.length == 0)
+        return;
+    two = players.length == 2;
+    // Where each drum goes, and how big it is there.
+    if (two) {
+        players[0].to = [320, 336, 0.7];
+        players[1].to = [960, 336, 0.7];
+    } else {
+        players[0].to = [360, 372, 1];
+    }
 
-    score = num("result.score", 0);
-    best = Wd.get("result.best", player);
-    var good = num("result.good", 0), ok = num("result.ok", 0), bad = num("result.bad", 0);
-    gauge = num("result.gauge", 0);
-    clearLine = num("result.gaugeClearLine", 0.8);
-    cleared = Wd.get("result.cleared", player) == true;
-    fullCombo = Wd.get("result.fullCombo", player) == true;
-    allGood = fullCombo && ok == 0;
-    var course = COURSES[Wd.get("result.course", player)];
-    if (course == undefined) course = 3;
     var genre = Wd.get("song.genre");
-    genreRgb = Wd.color("genre." + genre) == undefined ? "genre.none" : "genre." + genre;
-    lit = Math.round(gauge * SEGMENTS);
-    clearSeg = Math.round(clearLine * SEGMENTS);
-
+    genreRgb = genre != undefined && Wd.color("genre." + genre) != undefined ? "genre." + genre : "genre.none";
+    var first = players[0];
     header.title.text = Wd.get("song.title") == undefined ? "" : Wd.get("song.title");
-    var level = Wd.get("play.level", player);
-    header.meta.text = (GENRE_NAME[genre] == undefined ? "" : GENRE_NAME[genre] + "  ·  ") + COURSE_EN[course]
-        + (level == undefined ? "" : "  ★" + level);
-    header.courseGlyph.text = COURSE_GLYPH[course];
-    tint(header.courseDisc, "course." + COURSE_KEYS[course]);
+    // One player: their course in the header; two: each pill has its own.
+    header.meta.text = (GENRE_NAME[genre] == undefined ? "" : GENRE_NAME[genre]) + (two ? ""
+        : (GENRE_NAME[genre] == undefined ? "" : "  ·  ") + COURSE_EN[first.course] + (first.level == undefined ? "" : "  ★" + first.level));
+    header.courseGlyph.text = two ? "" : COURSE_GLYPH[first.course];
+    header.courseDisc._visible = !two;
+    tint(header.courseDisc, "course." + COURSE_KEYS[first.course]);
     tint(header.dot, genreRgb);
 
-    drumClip.scoreLabel.text = "Score";
-    drumClip.score.text = "0";
-    if (best == undefined) {
-        drumClip.delta.text = "";
-        drumClip.deltaNote.text = "";
-    } else if (score > best) {
-        drumClip.delta.text = "+" + thousands(score - best);
-        drumClip.deltaNote.text = "new best";
+    for (var i = 0; i < players.length; i++)
+        dressDrum(players[i]);
+    self.drum2._visible = self.crest2._visible = self.crestRainbow2._visible = self.crestGlyph2._visible = self.ripple2._visible = two;
+    self.low1._visible = self.low2._visible = self.who1._visible = self.who2._visible = two;
+    panel._visible = !two;
+    if (two) {
+        dressLow(self.low1, players[0]);
+        dressLow(self.low2, players[1]);
+        dressWho(self.who1, players[0]);
+        dressWho(self.who2, players[1]);
     } else {
-        drumClip.delta.text = score == best ? "±0" : "−" + thousands(best - score);
-        tint(drumClip.delta, MUTED);
-        drumClip.deltaNote.text = "best " + thousands(best);
+        panel.outcome.text = first.outcome;
+        tint(panel.outcome, first.outcomeColour);
+        var pct = Math.round(first.gauge * 100), linePct = Math.round(first.clearLine * 100);
+        panel.outcomeNote.text = first.allGood ? "Every note GOOD  ·  soul gauge " + pct + "%"
+            : first.fullCombo ? "No note missed  ·  soul gauge " + pct + "%"
+            : first.cleared ? "Soul gauge " + pct + "%  ·  past the clear line"
+            : "Soul gauge " + pct + "%  ·  the line was at " + linePct + "%";
+        tint(panel.rule1, TRACK);
+        for (var k = 0; k < 6; k++) {
+            panel["tl" + k].text = first.tally[k][0];
+            tint(panel["tl" + k], first.tally[k][1]);
+            panel["tv" + k].text = first.tally[k][2];
+        }
     }
 
-    var pct = Math.round(gauge * 100), linePct = Math.round(clearLine * 100);
-    panel.outcome.text = allGood ? "Donderful combo" : fullCombo ? "Full combo" : cleared ? "Cleared" : "Not cleared";
-    tint(panel.outcome, fullCombo ? GOLD : cleared ? WHITE : MUTED);
-    panel.outcomeNote.text = allGood ? "Every note GOOD  ·  soul gauge " + pct + "%"
-        : fullCombo ? "No note missed  ·  soul gauge " + pct + "%"
-        : cleared ? "Soul gauge " + pct + "%  ·  past the clear line"
-        : "Soul gauge " + pct + "%  ·  the line was at " + linePct + "%";
-    tint(panel.rule1, TRACK);
-
-    var judged = good + ok + bad;
-    var acc = judged == 0 ? 100 : Math.round((good + ok * 0.5) / judged * 1000) / 10;
-    var accText = "" + acc;
-    if (accText.indexOf(".") < 0) accText += ".0";
-    var TALLY = [["良", GOLD, thousands(good)], ["可", WHITE, thousands(ok)], ["不可", MUTED, thousands(bad)],
-        ["連打", ROLL, thousands(num("result.rolls", 0))], ["Max combo", MUTED, thousands(num("result.maxCombo", 0))],
-        ["Accuracy", MUTED, accText + "%"]];
-    for (var i = 0; i < TALLY.length; i++) {
-        panel["tl" + i].text = TALLY[i][0];
-        tint(panel["tl" + i], TALLY[i][1]);
-        panel["tv" + i].text = TALLY[i][2];
-    }
-
-    if (allGood) {
-        self.crestGlyph.text = "極";
-    } else {
-        self.crestGlyph.text = fullCombo ? "全" : cleared ? "成" : "";
-        tint(self.crest, fullCombo ? GOLD : MUTED);
-    }
-
-    var name = Wd.get("player.name", player);
+    // The bottom bar's name pill: one player only (two have theirs over the drums).
+    var name = Wd.get("player.name", first.n);
     self.name.text = name == undefined ? "" : name;
-    self.side.text = player + "P";
-    tint(self.tag, "player." + player);
+    self.side.text = first.n + "P";
+    tint(self.tag, "player." + first.n);
     tint(self.hintDon, RED);
     self.hint.text = "Don  ·  continue";
-    var showPlayer = name != undefined;
-    self.pill._visible = self.tag._visible = self.side._visible = self.name._visible = showPlayer;
-
-    // The clear line's tick on the gauge.
-    var tickAngle = clearLine * 360;
-    drumClip.tick._x = 232.5 * Math.sin(tickAngle * Math.PI / 180);
-    drumClip.tick._y = -232.5 * Math.cos(tickAngle * Math.PI / 180);
-    drumClip.tick._rotation = tickAngle;
+    self.pill._visible = self.tag._visible = self.side._visible = self.name._visible = name != undefined && !two;
 }
 
 // ---- each frame ------------------------------------------------------------------------------------------------------
+
+function drawPlayer(p, q, keep, g, drop) {
+    var d = p.drum, to = p.to;
+    var x = FROM_X + (to[0] - FROM_X) * q, y = FROM_Y + (to[1] - FROM_Y) * q, size = 1 + (to[2] - 1) * q;
+    d._x = x;
+    d._y = y;
+    d._xscale = d._yscale = size * 100;
+
+    // The shutter's white mark becomes the drumhead's faint genre mark, then leaves for the wheel's.
+    var mark = d.mark;
+    var markScale = 180 / 280 + (1 - 180 / 280) * q;
+    mark._xscale = mark._yscale = markScale * 100;
+    mark._rotation = -24 * q;
+    tint(mark, mix(WHITE, genreRgb, q), (0.95 + (0.12 - 0.95) * q) * keep);
+    d.outer._alpha = 12 * (1 - q);
+
+    // The gauge fills to its end as the score counts up.
+    var n = Math.floor(p.lit * g + 0.0001);
+    for (var s = 0; s < SEGMENTS; s++) {
+        var seg = d["s" + s];
+        if (s < n)
+            tint(seg, s < p.clearSeg ? RED : GOLD, keep);
+        else
+            tint(seg, TRACK, q * keep);
+    }
+    tint(d.tick, WHITE, q * keep);
+    d.score.text = Wd.format(p.score * g, "{,}");
+    d.score._alpha = d.scoreLabel._alpha = q * keep * 100;
+    d.delta._alpha = d.deltaNote._alpha = drop * keep * 100;
+    tint(d.rim, p.cleared ? RED : mix(RED, GREY_RIM, drop), keep);
+    d.head._alpha = keep * 100;
+
+    var crest = p.allGood ? p.rainbow : p.crest;
+    (p.allGood ? p.crest : p.rainbow)._alpha = 0;
+    crest._x = p.glyph._x = x;
+    crest._y = p.glyph._y = y - CREST_UP * size;
+    crest._alpha = p.glyph.text != "" ? drop * keep * 100 : 0;
+    crest._xscale = crest._yscale = (160 - 60 * drop) * size;
+    p.glyph._alpha = crest._alpha;
+    p.glyph._xscale = p.glyph._yscale = crest._xscale;
+
+    // A full combo rings the drum once.
+    var rp = clamp((t - CREST_AT) / 34);
+    p.ripple._x = x;
+    p.ripple._y = y;
+    p.ripple._alpha = p.fullCombo && rp > 0 && rp < 1 ? 60 * (1 - rp) * keep : 0;
+    p.ripple._xscale = p.ripple._yscale = (0.85 + 0.75 * easeOut(rp)) * size * 100;
+    if (p.fullCombo)
+        tint(p.ripple, p.allGood ? WHITE : GOLD);
+}
 
 function draw() {
     var x = exiting < 0 ? 0 : clamp(exiting / EXIT);
@@ -164,59 +267,24 @@ function draw() {
     self.doorL._visible = self.doorR._visible = doors < 1;
 
     var q = ease(clamp((t - MOVE_AT) / MOVE));
-    drumClip._x = FROM_X + (TO_X - FROM_X) * q;
-    drumClip._y = FROM_Y + (TO_Y - FROM_Y) * q;
-
-    // The shutter's white mark becomes the drumhead's faint genre mark, then leaves for the wheel's.
-    var mark = drumClip.mark;
-    var markScale = 180 / 280 + (1 - 180 / 280) * q;
-    mark._xscale = mark._yscale = markScale * 100;
-    mark._rotation = -24 * q;
-    tint(mark, mix(WHITE, genreRgb, q), (0.95 + (0.12 - 0.95) * q) * keep);
-    drumClip.outer._alpha = 12 * (1 - q);
-
     var a = easeOut(clamp((t - IN_AT) / IN)) * keep;
+    var g = easeOut(clamp((t - GAUGE_AT) / GAUGE));
+    var drop = easeOut(clamp((t - CREST_AT) / CREST));
+    for (var i = 0; i < players.length; i++)
+        drawPlayer(players[i], q, keep, g, drop);
+
     header._alpha = a * 100;
     header._x = 40 - 24 * (1 - a);
     panel._alpha = a * 100;
     panel._x = 720 + 40 * (1 - a) + 60 * x;
-    for (var r = 0; r < 3; r++)
-        self["bgRing" + r]._alpha = [6, 4.5, 3][r] * a;
-
-    // The gauge fills to its end as the score counts up.
-    var g = easeOut(clamp((t - GAUGE_AT) / GAUGE));
-    var n = Math.floor(lit * g + 0.0001);
-    for (var s = 0; s < SEGMENTS; s++) {
-        var seg = drumClip["s" + s];
-        if (s < n)
-            tint(seg, s < clearSeg ? RED : GOLD, keep);
-        else
-            tint(seg, TRACK, q * keep);
-    }
-    tint(drumClip.tick, WHITE, q * keep);
-    drumClip.score.text = thousands(score * g);
-    drumClip.score._alpha = drumClip.scoreLabel._alpha = q * keep * 100;
-
-    var c = clamp((t - CREST_AT) / CREST);
-    var drop = easeOut(c);
-    drumClip.delta._alpha = drumClip.deltaNote._alpha = drop * keep * 100;
     panel.outcome._alpha = panel.outcomeNote._alpha = drop * 100;
-    var crest = allGood ? self.crestRainbow : self.crest;
-    var shownCrest = self.crestGlyph.text != "";
-    crest._alpha = shownCrest ? drop * keep * 100 : 0;
-    crest._xscale = crest._yscale = 160 - 60 * drop;
-    self.crestGlyph._alpha = crest._alpha;
-    self.crestGlyph._xscale = self.crestGlyph._yscale = crest._xscale;
-    tint(drumClip.rim, cleared ? RED : mix(RED, GREY_RIM, drop), keep);
-    drumClip.head._alpha = keep * 100;
-
-    // A full combo rings the drum once.
-    var rp = clamp((t - CREST_AT) / 34);
-    self.ripple._alpha = fullCombo && rp > 0 && rp < 1 ? 60 * (1 - rp) * keep : 0;
-    self.ripple._xscale = self.ripple._yscale = (0.85 + 0.75 * easeOut(rp)) * 100;
-    if (fullCombo)
-        tint(self.ripple, allGood ? WHITE : GOLD);
-
+    for (var r = 0; r < 3; r++)
+        self["bgRing" + r]._alpha = two ? 0 : [6, 4.5, 3][r] * a;
+    if (two) {
+        self.who1._alpha = self.who2._alpha = a * 100;
+        self.low1._alpha = self.low2._alpha = a * 100;
+        self.low1.outcome._alpha = self.low2.outcome._alpha = drop * 100;
+    }
     self.hint._alpha = self.hintDon._alpha = (waited >= HOLD ? 1 : 0) * keep * 100;
 }
 
@@ -242,12 +310,13 @@ this.onEnterFrame = function() {
     } else if (waited >= LIMIT) {
         exiting = 0;
     }
-    if (Wd.has("result.score", player)) {
-        if (t == GAUGE_AT && lit > 0)
+    if (players.length > 0) {
+        var first = players[0];
+        if (t == GAUGE_AT && first.lit > 0)
             Wd.request("sound.play", "result.gauge-fill");
         if (previous < CREST_AT && t >= CREST_AT) {
-            var cue = allGood ? "result.perfect" : !cleared ? "result.fail"
-                : gauge >= 1 ? "result.full-gauge" : "result.clear";
+            var cue = first.allGood ? "result.perfect" : !first.cleared ? "result.fail"
+                : first.gauge >= 1 ? "result.full-gauge" : "result.clear";
             Wd.request("sound.play", cue);
         }
     }

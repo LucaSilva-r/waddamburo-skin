@@ -1,4 +1,5 @@
-// The board. Score and combo are read from the provider.
+// The board: score, combo, the drum, the course, the progress and this play's counts. With two players each lane
+// arranges itself (play.lane, play.lanes): its course and counts on the outer side, its score towards the other lane.
 var self = this;
 // 1234567 as "1,234,567".
 function grouped(n) {
@@ -56,7 +57,32 @@ Wd.on("play.level", function(value) { stars = value; showCourse(); });
 Wd.on("play.progress", function(value) {
     self.progress._xscale = value == undefined ? 0 : Math.max(0, Math.min(1, value)) * 100;
 });
+// Drumrolls and balloons in one count (the others are bound fields).
+var rolls = 0, balloons = 0;
+Wd.on("play.rollHits", function(value) { rolls = value == undefined ? 0 : value; self.counts.roll.text = "" + (rolls + balloons); });
+Wd.on("play.balloonHits", function(value) { balloons = value == undefined ? 0 : value; self.counts.roll.text = "" + (rolls + balloons); });
+
+// Where things go, in the board's own units: alone (under the lane, course top left), or the top or bottom of two.
+var SCORE_Y = self.score._y, LABEL_Y = self.scoreLabel._y;
+function arrange() {
+    var lanes = Wd.get("play.lanes"), lane = Wd.get("play.lane");
+    var two = lanes == 2;
+    var top = lane != 1;
+    self.counts._y = !two ? 199.7 : top ? -51.4 : 210;
+    self.crest._y = self.course._y = !two ? -172.6 : top ? -84.8 : 268.6; // level with the name pill
+    self.crest._x = two ? 309.7 : 20.8;
+    self.course._x = two ? 340.8 : 51.9;
+    var toward = !two ? 0 : top ? 30 : -30; // the score towards the other lane
+    self.score._y = SCORE_Y + toward;
+    self.scoreLabel._y = LABEL_Y + toward;
+    self.scoreLabel._visible = !two;
+    self.progressTrack._visible = self.progress._visible = !two;
+}
+Wd.on("play.lanes", arrange);
+Wd.on("play.lane", arrange);
+
 self.progress._xscale = 0;
 showCourse();
+arrange();
 
 stop();

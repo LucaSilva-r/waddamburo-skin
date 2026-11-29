@@ -1,4 +1,6 @@
 // The lane the notes run along.
+// The ground and mark are the whole screen's background: drawn by the top lane only (with two players the bottom lane's
+// would cover the top one's lane).
 {
   "format": 2,
   "frameRate": 60,
@@ -54,7 +56,10 @@
             {
               "frame": 0
             }
-          ]
+          ],
+          "show": {
+            "!play.lane": "1"
+          }
         },
         {
           "character": "mark",
@@ -69,7 +74,10 @@
               "rotation": 18,
               "alpha": 0.045
             }
-          ]
+          ],
+          "show": {
+            "!play.lane": "1"
+          }
         },
         {
           "anchor": "stretch-right",

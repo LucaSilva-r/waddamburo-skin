@@ -1,0 +1,46 @@
+// A joint note (two players): both hit it together. A big note ringed in gold, otherwise as onp_katsu_dai.
+{
+  "format": 2,
+  "frameRate": 60,
+  "root": "note",
+  "textures": {
+    "note": "textures/note.svg"
+  },
+  "shapes": {
+    "face": {
+      "texture": "note",
+      "rect": [
+        -64,
+        -64,
+        128,
+        128
+      ]
+    }
+  },
+  "sprites": {
+    "note": {
+      "frames": 95,
+      "labels": {
+        "level01": 0,
+        "level02": 10,
+        "level03": 50,
+        "level04": 70,
+        "onp_wait": 90
+      },
+      "scripts": {
+        "0": "scripts/main.as",
+        "94": "scripts/loop_onp_wait.as"
+      },
+      "layers": [
+        {
+          "character": "face",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
