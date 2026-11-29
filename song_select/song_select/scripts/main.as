@@ -33,6 +33,12 @@ var RINGS = [
     { name: "ringC", from: 480, fromA: 3.5, to: 900, toA: 3, size: 700 }
 ];
 
+// The entry's drum, for going back to it (a second player joins): the rings where the entry has them.
+var ENTRY_RINGS = [];
+for (var er = 0; er < RINGS.length; er++) {
+    ENTRY_RINGS.push([RINGS[er].from, RINGS[er].fromA]);
+}
+
 // From the results the drum starts where theirs was left: bare, at the left third, its rings round it.
 var FROM_ENTRY = Wd.get("screen.from") != "result";
 if (!FROM_ENTRY) {
@@ -592,7 +598,7 @@ function beatCount() {
 }
 
 function drum() {
-    var e = ease(Math.min(1, frame / INTRO));
+    var e = ease(Math.min(1, introAt / INTRO));
     inward = e;
     drumX = FROM_X + (homeX() - FROM_X) * e;
     drumY = FROM_Y + (CY - FROM_Y) * e;
@@ -670,7 +676,7 @@ var levels = undefined;     // the cursor's song's levels
 function details() {
     var cur = Wd.get("selected.row");
     var title = Wd.get("selected.title");
-    var shownIn = Math.max(0, Math.min(1, (frame - INTRO * 0.5) / (INTRO * 0.6)));
+    var shownIn = Math.max(0, Math.min(1, (introAt - INTRO * 0.5) / (INTRO * 0.6)));
     if (title != undefined) {
         // Again whenever anything shown changes (the rows arrive a frame after the cursor moves).
         var key = cur + "|" + title + "|" + course + "|" + Wd.get("selected.bpm") + "|" + Wd.get("row.levels", cur) + "|" + genreOf(cur);
@@ -946,7 +952,14 @@ function pickForThePlayer() {
 }
 
 function hit(d, side, part) {
-    if (started) {
+    if (started || joining >= 0) {
+        return;
+    }
+    // The drum not playing (the other one is): its player joins (who's playing? on the entry, then back here).
+    if (Wd.get("player.joined", d + 1) == false) {
+        if (Wd.get("player.joined", 2 - d) == true) {
+            leaveForJoin(d);
+        }
         return;
     }
     if (mode == "course" && two()) {
@@ -1039,8 +1052,43 @@ function hints() {
     }
 }
 
+// The intro's clock: the frames since the screen opened, or, going back to the entry, running down to 0.
+var introAt = 0;
+var joining = -1;           // the drum (0 left, 1 right) joining from here: the wheel folds back to the entry's drum
+var joinAsked = false;
+var LEAVE_STEP = 1.6;       // intro frames a frame on the way back (about 26 frames)
+
+// The drum not playing hits: everything folds back into the entry's drum, then the engine opens who's playing?.
+function leaveForJoin(d) {
+    joining = d;
+    introAt = Math.min(frame, INTRO);
+    FROM_X = 640;
+    FROM_Y = 280;
+    FROM_HEAD = 120;
+    FROM_RIM = 170;
+    FROM_ENTRY = true;
+    for (var k = 0; k < RINGS.length; k++) {
+        RINGS[k].from = ENTRY_RINGS[k][0];
+        RINGS[k].fromA = ENTRY_RINGS[k][1];
+    }
+    sound("ui.confirm");
+}
+
 this.onEnterFrame = function() {
     frame++;
+    if (joining >= 0) {
+        introAt = Math.max(0, introAt - LEAVE_STEP);
+        if (introAt == 0 && !joinAsked) {
+            joinAsked = true;
+            // Refused (not home, a song starting): the wheel comes back out.
+            if (!Wd.request("select.join", joining + 1)) {
+                joining = -1;
+                joinAsked = false;
+            }
+        }
+    } else {
+        introAt = Math.min(introAt + 1, Math.max(frame, introAt));
+    }
     readStage();
     placePanel();
     if (!courseTold) {
