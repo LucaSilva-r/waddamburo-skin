@@ -20,7 +20,8 @@
     "don": "textures/don.svg",
     "bar": "textures/bar.svg",
     "mask": "textures/mask.svg",
-    "ring_on": "textures/ring_on.svg"
+    "ring_on": "textures/ring_on.svg",
+    "disc": "textures/disc.svg"
   },
   "shapes": {
     "bg": {
@@ -158,6 +159,15 @@
         100
       ]
     },
+    "disc": {
+      "texture": "disc",
+      "rect": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
     "avatar": {
       "rect": [
         -39,
@@ -233,6 +243,34 @@
       "align": "left",
       "color": "#b3a5a6",
       "text": ""
+    },
+    "npTitle": {
+      "rect": [
+        0,
+        -10,
+        300,
+        20
+      ],
+      "font": "zen-bold",
+      "size": 14,
+      "align": "left",
+      "color": "#f3ebe8",
+      "text": "",
+      "fit": "ellipsis"
+    },
+    "npArtist": {
+      "rect": [
+        0,
+        -8,
+        300,
+        16
+      ],
+      "font": "zen",
+      "size": 12,
+      "align": "left",
+      "color": "#b3a5a6",
+      "text": "",
+      "fit": "ellipsis"
     },
     "seatName": {
       "rect": [
@@ -695,6 +733,42 @@
               "frame": 0,
               "x": 0,
               "y": 668
+            }
+          ]
+        },
+        {
+          "anchor": "left",
+          "character": "disc",
+          "name": "npDisc",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 40,
+              "y": 694
+            }
+          ]
+        },
+        {
+          "anchor": "left",
+          "character": "npTitle",
+          "name": "npTitle",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 66,
+              "y": 685
+            }
+          ]
+        },
+        {
+          "anchor": "left",
+          "character": "npArtist",
+          "name": "npArtist",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 66,
+              "y": 704
             }
           ]
         },

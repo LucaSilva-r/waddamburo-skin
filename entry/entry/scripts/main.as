@@ -206,6 +206,8 @@ this.onEnterFrame = function() {
         ring.clip._alpha = ring.a * (1 + 3 * Math.exp(-gap * gap) * strength);
     }
 
+    nowPlaying(beat);
+
     // One dial at a time comes out of the drum: the faces while choosing who plays, then the modes.
     faceShown += ((picking ? 1 : 0) - faceShown) * 0.12;
     shown += ((choosing && !picking && !setup && leaving < 0 ? 1 : 0) - shown) * (leaving < 0 ? 0.12 : 0.3);
@@ -225,6 +227,30 @@ this.onEnterFrame = function() {
         self.seatFrame();
     }
 };
+
+// The music player, bottom left (music.*: the engine plays random songs; the media keys pause, skip, go back): the
+// disc turns while it plays and beats with the song, the title and artist beside it.
+var npShown = 0;
+self.npDisc._alpha = self.npTitle._alpha = self.npArtist._alpha = 0;
+function nowPlaying(beat) {
+    var title = Wd.get("music.title");
+    var paused = Wd.get("music.paused") == true;
+    npShown += ((title != undefined ? 1 : 0) - npShown) * 0.15;
+    if (title != undefined) {
+        self.npTitle.text = title;
+        // No artist (many charts name none): the folder it is listed in.
+        var artist = Wd.get("music.artist");
+        var under = artist != undefined && artist != "" ? artist : Wd.get("music.category");
+        self.npArtist.text = paused ? "Paused" : under == undefined ? "" : under;
+    }
+    var pulse = paused ? 100 : 100 + 12 * Math.max(0, 1 - beat / 0.3);
+    self.npDisc._xscale = self.npDisc._yscale = pulse;
+    if (!paused) {
+        self.npDisc._rotation += 1.5;
+    }
+    self.npDisc._alpha = npShown * (paused ? 45 : 100);
+    self.npTitle._alpha = self.npArtist._alpha = npShown * (paused ? 60 : 100);
+}
 
 Wd.on("account.picking", function(value) {
     picking = value == true;
