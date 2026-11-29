@@ -221,22 +221,11 @@ function genreRgb(name) {
     return GENRES[sum % GENRES.length].rgb;
 }
 
-// The folder a row sits in (its own name for a folder); the last one found when it is out of the rows given.
+// The genre folder a row is under (a top row's own name), as the engine says (row.folder); the last one found while
+// the row has no values yet.
 function genreOf(r) {
-    var depth = Wd.get("row.depth", r);
-    if (Wd.get("row.kind", r) == "folder" || depth == 0) {
-        return Wd.get("row.title", r);
-    }
-    for (var up = r - 1; up >= 0 && up >= r - WINDOW * 2; up--) {
-        var d = Wd.get("row.depth", up);
-        if (d == undefined) {
-            break;
-        }
-        if (d < depth && Wd.get("row.kind", up) == "folder") {
-            return Wd.get("row.title", up);
-        }
-    }
-    return lastGenre;
+    var folder = Wd.get("row.folder", r);
+    return folder == undefined ? lastGenre : folder;
 }
 
 // row.levels as five numbers (undefined where the song has no such course); undefined for a row without them.
@@ -928,10 +917,30 @@ function hit(side, part) {
         return;
     }
     if (part == "don") {
+        wiggles = 0;
         decide();
     } else {
         show(Wd.get("selected.row") + (side == "left" ? -1 : 1));
+        wiggle(side);
     }
+}
+
+// Ka left, ka right, ka left... quickly (WIGGLE hits, either side first): the folder the cursor is in closes.
+var WIGGLE = 6, WIGGLE_GAP = 20; // hits, and frames at most between two
+var wiggles = 0, wiggleSide = "", wiggleAt = -100;
+
+function wiggle(side) {
+    wiggles = side != wiggleSide && frame - wiggleAt <= WIGGLE_GAP ? wiggles + 1 : 1;
+    wiggleSide = side;
+    wiggleAt = frame;
+    var folder = Wd.get("selected.parent");
+    if (wiggles < WIGGLE || folder == undefined) {
+        return;
+    }
+    wiggles = 0;
+    sound("ui.back");
+    pending = {row: folder, open: false, count: Wd.get("rows.count"), until: frame + 10};
+    Wd.request("row.close", folder);
 }
 
 Wd.on("drum.hit", function(side, part) {
