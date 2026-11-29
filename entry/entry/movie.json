@@ -407,7 +407,8 @@
               "y": 280,
               "alpha": 0.22
             }
-          ]
+          ],
+          "name": "glowDrum"
         },
         {
           "character": "ring170",

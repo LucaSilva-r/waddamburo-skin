@@ -31,6 +31,9 @@
           "side": 1,
           "anchor": "left"
         }
+      ],
+      "opensFrom": [
+        "song-select"
       ]
     },
     "song-select": {

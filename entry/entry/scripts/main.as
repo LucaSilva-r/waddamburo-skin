@@ -168,6 +168,34 @@ function orbit(item, off, step, out) {
     item.hot._alpha = item.lit;
 }
 
+// Back from the songs (a second player joins there): the wheel's drum, big at the left, shrinks back to the logo.
+var ARRIVE = 40;
+var FROM_WHEEL = Wd.get("screen.from") == "select";
+var WHEEL_X = -60, WHEEL_Y = 360, WHEEL_SIZE = 410 / 120; // the wheel's drumhead over the logo's
+// The drum's glow and rings keep their scale (their base, kept here); the logo and ripples are set every frame by the beat.
+var ARRIVING = [this.glowDrum, this.ring170, this.ring250, this.ring360, this.ring480, this.ripple0, this.ripple1, this.logo];
+var KEPT = 5;
+var BASE = [];
+for (var b = 0; b < KEPT; b++) {
+    BASE.push(ARRIVING[b]._xscale);
+}
+
+function arrive() {
+    if (!FROM_WHEEL || frame > ARRIVE + 1) {
+        return;
+    }
+    var t = Math.min(1, frame / ARRIVE);
+    var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    var size = WHEEL_SIZE + (1 - WHEEL_SIZE) * e;
+    for (var i = 0; i < ARRIVING.length; i++) {
+        var clip = ARRIVING[i];
+        clip._x = WHEEL_X + (CX - WHEEL_X) * e;
+        clip._y = WHEEL_Y + (CY - WHEEL_Y) * e;
+        clip._xscale = clip._yscale = (i < KEPT ? BASE[i] : clip._xscale) * size;
+    }
+    self.wordmark._alpha = e * 100;
+}
+
 this.onEnterFrame = function() {
     frame++;
     if (leaving >= 0) {
@@ -197,6 +225,7 @@ this.onEnterFrame = function() {
         ripples[r]._yscale = 100 + 130 * out;
         ripples[r]._alpha = 55 * (1 - p) * calm;
     }
+    arrive();
     var travel = beat * BEAT / FRONT_FRAMES;    // 0 to 1 while the front crosses; over 1 it has gone
     var front = FRONT_FROM + (FRONT_TO - FRONT_FROM) * travel;
     var strength = (travel > 1 ? 0 : 1 - 0.5 * travel) * calm;

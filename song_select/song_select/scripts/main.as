@@ -725,8 +725,9 @@ function details() {
         tint(crest.disc, on ? COURSE_RGB[i] : SURFACE);
         tint(crest.ring, COURSE_RGB[i], on ? 1 : 0.55);
         var picked = mode == "course" && (two() ? i == picks[0] || i == picks[1] : i == choice);
-        tint(crest.halo, COURSE_RGB[i], picked ? 0.4 : on ? 0.2 : 0);
-        var scale = on ? 100 : 82;
+        tint(crest.halo, COURSE_RGB[i], mode == "course" && two() ? 0 : picked ? 0.4 : on ? 0.2 : 0);
+        // Two players choosing: picked crests are filled, not grown (two grown crests side by side overlap).
+        var scale = on && !(mode == "course" && two()) ? 100 : 82;
         crest.size = crest.size == undefined ? scale : crest.size + (scale - crest.size) * 0.3;
         var homeCrest = (mode == "course" ? 952 : 882) + i * 70;
         crest.home = crest.home == undefined ? homeCrest : crest.home + (homeCrest - crest.home) * 0.3;
