@@ -180,11 +180,15 @@ function setText(field, text) {
 }
 
 // A clip keeps the tint it was last given: most are the same frame after frame, and each new one is an object.
+// This run of the script: a skin save swaps the movie in place, keeping the clips' variables (a tint cached on them)
+// but not their colours, so a cache from an earlier run does not count.
+var RUN = Math.random();
 function tint(clip, rgb, alpha) {
     var a = alpha == undefined ? 1 : alpha;
-    if (clip.tintR == rgb[0] && clip.tintG == rgb[1] && clip.tintB == rgb[2] && clip.tintA == a) {
+    if (clip.tintRun == RUN && clip.tintR == rgb[0] && clip.tintG == rgb[1] && clip.tintB == rgb[2] && clip.tintA == a) {
         return;
     }
+    clip.tintRun = RUN;
     clip.tintR = rgb[0];
     clip.tintG = rgb[1];
     clip.tintB = rgb[2];
@@ -755,7 +759,7 @@ function details() {
         marker._x = target._x + (shared ? (m == 0 ? -15 : 15) * panelScale : 0);
         marker._y = target._y - 50 * panelScale; // over the crest: its level is under it
         marker._xscale = marker._yscale = (locked[m] ? 115 : 85) * panelScale;
-        marker._alpha = (locked[m] ? 100 : 70) * shownIn;
+        marker._alpha = 100 * shownIn; // full colour while choosing too: dimmed it read as grey
     }
     var back = self.back;
     setText(back.glyph, "戻");
