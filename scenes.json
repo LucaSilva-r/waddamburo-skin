@@ -11,7 +11,7 @@
       { "movie": "song_select/song_select", "role": "song-select" },
       { "movie": "indicator/player_name", "role": "indicator-part", "x": 32, "y": 674, "side": 0, "anchor": "left" },
       { "movie": "indicator/player_name", "role": "indicator-part", "x": 976, "y": 674, "side": 1, "anchor": "right" }
-    ], "opensFrom": ["entry"] },
+    ], "opensFrom": ["entry", "result"] },
     "tutorial": { "layers": [ { "movie": "tutorial/tutorial", "role": "tutorial" } ] },
     "dani-select": { "layers": [
       { "movie": "dani_select/dani_select", "role": "dani-select" },

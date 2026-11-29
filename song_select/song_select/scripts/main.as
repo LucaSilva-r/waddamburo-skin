@@ -32,6 +32,20 @@ var RINGS = [
     { name: "ringC", from: 480, fromA: 3.5, to: 900, toA: 3, size: 700 }
 ];
 
+// From the results the drum starts where theirs was left: bare, at the left third, its rings round it.
+var FROM_ENTRY = Wd.get("screen.from") != "result";
+if (!FROM_ENTRY) {
+    FROM_X = 360;
+    FROM_Y = 372;
+    FROM_HEAD = 202;
+    FROM_RIM = 210;
+    var from = [[210, 0], [300, 6], [460, 4.5], [640, 3]];
+    for (var k = 0; k < RINGS.length; k++) {
+        RINGS[k].from = from[k][0];
+        RINGS[k].fromA = from[k][1];
+    }
+}
+
 var COURSES = ["easy", "normal", "hard", "oni", "ura"];
 var COURSE_EN = ["Easy", "Normal", "Hard", "Oni", "Ura"];
 var COURSE_GLYPH = ["易", "普", "難", "鬼", "裏"];
@@ -581,7 +595,7 @@ function drum() {
     logo._y = drumY;
     logo._xscale = headR / FROM_HEAD * 100;
     logo._yscale = logo._xscale;
-    logo._alpha = Math.max(0, 1 - e * 2.2) * 100;
+    logo._alpha = FROM_ENTRY ? Math.max(0, 1 - e * 2.2) * 100 : 0;
 
     // The mark takes over from the entry's logo and turns with the spokes, in the genre's colour.
     var mark = self.mark;
@@ -595,7 +609,7 @@ function drum() {
     // The entry's red glow fades; the genre's wash comes up behind the drum.
     self.glow._x = drumX;
     self.glow._y = drumY;
-    self.glow._alpha = 22 * (1 - e);
+    self.glow._alpha = FROM_ENTRY ? 22 * (1 - e) : 0;
     tint(self.wash, genreRgbNow, 0.28 * e);
     self.wash._x = drumX;
 
