@@ -8,6 +8,9 @@ var name;
 var joined;
 var wasShown = false;
 var x = 0;
+// On the entry a lone right drum's board takes the left one's place (the boards sit side by side from the left).
+var LEFT_PLACE = -284;         // the left board's place, from the right one's (scenes.json entry: x 32 and 316)
+var target = 0;
 
 // The first letter or digit of the name ("[LAWN] Red" gives L).
 function initial(text) {
@@ -22,8 +25,9 @@ function initial(text) {
 
 function refresh() {
     var shown = name != undefined && joined != false;
+    target = Wd.get("player.side") == 1 && Wd.get("screen.name") == "entry" && Wd.get("player.joined", 1) != true ? LEFT_PLACE : 0;
     if (shown && !wasShown && Wd.get("screen.name") == "entry") {
-        x = SLIDE;
+        x = target + SLIDE;
     }
     wasShown = shown;
     self.plate._visible = shown;
@@ -32,9 +36,9 @@ function refresh() {
 }
 
 this.onEnterFrame = function() {
-    x += (0 - x) * 0.18;
-    self.plate._x = Math.abs(x) < 0.5 ? 0 : x;
-    self.plate._alpha = 100 * (1 - Math.min(1, Math.abs(x) / -SLIDE));
+    x += (target - x) * 0.18;
+    self.plate._x = Math.abs(x - target) < 0.5 ? target : x;
+    self.plate._alpha = 100 * (1 - Math.min(1, Math.abs(x - target) / -SLIDE));
 };
 
 Wd.on("player.name", function(value) {
@@ -45,6 +49,8 @@ Wd.on("player.joined", function(value) {
     joined = value;
     refresh();
 });
+Wd.on("player.joined", refresh, 1);
+Wd.on("player.side", refresh);
 
 refresh();
 stop();

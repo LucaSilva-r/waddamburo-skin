@@ -100,6 +100,12 @@ var courseTold = false;     // the engine has the shown course (asked again each
 var mode = "browse";        // browse the wheel, or "course": the drum picks a course of the song under the cursor
 var course = 3;             // the course shown (and played): oni
 var choice = 3;             // the crest under the drum in course mode; -1 the back crest
+// Two players: each drum's own crest (its rims move it, its DON locks it in); the song starts once both are in.
+var picks = [3, 3];
+var locked = [false, false];
+function two() {
+    return Wd.get("player.joined", 1) == true && Wd.get("player.joined", 2) == true;
+}
 
 // The drum this frame (the intro moves it): centre, drumhead and rim radii, 0 to 1 how far in.
 var drumX = FROM_X, drumY = FROM_Y, headR = FROM_HEAD, rimR = FROM_RIM, inward = 0;
@@ -717,7 +723,7 @@ function details() {
         var on = i == course && v != undefined;
         tint(crest.disc, on ? COURSE_RGB[i] : SURFACE);
         tint(crest.ring, COURSE_RGB[i], on ? 1 : 0.55);
-        var picked = mode == "course" && i == choice;
+        var picked = mode == "course" && (two() ? i == picks[0] || i == picks[1] : i == choice);
         tint(crest.halo, COURSE_RGB[i], picked ? 0.4 : on ? 0.2 : 0);
         var scale = on ? 100 : 82;
         crest.size = crest.size == undefined ? scale : crest.size + (scale - crest.size) * 0.3;
@@ -726,12 +732,29 @@ function details() {
         panelPart(crest, crest.home, 250, crest.size);
         crest._alpha = (v == undefined ? 30 : 100) * shownIn;
     }
+    // Two players: a 1P and a 2P marker under each drum's crest (bigger once locked in).
+    var both = mode == "course" && two();
+    for (var m = 0; m < 2; m++) {
+        var marker = self["pick" + (m + 1)];
+        marker._visible = both;
+        if (!both) {
+            continue;
+        }
+        var target = picks[m] == -1 ? self.back : self["c" + picks[m]];
+        var shared = picks[0] == picks[1];
+        setText(marker.tag, (m + 1) + "P");
+        tint(marker.disc, rgb("player." + (m + 1)));
+        marker._x = target._x + (shared ? (m == 0 ? -15 : 15) * panelScale : 0);
+        marker._y = target._y + 50 * panelScale;
+        marker._xscale = marker._yscale = (locked[m] ? 115 : 85) * panelScale;
+        marker._alpha = (locked[m] ? 100 : 70) * shownIn;
+    }
     var back = self.back;
     setText(back.glyph, "戻");
     setText(back.level, "");
     tint(back.disc, SURFACE);
     tint(back.ring, WHITE, 0.3);
-    tint(back.halo, WHITE, mode == "course" && choice == -1 ? 0.3 : 0);
+    tint(back.halo, WHITE, mode == "course" && (two() ? picks[0] == -1 || picks[1] == -1 : choice == -1) ? 0.3 : 0);
     panelPart(back, 882, 250, 82);
     back._alpha += ((mode == "course" ? 100 : 0) - back._alpha) * 0.3;
 
@@ -825,7 +848,11 @@ function firstChoice() {
 
 // The next crest the rims reach: the back crest, then each course the song has.
 function stepChoice(dir) {
-    var at = choice;
+    return stepFrom(choice, dir);
+}
+
+function stepFrom(from, dir) {
+    var at = from;
     for (var n = 0; n < 6; n++) {
         at += dir;
         if (at < -1) {
@@ -837,7 +864,22 @@ function stepChoice(dir) {
             return at;
         }
     }
-    return choice;
+    return from;
+}
+
+// Two players: both drums' courses to the engine, then the song.
+function playBoth() {
+    for (var d = 0; d < 2; d++) {
+        if (picks[d] < 0) {
+            picks[d] = firstChoice();
+        }
+        Wd.request("select.course", COURSES[picks[d]], d + 1);
+    }
+    started = Wd.request("song.start");
+    sound(started ? "song.start" : "ui.error");
+    if (!started) {
+        locked = [false, false];
+    }
 }
 
 function playChoice() {
@@ -854,6 +896,8 @@ function decide() {
     var kind = Wd.get("selected.kind");
     if (kind == "song") {
         choice = firstChoice();
+        picks = [choice, choice];
+        locked = [false, false];
         if (choice >= 0) {
             mode = "course";
             showCourse(choice);
@@ -879,6 +923,10 @@ function pickForThePlayer() {
     var row = Wd.get("selected.row");
     var kind = Wd.get("selected.kind");
     if (mode == "course") {
+        if (two()) {
+            playBoth();
+            return;
+        }
         if (choice < 0) {
             choice = firstChoice();
         }
@@ -895,8 +943,32 @@ function pickForThePlayer() {
     }
 }
 
-function hit(side, part) {
+function hit(d, side, part) {
     if (started) {
+        return;
+    }
+    if (mode == "course" && two()) {
+        if (part == "don") {
+            if (picks[d] == -1) {
+                mode = "browse";
+                locked = [false, false];
+                sound("ui.back");
+                return;
+            }
+            locked[d] = true;
+            Wd.request("select.course", COURSES[picks[d]], d + 1);
+            sound("course.lock");
+            if (locked[0] && locked[1]) {
+                playBoth();
+            }
+        } else {
+            locked[d] = false;
+            picks[d] = stepFrom(picks[d], side == "left" ? -1 : 1);
+            sound("ui.move");
+            if (picks[d] >= 0) {
+                showCourse(picks[d]);
+            }
+        }
         return;
     }
     if (mode == "course") {
@@ -944,15 +1016,18 @@ function wiggle(side) {
 }
 
 Wd.on("drum.hit", function(side, part) {
-    hit(side, part);
+    hit(0, side, part);
 }, 1);
 Wd.on("drum.hit", function(side, part) {
-    hit(side, part);
+    hit(1, side, part);
 }, 2);
 
 function hints() {
     var kind = Wd.get("selected.kind");
-    if (mode == "course") {
+    if (mode == "course" && two()) {
+        setText(self.hintKa, "Ka · your course");
+        setText(self.hintDon, "Don · ready (both start it)");
+    } else if (mode == "course") {
         setText(self.hintKa, "Ka · course");
         setText(self.hintDon, choice == -1 ? "Don · back" : "Don · play");
     } else {

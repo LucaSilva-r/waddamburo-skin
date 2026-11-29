@@ -58,12 +58,14 @@
     "ka": {"texture": "ka", "rect": [-11, -11, 22, 22]},
     "don": {"texture": "don", "rect": [-11, -11, 22, 22]},
     "badge": {"texture": "don", "rect": [-20, -20, 40, 40]},
+    "pickDot": {"texture": "dot", "rect": [-13, -13, 26, 26]},
     "crumbPill": {"texture": "crumbpill", "rect": [0, -24, 48, 48], "slice": [24, 0, 24, 0]},
     "crownTag": {"texture": "tag", "rect": [0, -13, 118, 26]}
   },
   "texts": {
     "badgeGlyph": {"rect": [-20, -13, 40, 26], "font": "zen-bold", "size": 20, "align": "center", "color": "#ffffff", "text": "演"},
     "heading": {"rect": [0, -14, 300, 28], "font": "zen-bold", "size": 20, "align": "left", "color": "#f3ebe8", "text": "Songs"},
+    "pickTag": {"rect": [-13, -8, 26, 16], "font": "barlow", "size": 13, "align": "center", "color": "#ffffff", "text": ""},
     "genre": {"rect": [0, -14, 560, 28], "font": "zen", "size": 20, "fit": "ellipsis", "align": "left", "color": "#f3ebe8", "text": ""},
     "timer": {"rect": [-100, -14, 100, 28], "font": "barlow", "size": 24, "align": "right", "color": "#f3ebe8", "text": ""},
     "d_title": {"rect": [0, -16, 400, 32], "font": "zen-bold", "size": 24, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
@@ -110,6 +112,10 @@
       {"character": "r_num", "keys": [{"frame": 0}], "name": "num"},
       {"character": "r_name", "keys": [{"frame": 0, "x": 30}], "name": "who"},
       {"character": "r_score", "keys": [{"frame": 0, "x": 400}], "name": "score"}
+    ] },
+    "picker": { "frames": 1, "layers": [
+      {"character": "pickDot", "keys": [{"frame": 0}], "name": "disc"},
+      {"character": "pickTag", "keys": [{"frame": 0}], "name": "tag"}
     ] },
     "crumbMark": { "frames": 1, "layers": [
       {"character": "badge", "keys": [{"frame": 0}], "name": "badge"},
@@ -162,6 +168,8 @@
       {"character": "logo", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "logo"},
       {"character": "holder", "keys": [{"frame": 0}], "name": "list"},
       {"character": "crumb", "keys": [{"frame": 0, "x": 32, "y": 32}], "name": "crumb", "anchor": "left"},
+      {"character": "picker", "keys": [{"frame": 0, "x": 952, "y": 300}], "name": "pick1", "anchor": "right"},
+      {"character": "picker", "keys": [{"frame": 0, "x": 952, "y": 300}], "name": "pick2", "anchor": "right"},
       {"character": "timer", "keys": [{"frame": 0, "x": 1248, "y": 72}], "name": "timer", "anchor": "right"},
       {"character": "detail", "keys": [{"frame": 0, "x": 848, "y": 96}], "name": "detail", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "back", "anchor": "right"},
