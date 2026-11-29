@@ -18,7 +18,8 @@ function refresh() {
     for (var drum = 1; drum <= 2; drum++) {
         var field = drum == 1 ? self.left : self.right;
         var text = "";
-        if (Wd.get("player.joined", drum) != true && PROMPT[screen] == true) {
+        // While "who's playing?" is up each drum chooses there: no join prompt.
+        if (Wd.get("player.joined", drum) != true && PROMPT[screen] == true && Wd.get("seat.open") != true) {
             text = drum + "P · " + (canJoin ? "Hit DON to join" : "Insert coin");
         }
         field.text = text;
@@ -26,7 +27,7 @@ function refresh() {
     }
 }
 
-var watched = ["screen.name", "credits.freePlay", "credits.count", "credits.service", "credits.toJoin", "credits.shown"];
+var watched = ["seat.open", "screen.name", "credits.freePlay", "credits.count", "credits.service", "credits.toJoin", "credits.shown"];
 for (var i = 0; i < watched.length; i++) {
     Wd.on(watched[i], refresh);
 }

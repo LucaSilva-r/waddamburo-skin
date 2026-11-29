@@ -86,7 +86,13 @@ function faceName(i) {
 
 function refresh() {
     var anyone = joined[0] || joined[1];
-    if (picking) {
+    if (setup && Wd.get("seat.open") == true) {
+        self.label.text = "Who's playing?";
+        self.desc.text = "Each drum chooses its own player";
+        self.hintKa.text = "Ka · change";
+        self.hintDon.text = "Don · ready";
+        place(690);
+    } else if (picking) {
         self.label.text = faceName(face);
         self.desc.text = "Who's playing?";
         self.hintKa.text = "Ka · choose";
@@ -105,7 +111,7 @@ function refresh() {
         self.hintDon.text = setup || picked ? "" : anyone ? "Don · start" : "Don · join";
         place(612);
     }
-    var turning = picking || choosing;
+    var turning = picking || choosing || setup && Wd.get("seat.open") == true;
     self.ka0._visible = turning;
     self.ka1._visible = turning;
     self.hintKa._visible = turning;
@@ -202,7 +208,7 @@ this.onEnterFrame = function() {
 
     // One dial at a time comes out of the drum: the faces while choosing who plays, then the modes.
     faceShown += ((picking ? 1 : 0) - faceShown) * 0.12;
-    shown += ((choosing && !picking && leaving < 0 ? 1 : 0) - shown) * (leaving < 0 ? 0.12 : 0.3);
+    shown += ((choosing && !picking && !setup && leaving < 0 ? 1 : 0) - shown) * (leaving < 0 ? 0.12 : 0.3);
     // Up to nine faces sit 40 degrees apart around the bottom; more spread around the whole drum.
     var faceStep = Math.min(40, 360 / faceCount);
     for (var f = 0; f < FACES.length; f++) {
@@ -214,6 +220,9 @@ this.onEnterFrame = function() {
     }
     for (var i = 0; i < ITEMS.length; i++) {
         orbit(ITEMS[i], offset(i, mode, MODES.length), STEP, shown);
+    }
+    if (self.seatFrame != undefined) {
+        self.seatFrame();
     }
 };
 
@@ -255,15 +264,76 @@ Wd.on("player.joined", function(isIn) {
     joined[1] = isIn == true;
     refresh();
 }, 2);
-// The home setup closes on who plays: straight to the modes.
+// The home setup closes on who plays: straight to the modes, or back to the songs (a second player joined from there).
 Wd.on("entry.setup", function(open) {
     var closed = setup && open != true;
     setup = open == true;
     if (closed && (joined[0] || joined[1])) {
-        chooseMode();
+        if (Wd.get("seat.next") == "songs") {
+            choose("normal");
+        } else {
+            chooseMode();
+        }
     }
     refresh();
 });
+
+// ---- who's playing? (seat.*): a seat for each drum, which chooses on its own (the engine reads the drums) ---------
+var seatShown = 0;
+var SEATS = [this.seat1, this.seat2];
+for (var s = 0; s < 2; s++) {
+    SEATS[s].tag.text = (s + 1) + "P";
+    SEATS[s].left.text = "‹";
+    SEATS[s].right.text = "›";
+}
+var GLYPHS = { guest: "", code: "#", signIn: "+" };
+
+function seat(d) {
+    var clip = SEATS[d - 1];
+    var choice = Wd.get("seat.choice", d);
+    var label = Wd.get("seat.label", d);
+    var ready = Wd.get("seat.ready", d) == true;
+    var code = Wd.get("seat.code", d);
+    var message = Wd.get("seat.message", d);
+    var avatar = Wd.get("seat.avatar", d) == true;
+    clip.name.text = label == undefined ? "" : label;
+    clip.glyph.text = GLYPHS[choice] != undefined && GLYPHS[choice] != "" ? GLYPHS[choice]
+        : label == undefined ? "" : initial("" + label);
+    clip.avatar._visible = avatar;
+    clip.hot._visible = ready;
+    clip.left._visible = clip.right._visible = !ready && code == undefined;
+    clip.code.text = code == undefined ? "" : code;
+    var sub;
+    if (message != undefined) {
+        sub = message;
+    } else if (code != undefined) {
+        var url = Wd.get("seat.codeUrl", d), left = Wd.get("seat.codeSeconds", d);
+        sub = (choice == "signIn" ? "Sign in: enter this code" : "Join: enter this code") + (url != undefined ? " at " + url : "")
+            + (left != undefined ? "  ·  " + left + " s" : "");
+    } else if (ready) {
+        sub = "Ready";
+    } else if (choice == "code") {
+        sub = "Don · show a code to join from a phone";
+    } else if (choice == "signIn") {
+        sub = "Don · add a TaikOnline account";
+    } else {
+        sub = "Ka · change   Don · ready";
+    }
+    clip.sub.text = sub;
+}
+
+this.seatFrame = function() {
+    var open = setup && Wd.get("seat.open") == true;
+    seatShown += ((open ? 1 : 0) - seatShown) * 0.18;
+    for (var d = 1; d <= 2; d++) {
+        var clip = SEATS[d - 1];
+        clip._alpha = seatShown * 100;
+        clip._visible = seatShown > 0.01;
+        if (open) {
+            seat(d);
+        }
+    }
+};
 Wd.on("entry.timeLeft", function(left) {
     if (left == 0 && (joined[0] || joined[1])) {
         choose(choosing ? MODES[mode].mode : "normal");
