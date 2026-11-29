@@ -266,7 +266,7 @@ function levelsOf(r) {
 
 // A spoke's share of the rim, as arc length.
 function size(kind, selected) {
-    if (kind == "folder") {
+    if (kind == "folder" || kind == "back") {
         return selected ? 60 : 44;
     }
     return selected ? 116 : 40;
@@ -296,7 +296,9 @@ function dress(p, selected) {
     p.sel = selected;
     p.look = look;
     p.playable = Wd.get("row.playable", r) != false;
-    var folder = kind == "folder";
+    // A back row looks like a folder: its bead, "‹ BACK" in the folder's colour.
+    var back = kind == "back";
+    var folder = kind == "folder" || back;
     var genre = genreOf(r);
     var rgb = genreRgb(genre);
     var title = Wd.get("row.title", r);
@@ -310,9 +312,9 @@ function dress(p, selected) {
     c.hcount._visible = folder;
     if (folder) {
         tint(c.bring, rgb);
-        setText(c.htext, title.toUpperCase());
+        setText(c.htext, back ? "‹  BACK" : title.toUpperCase());
         tint(c.htext, rgb);
-        var count = Wd.get("row.count", r);
+        var count = back ? undefined : Wd.get("row.count", r);
         setText(c.hcount, count == undefined ? "" : count + (count == 1 ? " song" : " songs"));
     }
 
@@ -387,7 +389,7 @@ function blend(p) {
     var c = p.clip;
     var small = 1 - f;
     fade(c.halo, f);
-    if (p.kind == "folder") {
+    if (p.kind == "folder" || p.kind == "back") {
         return;
     }
     fade(c.bead, small);
@@ -701,7 +703,10 @@ function details() {
             var bpm = Wd.get("selected.bpm");
             detail.tagBg._visible = bpm != undefined;
             setText(detail.bpm, bpm == undefined ? "" : "BPM " + bpm);
-            if (kind == "folder") {
+            if (kind == "back") {
+                setText(detail.sub, "Closes the folder");
+                levels = undefined;
+            } else if (kind == "folder") {
                 var count = Wd.get("row.count", cur);
                 setText(detail.sub, count == undefined ? "" : count + (count == 1 ? " song" : " songs"));
                 levels = undefined;
@@ -924,6 +929,10 @@ function decide() {
         sound(started ? "song.start" : "ui.error");
         return;
     }
+    if (kind == "back") {
+        closeParent();
+        return;
+    }
     var open = Wd.get("row.opened", row) != true;
     sound(open ? "ui.confirm" : "ui.back");
     pending = {row: row, open: open, count: Wd.get("rows.count"), until: frame + 10};
@@ -950,6 +959,8 @@ function pickForThePlayer() {
         }
     } else if (Wd.get("row.opened", row) == true) {
         show(row + 1);
+    } else if (kind == "back") {
+        show(row - 1);
     } else {
         decide();
     }
@@ -1029,10 +1040,46 @@ function wiggle(side) {
         return;
     }
     wiggles = 0;
+    closeParent();
+}
+
+// Closes the folder the cursor is in (a back row, the wiggle, the back button); false at the top.
+function closeParent() {
+    var folder = Wd.get("selected.parent");
+    if (folder == undefined || pending != undefined) {
+        return false;
+    }
     sound("ui.back");
     pending = {row: folder, open: false, count: Wd.get("rows.count"), until: frame + 10};
     Wd.request("row.close", folder);
+    return true;
 }
+
+// The back button (Backspace, a controller's B): out of the course choice, else out of the folder; at the top the
+// home menu.
+Wd.on("select.back", function() {
+    if (started || joining >= 0) {
+        return;
+    }
+    if (mode == "course") {
+        mode = "browse";
+        locked = [false, false];
+        sound("ui.back");
+    } else if (!closeParent() && pending == undefined) {
+        Wd.request("menu.open");
+    }
+});
+
+// The list was built again (an osu! Group or Sort choice): every row index changed, so the spokes let go of theirs.
+Wd.on("rows.rebuilt", function() {
+    for (var i = 0; i < panels.length; i++) {
+        release(panels[i]);
+    }
+    pending = undefined;
+    opened = undefined;
+    windowFirst = -1;
+    look++;
+});
 
 Wd.on("drum.hit", function(side, part) {
     hit(0, side, part);
@@ -1051,7 +1098,7 @@ function hints() {
         setText(self.hintRow.donText, choice == -1 ? "Don · back" : "Don · play");
     } else {
         setText(self.hintRow.kaText, "Ka · turn");
-        setText(self.hintRow.donText, kind == "song" ? "Don · choose course" : kind == "folder"
+        setText(self.hintRow.donText, kind == "song" ? "Don · choose course" : kind == "back" ? "Don · back" : kind == "folder"
             ? (Wd.get("row.opened", Wd.get("selected.row")) == true ? "Don · close" : "Don · open") : "Don · play");
     }
 }
