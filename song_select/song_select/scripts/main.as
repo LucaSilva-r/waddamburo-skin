@@ -359,9 +359,10 @@ function dress(p, selected) {
     if (song) {
         tint(c.bead, rgb);
         setText(c.title, title);
-        var level = levels == undefined ? undefined : levels[course];
+        var level = kind == "chart" ? Wd.get("row.stars", r) : levels == undefined ? undefined : levels[course];
+        var ringRgb = COURSE_RGB[kind == "chart" ? courseIndex(Wd.get("row.course", r)) : course];
         setText(c.lnum, level == undefined ? "–" : "" + level);
-        tint(c.lring, level == undefined ? WHITE : COURSE_RGB[course], level == undefined ? 0.15 : 1);
+        tint(c.lring, level == undefined ? WHITE : ringRgb, level == undefined ? 0.15 : 1);
         tint(c.lnum, level == undefined ? MUTED : WHITE, level == undefined ? 0.5 : 1);
     }
 
@@ -375,9 +376,9 @@ function dress(p, selected) {
     tint(c.halo, rgb, 0.22);
     if (big) {
         tint(c.bbead, rgb);
-        var shown = levels == undefined ? undefined : levels[course];
+        var shown = level;
         setText(c.blnum, shown == undefined ? "–" : "" + shown);
-        tint(c.blring, shown == undefined ? WHITE : COURSE_RGB[course], shown == undefined ? 0.15 : 1);
+        tint(c.blring, shown == undefined ? WHITE : ringRgb, shown == undefined ? 0.15 : 1);
         // The title and artist centred on the row (bigText's layout): the title up to two lines, then cut.
         setText(c.big.btitle, title);
         setText(c.big.bsub, sub);
@@ -739,7 +740,13 @@ function details() {
             var rgb = genreRgb(genre);
             genreTo = rgb;
             // The folder beside the heading, a breadcrumb (Songs › Recently Played) on a bubble that hugs it (crumb's layout).
-            setText(self.crumb.genre, genre == undefined ? "" : "› " + genre);
+            // The folders the cursor is in, and the folder under it ("› Original › J-POP").
+            var path = Wd.get("selected.path");
+            var crumb = path == undefined ? "" : path;
+            if (kind == "folder") {
+                crumb = crumb == "" ? title : crumb + " › " + title;
+            }
+            setText(self.crumb.genre, crumb == "" ? "" : "› " + crumb);
             tint(self.crumb.genre, rgb);
             setText(detail.title, title);
             var bpm = Wd.get("selected.bpm");
@@ -771,26 +778,46 @@ function details() {
 
     // The crests: each course's level; the shown course filled. In course mode the drum's crest has a stronger halo in
     // its colour and they make room for the back crest.
+    // The charts (chart.*: a song's courses, or every difficulty of an osu! set) as crests, CRESTS at a time: the row
+    // scrolls to keep the drum's crest in it, a count at either end says how many more there are.
     var onSong = levels != undefined;
-    for (var i = 0; i < 5; i++) {
+    var n = onSong ? chartCount() : 0;
+    var shownChart = mode == "course" && choice >= 0 ? choice : firstChoice();
+    var focus = mode == "course" ? (two() ? picks[lastPick] : choice) : shownChart;
+    if (focus >= 0) {
+        crestFirst = Math.max(0, Math.min(Math.max(0, n - CRESTS), focus - Math.floor(CRESTS / 2)));
+    }
+    crestFirst = Math.min(crestFirst, Math.max(0, n - CRESTS));
+    for (var i = 0; i < CRESTS; i++) {
         var crest = self["c" + i];
-        var v = onSong ? levels[i] : undefined;
-        setText(crest.glyph, COURSE_GLYPH[i]);
+        var j = crestFirst + i;
+        var has = j < n;
+        var ci = has ? chartCourse(j) : i;
+        var v = has ? Wd.get("chart.stars", j) : undefined;
+        setText(crest.glyph, COURSE_GLYPH[ci]);
         setText(crest.level, v == undefined ? "–" : "" + v);
         // Two players choosing: each drum's crest is shown as picked (not only the last one moved).
-        var on = (mode == "course" && two() ? i == picks[0] || i == picks[1] : i == course) && v != undefined;
-        tint(crest.disc, on ? COURSE_RGB[i] : SURFACE);
-        tint(crest.ring, COURSE_RGB[i], on ? 1 : 0.55);
-        var picked = mode == "course" && (two() ? i == picks[0] || i == picks[1] : i == choice);
-        tint(crest.halo, COURSE_RGB[i], mode == "course" && two() ? 0 : picked ? 0.4 : on ? 0.2 : 0);
+        var on = has && (mode == "course" && two() ? j == picks[0] || j == picks[1] : j == shownChart);
+        tint(crest.disc, on ? COURSE_RGB[ci] : SURFACE);
+        tint(crest.ring, COURSE_RGB[ci], on ? 1 : 0.55);
+        var picked = mode == "course" && (two() ? j == picks[0] || j == picks[1] : j == choice);
+        tint(crest.halo, COURSE_RGB[ci], mode == "course" && two() ? 0 : picked ? 0.4 : on ? 0.2 : 0);
         // Two players choosing: picked crests are filled, not grown (two grown crests side by side overlap).
         var scale = on && !(mode == "course" && two()) ? 100 : 82;
         crest.size = crest.size == undefined ? scale : crest.size + (scale - crest.size) * 0.3;
         var homeCrest = (mode == "course" ? 952 : 882) + i * 70;
         crest.home = crest.home == undefined ? homeCrest : crest.home + (homeCrest - crest.home) * 0.3;
         panelPart(crest, crest.home, 250, crest.size);
-        crest._alpha = (v == undefined ? 30 : 100) * shownIn;
+        // An end crest with more beyond it fades: the row goes on.
+        var edge = i == 0 && crestFirst > 0 || i == CRESTS - 1 && j < n - 1;
+        crest._alpha = (!has ? (onSong ? 0 : 30) : edge ? 55 : 100) * shownIn;
     }
+    var before = crestFirst, after = Math.max(0, n - crestFirst - CRESTS);
+    setText(self.moreL, before > 0 ? "‹ " + before : "");
+    setText(self.moreR, after > 0 ? after + " ›" : "");
+    panelPart(self.moreL, self.c0.home, 196, 100);
+    panelPart(self["moreR"], self["c" + (CRESTS - 1)].home, 196, 100);
+    self.moreL._alpha = self.moreR._alpha = shownIn * 100;
     // Two players: a 1P and a 2P marker over each drum's crest (bigger once locked in).
     var both = mode == "course" && two();
     for (var m = 0; m < 2; m++) {
@@ -799,7 +826,12 @@ function details() {
         if (!both) {
             continue;
         }
-        var target = picks[m] == -1 ? self.back : self["c" + picks[m]];
+        var slot = picks[m] - crestFirst;
+        if (picks[m] != -1 && (slot < 0 || slot >= CRESTS)) {
+            marker._visible = false;   // its crest is scrolled out of the row
+            continue;
+        }
+        var target = picks[m] == -1 ? self.back : self["c" + slot];
         var shared = picks[0] == picks[1];
         setText(marker.tag, (m + 1) + "P");
         tint(marker.disc, rgb("player." + (m + 1)));
@@ -817,8 +849,9 @@ function details() {
     panelPart(back, 882, 250, 82);
     back._alpha += ((mode == "course" ? 100 : 0) - back._alpha) * 0.3;
 
-    var lv = onSong ? levels[course] : undefined;
-    setText(self.courseName, onSong ? COURSE_EN[course] : "");
+    var lv = onSong && shownChart >= 0 ? Wd.get("chart.stars", shownChart) : undefined;
+    var shownName = onSong && shownChart >= 0 ? Wd.get("chart.name", shownChart) : undefined;
+    setText(self.courseName, shownName == undefined ? "" : shownName);
     for (var p = 0; p < 10; p++) {
         var pip = self["pip" + p];
         pip._visible = onSong;
@@ -889,20 +922,50 @@ function showCourse(i) {
     }
 }
 
-// The crest the drum starts on: the shown course if the song has it, else the hardest up to oni it has.
+var CRESTS = 5;             // crests shown at once
+var crestFirst = 0;         // the chart on the first crest
+var lastPick = 0;           // two players: the drum that moved its crest last (the row follows it)
+
+function chartCount() {
+    var n = Wd.get("chart.count");
+    return n == undefined ? 0 : n;
+}
+
+// A chart's course, as an index in COURSES.
+function chartCourse(j) {
+    return courseIndex(Wd.get("chart.course", j));
+}
+
+// The chart the drum starts on: the first of the shown course, else the hardest up to oni, else the last.
 function firstChoice() {
-    if (levels == undefined) {
+    var n = chartCount();
+    if (levels == undefined || n == 0) {
         return -1;
     }
-    if (levels[course] != undefined) {
-        return course;
-    }
-    for (var i = 3; i >= 0; i--) {
-        if (levels[i] != undefined) {
-            return i;
+    var best = -1;
+    for (var j = 0; j < n; j++) {
+        var c = chartCourse(j);
+        if (c == course) {
+            return j;
+        }
+        if (c <= 3 && (best < 0 || Wd.get("chart.stars", j) > Wd.get("chart.stars", best))) {
+            best = j;
         }
     }
-    return levels[4] != undefined ? 4 : -1;
+    return best >= 0 ? best : n - 1;
+}
+
+// Shows a chart: its course is the shown one (the spokes' levels, the scores), and the engine plays it.
+function showChart(j, drum) {
+    if (j < 0) {
+        return;
+    }
+    showCourse(chartCourse(j));
+    if (drum == undefined) {
+        Wd.request("select.chart", j);
+    } else {
+        Wd.request("select.chart", j, drum);
+    }
 }
 
 // The next crest the rims reach: the back crest, then each course the song has.
@@ -911,19 +974,14 @@ function stepChoice(dir) {
 }
 
 function stepFrom(from, dir) {
-    var at = from;
-    for (var n = 0; n < 6; n++) {
-        at += dir;
-        if (at < -1) {
-            at = 4;
-        } else if (at > 4) {
-            at = -1;
-        }
-        if (at == -1 || (levels != undefined && levels[at] != undefined)) {
-            return at;
-        }
+    var n = chartCount();
+    var at = from + dir;
+    if (at < -1) {
+        at = n - 1;
+    } else if (at > n - 1) {
+        at = -1;
     }
-    return from;
+    return at;
 }
 
 // Two players: both drums' courses to the engine, then the song.
@@ -932,7 +990,7 @@ function playBoth() {
         if (picks[d] < 0) {
             picks[d] = firstChoice();
         }
-        Wd.request("select.course", COURSES[picks[d]], d + 1);
+        Wd.request("select.chart", picks[d], d + 1);
     }
     started = Wd.request("song.start");
     sound(started ? "song.start" : "ui.error");
@@ -942,9 +1000,19 @@ function playBoth() {
 }
 
 function playChoice() {
-    showCourse(choice);
+    showChart(choice);
     started = Wd.request("song.start");
     sound(started ? "song.start" : "ui.error");
+}
+
+// A course's index in COURSES (oni when unknown).
+function courseIndex(name) {
+    for (var i = 0; i < COURSES.length; i++) {
+        if (COURSES[i] == name) {
+            return i;
+        }
+    }
+    return 3;
 }
 
 function decide() {
@@ -959,7 +1027,7 @@ function decide() {
         locked = [false, false];
         if (choice >= 0) {
             mode = "course";
-            showCourse(choice);
+            showChart(choice);
             sound("course.lock");
         } else {
             sound("ui.error");
@@ -1028,7 +1096,7 @@ function hit(d, side, part) {
                 return;
             }
             locked[d] = true;
-            Wd.request("select.course", COURSES[picks[d]], d + 1);
+            Wd.request("select.chart", picks[d], d + 1);
             sound("course.lock");
             if (locked[0] && locked[1]) {
                 playBoth();
@@ -1036,9 +1104,10 @@ function hit(d, side, part) {
         } else {
             locked[d] = false;
             picks[d] = stepFrom(picks[d], side == "left" ? -1 : 1);
+            lastPick = d;
             sound("ui.move");
             if (picks[d] >= 0) {
-                showCourse(picks[d]);
+                showChart(picks[d], d + 1);
             }
         }
         return;
@@ -1055,7 +1124,7 @@ function hit(d, side, part) {
             choice = stepChoice(side == "left" ? -1 : 1);
             sound("ui.move");
             if (choice >= 0) {
-                showCourse(choice);
+                showChart(choice);
             }
         }
         return;
@@ -1108,7 +1177,7 @@ Wd.on("select.back", function() {
         locked = [false, false];
         sound("ui.back");
     } else if (!closeParent() && pending == undefined) {
-        Wd.request("menu.open");
+        Wd.request("select.menu");
     }
 });
 
