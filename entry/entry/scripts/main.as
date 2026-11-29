@@ -305,6 +305,9 @@ function hit(d, side, part) {
             }
         } else if (joined[d]) {
             choose(MODES[mode].mode);
+        } else {
+            // The other drum joins while the modes are up (two players): its DON does not choose for them.
+            sound(Wd.request("player.join", d + 1) ? "ui.confirm" : "ui.error");
         }
         return;
     }
