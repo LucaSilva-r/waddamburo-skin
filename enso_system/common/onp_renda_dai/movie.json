@@ -71,8 +71,8 @@
       },
       "layers": [
         {
-          "character": "bar",
-          "name": "body",
+          "character": "endCap",
+          "name": "tail",
           "keys": [
             {
               "frame": 0
@@ -80,8 +80,8 @@
           ]
         },
         {
-          "character": "endCap",
-          "name": "tail",
+          "character": "bar",
+          "name": "body",
           "keys": [
             {
               "frame": 0
