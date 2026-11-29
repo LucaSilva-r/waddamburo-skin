@@ -6,6 +6,8 @@ pieces, transitions, indicators), as loose movie packages. No game data is neede
 The engine, [Waddamburo](https://github.com/LucaSilva-r/Waddamburo-public), includes this repository as its `movies/`
 folder (a git submodule) and copies it beside the executable when it builds.
 
+Players can create an editable copy in the F7 editor. See the [skin author guide](https://github.com/LucaSilva-r/Waddamburo-public/blob/staging/skins/starter/README.md).
+
 ## Layout
 
 ```text
