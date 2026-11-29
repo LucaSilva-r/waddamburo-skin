@@ -23,9 +23,13 @@ var GAP = 6;                // arc length between spokes
 var EASE_S = 0.80;          // what is left of the distance after one tick
 var EASE_FADE = 0.78;
 var WINDOW = 24;            // rows asked for on each side of the cursor
-// Each depth on its own ring: a folder's rows go round HALF further out than it, and the drum moves left HALF for each
-// level open (rows.depth), so the deepest rows stay where the top ones were; shallower rows dim.
-var HALF = 130;
+// Each depth on its own ring: a folder's rows go round the next drawn ring out (RINGS' 440, 560, 700, 900: beyond the
+// rim by LEVEL_OUT), and the drum moves left as far for the deepest level open (rows.depth), so the deepest rows stay
+// where the top ones were; shallower rows dim.
+var LEVEL_OUT = [0, 120, 260, 460];
+function levelOut(depth) {
+    return depth < LEVEL_OUT.length ? LEVEL_OUT[depth] : LEVEL_OUT[LEVEL_OUT.length - 1] + (depth - LEVEL_OUT.length + 1) * 200;
+}
 var DIM = 0.35;             // how bright the rows above the deepest level stay
 var shiftX = 0;             // the drum's shift left, eased
 var arcR = RIM;             // the radius the rows' spacing is measured on (the deepest ring's), eased
@@ -308,6 +312,7 @@ function dress(p, selected) {
     var genre = genreOf(r);
     var rgb = genreRgb(genre);
     var title = Wd.get("row.title", r);
+    p.title = title;
     var sub = Wd.get("row.subtitle", r);
     title = title == undefined ? "" : title;
     sub = sub == undefined ? "" : sub;
@@ -415,18 +420,24 @@ function fade(clip, f) {
     clip._alpha = f * (clip.tintA == undefined ? 100 : clip.tintA * 100);
 }
 
+// Radians either side of the cursor that are on screen: SEEN on the rim, less on a deeper ring (it is bigger: the same
+// angle reaches past the screen's top and bottom, spokes nobody sees).
+function seen() {
+    return Math.min(SEEN, Math.asin(Math.min(1, 430 / arcR)));
+}
+
 // A row's ring beyond the rim, by its depth.
 function ringOf(r) {
     var depth = Wd.get("row.depth", r);
-    return depth == undefined ? 0 : depth * HALF;
+    return depth == undefined ? 0 : levelOut(depth);
 }
 
 // The drum's shift and the rows' spacing follow how deep the deepest open level is.
 function followDepth() {
     var depth = Wd.get("rows.depth");
     depth = depth == undefined ? 0 : depth;
-    shiftX = -depth * HALF + (shiftX + depth * HALF) * EASE_S;
-    arcR = RIM + depth * HALF + (arcR - RIM - depth * HALF) * EASE_S;
+    shiftX = -levelOut(depth) + (shiftX + levelOut(depth)) * EASE_S;
+    arcR = RIM + levelOut(depth) + (arcR - RIM - levelOut(depth)) * EASE_S;
 }
 
 function bind(r, s, alpha, out, selected, ring) {
@@ -500,7 +511,7 @@ function shift(op, count) {
 // Each row's place along the rim (arc length from the cursor's row, which sits level with the drum's centre).
 function targets(cur, count) {
     var t = {};
-    var limit = SEEN * arcR + 120;
+    var limit = seen() * arcR + 120;
     t[cur] = 0;
     var s = 0;
     var h = size(Wd.get("row.kind", cur), true);
@@ -541,8 +552,8 @@ function layout() {
     }
     var t = targets(cur, count);
     var deepest = Wd.get("rows.depth");
-    deepest = deepest == undefined ? 0 : deepest * HALF;
-    var limit = SEEN * arcR;
+    deepest = deepest == undefined ? 0 : levelOut(deepest);
+    var limit = seen() * arcR;
 
     // How far behind their places the settled spokes are: one that comes in joins them where they are.
     var lag = 0;
@@ -580,7 +591,8 @@ function layout() {
             continue;
         }
         var selected = q.row == cur;
-        if (!q.dying && (q.sel != selected || q.look != look)) {
+        // Dressed again when its row's title changes too (a regrouped list: its rows told a frame later).
+        if (!q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row))) {
             dress(q, selected);
         }
         var ts;
