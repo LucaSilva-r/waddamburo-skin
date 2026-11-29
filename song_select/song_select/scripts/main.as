@@ -18,6 +18,7 @@ var FROM_X = 640, FROM_Y = 280; // the entry's drum
 var FROM_HEAD = 120, FROM_RIM = 170;
 var INTRO = 42;             // frames the drum takes from the entry's place to its own
 var BEAT = 47;              // frames per pulse, as the entry
+var FRONT_TO = 980, FRONT_FRAMES = 36; // the beat's front: how far it goes and in how many frames
 var GAP = 6;                // arc length between spokes
 var EASE_S = 0.80;          // what is left of the distance after one tick
 var EASE_FADE = 0.78;
@@ -74,6 +75,7 @@ var GENRES = [
 ];
 
 var self = this;
+
 var list = this.list;
 var panels = [];            // every row clip made, bound or not
 var byRow = {};             // row -> panel
@@ -308,7 +310,26 @@ function dress(p, selected) {
     // always at the centre (picked by the cursor, a spoke still on its way there drew big off the centre).
     var levels = levelsOf(r);
     var song = !folder;
-    c.bead._visible = song;
+    // A song played before: its bead is a medal, ringed in the course's colour, filled with the crown's (row.crown:
+    // the hardest course with a crown); hollow when it was played and not cleared.
+    var crown = song ? Wd.get("row.crown", r) : undefined;
+    var played = crown != undefined;
+    p.played = played;
+    c.cring._visible = played;
+    c.cfill._visible = played && crown != "none";
+    if (played) {
+        var crownCourse = 3;
+        for (var k = 0; k < COURSES.length; k++) {
+            if (COURSES[k] == Wd.get("row.crownCourse", r)) {
+                crownCourse = k;
+            }
+        }
+        tint(c.cring, COURSE_RGB[crownCourse]);
+        if (crown != "none") {
+            tint(c.cfill, CROWNS[crown].rgb);
+        }
+    }
+    c.bead._visible = song && !played;
     c.lring._visible = song;
     c.lnum._visible = song;
     c.title._visible = song;
@@ -324,19 +345,19 @@ function dress(p, selected) {
     // At the centre: a big bead with a halo; a song also shows its level big, its title and artist.
     var big = song;
     c.halo._visible = true;
-    c.bbead._visible = big;
+    c.bbead._visible = big && !played;
     c.blring._visible = big;
     c.blnum._visible = big;
-    c.btitle._visible = big;
-    c.bsub._visible = big;
+    c.big._visible = big;
     tint(c.halo, rgb, 0.22);
     if (big) {
         tint(c.bbead, rgb);
         var shown = levels == undefined ? undefined : levels[course];
         setText(c.blnum, shown == undefined ? "–" : "" + shown);
         tint(c.blring, shown == undefined ? WHITE : COURSE_RGB[course], shown == undefined ? 0.15 : 1);
-        setText(c.btitle, title);
-        setText(c.bsub, sub);
+        // The title and artist centred on the row (bigText's layout): the title up to two lines, then cut.
+        setText(c.big.btitle, title);
+        setText(c.big.bsub, sub);
     }
     c._visible = true;
     p.blend = -1;
@@ -360,14 +381,15 @@ function blend(p) {
         return;
     }
     fade(c.bead, small);
+    // The medal stays, growing to the big bead's size at the centre.
+    c.cring._xscale = c.cring._yscale = c.cfill._xscale = c.cfill._yscale = 100 + 50 * f;
     fade(c.lring, small);
     fade(c.lnum, small);
     fade(c.title, small);
     fade(c.bbead, f);
     fade(c.blring, f);
     fade(c.blnum, f);
-    fade(c.btitle, f);
-    fade(c.bsub, f);
+    fade(c.big, f);
 }
 
 // A clip's alpha is its tint's (tint() keeps it) times how far it is faded in: both are the one alpha the clip has.
@@ -623,20 +645,18 @@ function drum() {
         clip._alpha = ring.fromA + (ring.toA - ring.fromA) * e;
     }
 
-    // Two ripples take turns leaving the drumhead's edge, as the entry's leave its logo.
-    var ripples = [self.ripple0, self.ripple1];
-    for (var r = 0; r < 2; r++) {
-        var p = (beats + r) / 2;
-        p -= Math.floor(p);
-        var out = 1 - Math.pow(1 - p, 3);
-        var clipR = ripples[r];
-        clipR._x = drumX;
-        clipR._y = drumY;
-        clipR._xscale = headR / HEAD * (1 + (0.32 + 0.98 * (1 - e)) * out) * 100;
-        clipR._yscale = clipR._xscale;
-        // The colour changes only with the genre (and during the intro); the fade is the clip's own alpha.
-        tint(clipR, e >= 1 ? genreRgbNow : mix(ENTRY_RED, genreRgbNow, e));
-        clipR._alpha = 55 * (1 - p) * e;
+    // On each beat a front leaves the drumhead's edge and brightens the rings one after another, inside out, as on
+    // the entry (the rings stay put: nothing bright crosses under the titles). The ripples are kept hidden.
+    self.ripple0._visible = self.ripple1._visible = false;
+    var beat = beats - Math.floor(beats);
+    var travel = beat * BEAT / FRONT_FRAMES;    // 0 to 1 while the front crosses; over 1 it has gone
+    var front = (HEAD + (FRONT_TO - HEAD) * travel) * headR / HEAD;
+    var strength = (travel > 1 ? 0 : 1 - 0.5 * travel) * e;
+    for (var w = 0; w < RINGS.length; w++) {
+        var lit = RINGS[w];
+        var radius = (lit.from + (lit.to - lit.from) * e);
+        var gap = (front - radius) / 30;
+        self[lit.name]._alpha = (lit.fromA + (lit.toA - lit.fromA) * e) * (1 + 2.5 * Math.exp(-gap * gap) * strength);
     }
 }
 
@@ -664,8 +684,9 @@ function details() {
             }
             var rgb = genreRgb(genre);
             genreTo = rgb;
-            setText(self.genre, genre == undefined ? "" : genre);
-            tint(self.genre, rgb);
+            // The folder beside the heading, a breadcrumb (Songs › Recently Played) on a bubble that hugs it (crumb's layout).
+            setText(self.crumb.genre, genre == undefined ? "" : "› " + genre);
+            tint(self.crumb.genre, rgb);
             setText(detail.title, title);
             var bpm = Wd.get("selected.bpm");
             detail.tagBg._visible = bpm != undefined;
@@ -689,7 +710,7 @@ function details() {
     detailX = 848 + (detailX - 848) * 0.82;
     detail._alpha = detailAlpha * shownIn * 100;
     panelPart(detail, detailX + 40 * (1 - shownIn), 96, 100);
-    self.genre._alpha = shownIn * 100;
+    self.crumb.genre._alpha = shownIn * 100;
 
     // The crests: each course's level; the shown course filled. In course mode the drum's crest has a stronger halo in
     // its colour and they make room for the back crest.

@@ -11,6 +11,8 @@
     "wash": "textures/wash.svg",
     "glow": "textures/glow.svg",
     "head": "textures/head.svg",
+    "crownring": "textures/crownring.svg",
+    "crumbpill": "textures/crumbpill.svg",
     "logo": "textures/logo.svg",
     "mark": "textures/mark.svg",
     "rim": "textures/rim.svg",
@@ -39,6 +41,8 @@
     "ring700": {"texture": "ring700", "rect": [-704, -704, 1408, 1408]},
     "ripple": {"texture": "ripple", "rect": [-412, -412, 824, 824]},
     "bead": {"texture": "dot", "rect": [-7, -7, 14, 14]},
+    "crownRing": {"texture": "crownring", "rect": [-11, -11, 22, 22]},
+    "crownFill": {"texture": "dot", "rect": [-7.5, -7.5, 15, 15]},
     "beadRing": {"texture": "ring", "rect": [-8, -8, 16, 16]},
     "beadBig": {"texture": "dot", "rect": [-13, -13, 26, 26]},
     "halo": {"texture": "dot", "rect": [-19, -19, 38, 38]},
@@ -54,12 +58,13 @@
     "ka": {"texture": "ka", "rect": [-11, -11, 22, 22]},
     "don": {"texture": "don", "rect": [-11, -11, 22, 22]},
     "badge": {"texture": "don", "rect": [-20, -20, 40, 40]},
+    "crumbPill": {"texture": "crumbpill", "rect": [0, -24, 48, 48], "slice": [24, 0, 24, 0]},
     "crownTag": {"texture": "tag", "rect": [0, -13, 118, 26]}
   },
   "texts": {
     "badgeGlyph": {"rect": [-20, -13, 40, 26], "font": "zen-bold", "size": 20, "align": "center", "color": "#ffffff", "text": "演"},
     "heading": {"rect": [0, -14, 300, 28], "font": "zen-bold", "size": 20, "align": "left", "color": "#f3ebe8", "text": "Songs"},
-    "genre": {"rect": [0, -10, 500, 20], "font": "zen-bold", "size": 15, "align": "left", "color": "#f3ebe8", "text": ""},
+    "genre": {"rect": [0, -14, 560, 28], "font": "zen", "size": 20, "fit": "ellipsis", "align": "left", "color": "#f3ebe8", "text": ""},
     "timer": {"rect": [-100, -14, 100, 28], "font": "barlow", "size": 24, "align": "right", "color": "#f3ebe8", "text": ""},
     "d_title": {"rect": [0, -16, 400, 32], "font": "zen-bold", "size": 24, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
     "d_sub": {"rect": [0, -11, 400, 22], "font": "zen", "size": 15, "align": "left", "color": "#b3a5a6", "fit": "shrink", "text": ""},
@@ -72,12 +77,12 @@
     "r_num": {"rect": [0, -12, 30, 24], "font": "barlow", "size": 20, "align": "left", "color": "#b3a5a6", "text": ""},
     "r_name": {"rect": [0, -10, 230, 20], "font": "zen-bold", "size": 14, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
     "r_score": {"rect": [-200, -14, 200, 28], "font": "barlow", "size": 26, "align": "right", "color": "#f3ebe8", "text": ""},
-    "h_text": {"rect": [0, -11, 480, 22], "font": "zen-bold", "size": 17, "align": "left", "color": "#f3ebe8", "text": ""},
+    "h_text": {"rect": [0, -11, 400, 22], "font": "zen-bold", "size": 17, "align": "left", "color": "#f3ebe8", "fit": "ellipsis", "text": ""},
     "h_count": {"rect": [0, -8, 300, 16], "font": "zen", "size": 12, "align": "left", "color": "#b3a5a6", "text": ""},
-    "p_title": {"rect": [0, -13, 400, 26], "font": "zen-bold", "size": 19, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
+    "p_title": {"rect": [0, -13, 380, 26], "font": "zen-bold", "size": 19, "align": "left", "color": "#f3ebe8", "fit": "ellipsis", "text": ""},
     "p_level": {"rect": [-13, -10, 26, 20], "font": "barlow", "size": 15, "align": "center", "color": "#f3ebe8", "text": ""},
-    "b_title": {"rect": [0, -24, 330, 48], "font": "zen-bold", "size": 38, "align": "left", "color": "#f3ebe8", "fit": "shrink", "text": ""},
-    "b_sub": {"rect": [0, -10, 300, 20], "font": "zen", "size": 14, "align": "left", "color": "#b3a5a6", "fit": "shrink", "text": ""},
+    "b_title": {"rect": [0, -46, 370, 92], "font": "zen-bold", "size": 38, "align": "left", "color": "#f3ebe8", "fit": "wrap", "maxLines": 2, "minSize": 26, "text": ""},
+    "b_sub": {"rect": [0, -10, 370, 20], "font": "zen", "size": 14, "align": "left", "color": "#b3a5a6", "fit": "ellipsis", "text": ""},
     "b_level": {"rect": [-17, -12, 34, 24], "font": "barlow", "size": 19, "align": "center", "color": "#f3ebe8", "text": ""},
     "hint": {"rect": [0, -10, 260, 20], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6", "text": ""}
   },
@@ -106,9 +111,29 @@
       {"character": "r_name", "keys": [{"frame": 0, "x": 30}], "name": "who"},
       {"character": "r_score", "keys": [{"frame": 0, "x": 400}], "name": "score"}
     ] },
+    "crumbMark": { "frames": 1, "layers": [
+      {"character": "badge", "keys": [{"frame": 0}], "name": "badge"},
+      {"character": "badgeGlyph", "keys": [{"frame": 0}], "name": "badgeGlyph"}
+    ] },
+    "crumb": { "frames": 1,
+      "layout": {"direction": "row", "box": [0, -24, 900, 48], "align": "center", "gap": 10, "background": "bubble", "padding": [4, 4, 18, 4]},
+      "layers": [
+      {"character": "crumbPill", "keys": [{"frame": 0}], "name": "bubble"},
+      {"character": "crumbMark", "keys": [{"frame": 0}], "name": "mark"},
+      {"character": "heading", "keys": [{"frame": 0}], "name": "heading"},
+      {"character": "genre", "keys": [{"frame": 0}], "name": "genre"}
+    ] },
+    "bigText": { "frames": 1,
+      "layout": {"direction": "column", "box": [0, -70, 370, 140], "justify": "center", "gap": 2},
+      "layers": [
+      {"character": "b_title", "keys": [{"frame": 0}], "name": "btitle"},
+      {"character": "b_sub", "keys": [{"frame": 0}], "name": "bsub"}
+    ] },
     "row": { "frames": 1, "export": "row", "layers": [
       {"character": "beadRing", "keys": [{"frame": 0}], "name": "bring"},
       {"character": "bead", "keys": [{"frame": 0}], "name": "bead"},
+      {"character": "crownRing", "keys": [{"frame": 0}], "name": "cring"},
+      {"character": "crownFill", "keys": [{"frame": 0}], "name": "cfill"},
       {"character": "h_text", "keys": [{"frame": 0, "x": 24, "y": -4}], "name": "htext"},
       {"character": "h_count", "keys": [{"frame": 0, "x": 24, "y": 14}], "name": "hcount"},
       {"character": "lvRing", "keys": [{"frame": 0, "x": 30}], "name": "lring"},
@@ -118,8 +143,7 @@
       {"character": "beadBig", "keys": [{"frame": 0}], "name": "bbead"},
       {"character": "lvRingBig", "keys": [{"frame": 0, "x": 46}], "name": "blring"},
       {"character": "b_level", "keys": [{"frame": 0, "x": 46}], "name": "blnum"},
-      {"character": "b_title", "keys": [{"frame": 0, "x": 78, "y": -8}], "name": "btitle"},
-      {"character": "b_sub", "keys": [{"frame": 0, "x": 80, "y": 26}], "name": "bsub"}
+      {"character": "bigText", "keys": [{"frame": 0, "x": 78}], "name": "big"}
     ] },
     "holder": { "frames": 1, "layers": [
     ] },
@@ -137,10 +161,7 @@
       {"character": "mark", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "mark"},
       {"character": "logo", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "logo"},
       {"character": "holder", "keys": [{"frame": 0}], "name": "list"},
-      {"character": "badge", "keys": [{"frame": 0, "x": 52, "y": 32}], "name": "badge", "anchor": "left"},
-      {"character": "badgeGlyph", "keys": [{"frame": 0, "x": 52, "y": 32}], "name": "badgeGlyph", "anchor": "left"},
-      {"character": "heading", "keys": [{"frame": 0, "x": 84, "y": 32}], "name": "heading", "anchor": "left"},
-      {"character": "genre", "keys": [{"frame": 0, "x": 32, "y": 88}], "name": "genre", "anchor": "left"},
+      {"character": "crumb", "keys": [{"frame": 0, "x": 32, "y": 32}], "name": "crumb", "anchor": "left"},
       {"character": "timer", "keys": [{"frame": 0, "x": 1248, "y": 72}], "name": "timer", "anchor": "right"},
       {"character": "detail", "keys": [{"frame": 0, "x": 848, "y": 96}], "name": "detail", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "back", "anchor": "right"},

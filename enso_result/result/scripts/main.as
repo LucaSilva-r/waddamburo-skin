@@ -230,6 +230,7 @@ this.onEnterFrame = function() {
             asked = Wd.request("result.continue");
         return;
     }
+    var previous = t;
     t++;
     if (don && waited >= HOLD) {
         if (t < CREST_AT + CREST)
@@ -238,6 +239,15 @@ this.onEnterFrame = function() {
             exiting = 0;
     } else if (waited >= LIMIT) {
         exiting = 0;
+    }
+    if (Wd.has("result.score", player)) {
+        if (t == GAUGE_AT && lit > 0)
+            Wd.request("sound.play", "result.gauge-fill");
+        if (previous < CREST_AT && t >= CREST_AT) {
+            var cue = allGood ? "result.perfect" : !cleared ? "result.fail"
+                : gauge >= 1 ? "result.full-gauge" : "result.clear";
+            Wd.request("sound.play", cue);
+        }
     }
     draw();
 };
