@@ -68,8 +68,8 @@ function arrange() {
     var lanes = Wd.get("play.lanes"), lane = Wd.get("play.lane");
     var two = lanes == 2;
     var top = lane != 1;
-    self.counts._y = !two ? 199.7 : top ? -51.4 : 210;
-    self.crest._y = self.course._y = !two ? -172.6 : top ? -84.8 : 268.6; // level with the name pill
+    self.counts._y = !two ? 199.7 : top ? -51.4 : 227.8;
+    self.crest._y = self.course._y = !two ? -172.6 : top ? -84.8 : 286.4; // level with the name pill
     self.crest._x = two ? 309.7 : 20.8;
     self.course._x = two ? 340.8 : 51.9;
     var toward = !two ? 0 : top ? 30 : -30; // the score towards the other lane
