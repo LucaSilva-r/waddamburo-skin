@@ -646,6 +646,95 @@ function beatCount() {
     return music != undefined ? music : frame / BEAT;
 }
 
+// Blurred song background (crossfading songBg0/songBg1) and relaxed audio-reactive background flashes (music.fft).
+var bgAlpha = [0, 0];
+var bgInit = false;
+var smoothEnergy = 0;
+var baseBass = 0, baseMid = 0, baseHigh = 0;
+var flashBass = 0, flashMid = 0, flashHigh = 0;
+var COOL_TINT = [155, 180, 245];
+self.songBg0._alpha = self.songBg1._alpha = 0;
+
+function bandAvg(from, to) {
+    var sum = 0;
+    var count = 0;
+    for (var b = from; b <= to; b++) {
+        var v = Wd.get("music.fft", b);
+        if (v != undefined) {
+            sum += v;
+            count++;
+        }
+    }
+    return count > 0 ? sum / count : 0;
+}
+
+function envelope(cur, target, attack, release) {
+    return cur + (target - cur) * (target > cur ? attack : release);
+}
+
+function atmosphere(e) {
+    var bass = Wd.get("music.bass");
+    var energy = Wd.get("music.energy");
+    bass = bass == undefined ? 0 : bass;
+    energy = energy == undefined ? 0 : energy;
+    var mid = bandAvg(4, 8);
+    var high = bandAvg(9, 14);
+
+    smoothEnergy += (energy - smoothEnergy) * 0.1;
+    baseBass += (bass - baseBass) * 0.04;
+    baseMid += (mid - baseMid) * 0.04;
+    baseHigh += (high - baseHigh) * 0.04;
+
+    var bassCrest = Math.min(1, Math.max(0, bass - baseBass * 0.88) * 5.2 + Math.max(0, bass - 0.35) * 0.6);
+    var midCrest = Math.min(1, Math.max(0, mid - baseMid * 0.88) * 5.8 + Math.max(0, mid - 0.3) * 0.55);
+    var highCrest = Math.min(1, Math.max(0, high - baseHigh * 0.88) * 6.0 + Math.max(0, high - 0.25) * 0.55);
+
+    flashBass = envelope(flashBass, bassCrest, 0.28, 0.06);
+    flashMid = envelope(flashMid, midCrest, 0.26, 0.055);
+    flashHigh = envelope(flashHigh, highCrest, 0.24, 0.05);
+
+    // Carry the entry's blurred background seamlessly on frame 0 if the same song came along.
+    // Snap to 0/1 and hide inactive layers so 4K fillrate only draws the active backdrop.
+    var hasBg = Wd.get("music.background") == true;
+    var slot = Wd.get("music.background.slot");
+    if (!bgInit) {
+        bgInit = true;
+        if (FROM_ENTRY && hasBg && (slot == 0 || slot == 1)) {
+            bgAlpha[slot] = 1;
+        }
+    }
+    var t0 = hasBg && slot == 0 ? 1 : 0;
+    var t1 = hasBg && slot == 1 ? 1 : 0;
+    bgAlpha[0] += (t0 - bgAlpha[0]) * 0.06;
+    bgAlpha[1] += (t1 - bgAlpha[1]) * 0.06;
+    if (bgAlpha[0] < 0.005) bgAlpha[0] = 0; else if (bgAlpha[0] > 0.995) bgAlpha[0] = 1;
+    if (bgAlpha[1] < 0.005) bgAlpha[1] = 0; else if (bgAlpha[1] > 0.995) bgAlpha[1] = 1;
+    self.songBg0._visible = bgAlpha[0] > 0;
+    self.songBg1._visible = bgAlpha[1] > 0;
+    self.songBg0._alpha = bgAlpha[0] * 100;
+    self.songBg1._alpha = bgAlpha[1] * 100;
+    self.bg._visible = bgAlpha[0] < 1 && bgAlpha[1] < 1;
+
+    // Two relaxed, slowly drifting ambient light washes tinted from the cursor's genre colour.
+    var a0 = 0.64 * flashMid * e;
+    self.flash0._visible = a0 > 0.006;
+    if (self.flash0._visible) {
+        self.flash0._x = 950 + Math.sin(frame * 0.008) * 90;
+        self.flash0._y = 220 + Math.cos(frame * 0.006) * 55;
+        self.flash0._xscale = self.flash0._yscale = 85 + 58 * flashMid;
+        tint(self.flash0, mix(genreRgbNow, WHITE, 0.5), a0);
+    }
+
+    var a1 = 0.58 * flashHigh * e;
+    self.flash1._visible = a1 > 0.006;
+    if (self.flash1._visible) {
+        self.flash1._x = 560 + Math.cos(frame * 0.008) * 95;
+        self.flash1._y = 540 + Math.sin(frame * 0.007) * 55;
+        self.flash1._xscale = self.flash1._yscale = 85 + 58 * flashHigh;
+        tint(self.flash1, mix(genreRgbNow, COOL_TINT, 0.55), a1);
+    }
+}
+
 function drum() {
     var e = ease(Math.min(1, introAt / INTRO));
     inward = e;
@@ -683,12 +772,14 @@ function drum() {
     mark._rotation = spin;
     tint(mark, mix(genreRgbNow, WHITE, 0.25), 0.9 * Math.min(1, e * 2.2));
 
-    // The entry's red glow fades; the genre's wash comes up behind the drum.
+    // The entry's red glow fades; the genre's wash comes up behind the drum and breathes with the music's bass.
+    atmosphere(e);
     self.glow._x = drumX;
     self.glow._y = drumY;
     self.glow._alpha = FROM_ENTRY ? 22 * (1 - e) : 0;
-    tint(self.wash, genreRgbNow, 0.28 * e);
+    tint(self.wash, genreRgbNow, (0.28 + 0.38 * flashBass + 0.06 * smoothEnergy) * e);
     self.wash._x = drumX;
+    self.wash._xscale = self.wash._yscale = 100 + 26 * flashBass;
 
     for (var k = 0; k < RINGS.length; k++) {
         var ring = RINGS[k];

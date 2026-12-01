@@ -31,6 +31,8 @@
   },
   "shapes": {
     "background": {"texture": "bg", "rect": [0, 0, 1280, 720]},
+    "songBg": {"rect": [0, 0, 1280, 720]},
+    "flash": {"texture": "wash", "rect": [-360, -310, 720, 620]},
     "wash": {"texture": "wash", "rect": [-600, -500, 1200, 1000]},
     "glow": {"texture": "glow", "rect": [-550, -550, 1100, 1100]},
     "head": {"texture": "head", "rect": [-410, -410, 820, 820]},
@@ -166,7 +168,11 @@
     "holder": { "frames": 1, "layers": [
     ] },
     "main": { "frames": 1, "layers": [
-      {"character": "background", "keys": [{"frame": 0}], "anchor": "stretch"},
+      {"character": "background", "keys": [{"frame": 0}], "name": "bg", "anchor": "stretch"},
+      {"character": "songBg", "keys": [{"frame": 0, "alpha": 0}], "name": "songBg0", "anchor": "stretch"},
+      {"character": "songBg", "keys": [{"frame": 0, "alpha": 0}], "name": "songBg1", "anchor": "stretch"},
+      {"character": "flash", "keys": [{"frame": 0, "x": 960, "y": 210, "alpha": 0}], "name": "flash0"},
+      {"character": "flash", "keys": [{"frame": 0, "x": 540, "y": 550, "alpha": 0}], "name": "flash1"},
       {"character": "wash", "keys": [{"frame": 0, "x": -60, "y": 360}], "name": "wash"},
       {"character": "glow", "keys": [{"frame": 0, "x": 640, "y": 280, "alpha": 0.22}], "name": "glow"},
       {"character": "ring700", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "ringC"},

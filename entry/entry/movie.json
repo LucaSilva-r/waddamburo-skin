@@ -7,6 +7,7 @@
   "root": "main",
   "textures": {
     "bg": "textures/bg.svg",
+    "bloom": "textures/bloom.svg",
     "drum": "textures/drum.svg",
     "ring170": "textures/ring170.svg",
     "ring250": "textures/ring250.svg",
@@ -31,6 +32,23 @@
         0,
         1280,
         720
+      ]
+    },
+    "songBg": {
+      "rect": [
+        0,
+        0,
+        1280,
+        720
+      ]
+    },
+    "bloom": {
+      "texture": "bloom",
+      "rect": [
+        -350,
+        -350,
+        700,
+        700
       ]
     },
     "drum": {
@@ -430,9 +448,56 @@
         {
           "anchor": "stretch",
           "character": "bg",
+          "name": "bg",
           "keys": [
             {
               "frame": 0
+            }
+          ]
+        },
+        {
+          "anchor": "stretch",
+          "character": "songBg",
+          "name": "songBg0",
+          "keys": [
+            {
+              "frame": 0,
+              "alpha": 0
+            }
+          ]
+        },
+        {
+          "anchor": "stretch",
+          "character": "songBg",
+          "name": "songBg1",
+          "keys": [
+            {
+              "frame": 0,
+              "alpha": 0
+            }
+          ]
+        },
+        {
+          "character": "bloom",
+          "name": "flash0",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 240,
+              "y": 210,
+              "alpha": 0
+            }
+          ]
+        },
+        {
+          "character": "bloom",
+          "name": "flash1",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1040,
+              "y": 470,
+              "alpha": 0
             }
           ]
         },
