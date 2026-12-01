@@ -253,53 +253,20 @@ function nowPlaying(beat) {
     self.npTitle._alpha = self.npArtist._alpha = npShown * (paused ? 60 : 100);
 }
 
-// Blurred song background (crossfading songBg0/songBg1) and relaxed audio-reactive background light flashes (music.fft).
+// Blurred song background (crossfading songBg0/songBg1) with subtle GPU audio-reactive shading (menu_bg.slang).
 var bgAlpha = [0, 0];
-var smoothEnergy = 0;
-var baseBass = 0, baseMid = 0, baseHigh = 0;
-var flashBass = 0, flashMid = 0, flashHigh = 0;
-self.flash0.transform.colorTransform = new flash.geom.ColorTransform(235 / 255, 108 / 255, 128 / 255, 0, 0, 0, 0, 0);
-self.flash1.transform.colorTransform = new flash.geom.ColorTransform(132 / 255, 146 / 255, 238 / 255, 0, 0, 0, 0, 0);
+self.flash0._visible = false;
+self.flash1._visible = false;
+self.glowDrum._visible = false;
 self.songBg0._alpha = self.songBg1._alpha = 0;
+// One additive overlay carries the light (menu_bg never reads the background), so a crossfade costs one effect pass.
+self.atmos._shader = "menu_bg";
 
-function bandAvg(from, to) {
-    var sum = 0;
-    var count = 0;
-    for (var b = from; b <= to; b++) {
-        var v = Wd.get("music.fft", b);
-        if (v != undefined) {
-            sum += v;
-            count++;
-        }
-    }
-    return count > 0 ? sum / count : 0;
-}
-
-function envelope(cur, target, attack, release) {
-    return cur + (target - cur) * (target > cur ? attack : release);
-}
+// The first light wash's drift (menu_bg's u_skin_param1.zw; the second is its mirror), from the frame count.
+function washX() { return 0.24 + 0.07 * Math.sin(frame / 60 * 0.55); }
+function washY() { return 0.30 + 0.08 * Math.cos(frame / 60 * 0.43); }
 
 function atmosphere() {
-    var bass = Wd.get("music.bass");
-    var energy = Wd.get("music.energy");
-    bass = bass == undefined ? 0 : bass;
-    energy = energy == undefined ? 0 : energy;
-    var mid = bandAvg(4, 8);
-    var high = bandAvg(9, 14);
-
-    smoothEnergy += (energy - smoothEnergy) * 0.1;
-    baseBass += (bass - baseBass) * 0.04;
-    baseMid += (mid - baseMid) * 0.04;
-    baseHigh += (high - baseHigh) * 0.04;
-
-    var bassCrest = Math.min(1, Math.max(0, bass - baseBass * 0.88) * 5.2 + Math.max(0, bass - 0.35) * 0.6);
-    var midCrest = Math.min(1, Math.max(0, mid - baseMid * 0.88) * 5.8 + Math.max(0, mid - 0.3) * 0.55);
-    var highCrest = Math.min(1, Math.max(0, high - baseHigh * 0.88) * 6.0 + Math.max(0, high - 0.25) * 0.55);
-
-    flashBass = envelope(flashBass, bassCrest, 0.28, 0.06);
-    flashMid = envelope(flashMid, midCrest, 0.26, 0.055);
-    flashHigh = envelope(flashHigh, highCrest, 0.24, 0.05);
-
     // Blurred song background crossfade: snap to 0/1 and hide inactive layers to avoid 4K overdraw.
     var hasBg = Wd.get("music.background") == true;
     var slot = Wd.get("music.background.slot");
@@ -315,27 +282,9 @@ function atmosphere() {
     self.songBg1._alpha = bgAlpha[1] * 100;
     self.bg._visible = bgAlpha[0] < 1 && bgAlpha[1] < 1;
 
-    // Relaxed ambient light flashes: central drum glow + two slowly drifting side blooms.
-    self.glowDrum._alpha = (22 + 44 * flashBass + 8 * smoothEnergy) * calm;
-    self.glowDrum._xscale = self.glowDrum._yscale = 100 + 28 * flashBass * calm;
-
-    var a0 = 62 * flashMid * calm;
-    self.flash0._visible = a0 > 0.5;
-    if (self.flash0._visible) {
-        self.flash0._x = 270 + Math.sin(frame * 0.009) * 85;
-        self.flash0._y = 220 + Math.cos(frame * 0.007) * 55;
-        self.flash0._xscale = self.flash0._yscale = 85 + 58 * flashMid;
-        self.flash0._alpha = a0;
-    }
-
-    var a1 = 58 * flashHigh * calm;
-    self.flash1._visible = a1 > 0.5;
-    if (self.flash1._visible) {
-        self.flash1._x = 1010 + Math.cos(frame * 0.008) * 85;
-        self.flash1._y = 460 + Math.sin(frame * 0.009) * 55;
-        self.flash1._xscale = self.flash1._yscale = 85 + 58 * flashHigh;
-        self.flash1._alpha = a1;
-    }
+    // Warm crimson accent centered on the drum (640, 280); s_audio drives the pulse directly on the GPU.
+    self.atmos.setShaderParam(0, 0.92, 0.30, 0.22, calm);
+    self.atmos.setShaderParam(1, CX / 1280, CY / 720, washX(), washY());
 }
 
 Wd.on("account.picking", function(value) {

@@ -478,6 +478,17 @@
           ]
         },
         {
+          "anchor": "stretch",
+          "blend": "add",
+          "character": "bg",
+          "name": "atmos",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
           "character": "bloom",
           "name": "flash0",
           "keys": [

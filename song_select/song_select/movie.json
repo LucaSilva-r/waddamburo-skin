@@ -226,6 +226,7 @@
       {"character": "background", "keys": [{"frame": 0}], "name": "bg", "anchor": "stretch"},
       {"character": "songBg", "keys": [{"frame": 0, "alpha": 0}], "name": "songBg0", "anchor": "stretch"},
       {"character": "songBg", "keys": [{"frame": 0, "alpha": 0}], "name": "songBg1", "anchor": "stretch"},
+      {"character": "background", "keys": [{"frame": 0}], "name": "atmos", "anchor": "stretch", "blend": "add"},
       {"character": "flash", "keys": [{"frame": 0, "x": 960, "y": 210, "alpha": 0}], "name": "flash0"},
       {"character": "flash", "keys": [{"frame": 0, "x": 540, "y": 550, "alpha": 0}], "name": "flash1"},
       {"character": "wash", "keys": [{"frame": 0, "x": -60, "y": 360}], "name": "wash"},
