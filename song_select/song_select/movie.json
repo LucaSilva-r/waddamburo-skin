@@ -63,7 +63,10 @@
     "pickDot": {"texture": "dot", "rect": [-13, -13, 26, 26]},
     "hintGap": {"texture": "dot", "rect": [0, -1, 12, 2]},
     "crumbPill": {"texture": "crumbpill", "rect": [0, -24, 48, 48], "slice": [24, 0, 24, 0]},
-    "crownTag": {"texture": "tag", "rect": [0, -13, 118, 26]}
+    "crownTag": {"texture": "tag", "rect": [0, -13, 118, 26]},
+    "dnSongDisc": {"texture": "disc", "rect": [-15, -15, 30, 30]},
+    "dnExamRing": {"texture": "ring", "rect": [-16, -16, 32, 32]},
+    "dnPromptDisc": {"texture": "disc", "rect": [-18, -18, 36, 36]}
   },
   "texts": {
     "badgeGlyph": {"rect": [-20, -13, 40, 26], "font": "zen-bold", "size": 20, "align": "center", "color": "#ffffff", "text": "演"},
@@ -90,7 +93,23 @@
     "b_title": {"rect": [0, -46, 370, 92], "font": "zen-bold", "size": 38, "align": "left", "color": "#f3ebe8", "fit": "wrap", "maxLines": 2, "minSize": 26, "text": ""},
     "b_sub": {"rect": [0, -10, 370, 20], "font": "zen", "size": 14, "align": "left", "color": "#b3a5a6", "fit": "ellipsis", "text": ""},
     "b_level": {"rect": [-17, -12, 34, 24], "font": "barlow", "size": 19, "align": "center", "color": "#f3ebe8", "text": ""},
-    "hint": {"rect": [0, -10, 260, 20], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6", "text": ""}
+    "hint": {"rect": [0, -10, 260, 20], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6", "text": ""},
+    "dn_num": {"rect": [-11.0, -12.0, 22, 24], "font": "barlow", "size": 20, "align": "center", "color": "#b3a5a6", "text": ""},
+    "dn_glyph": {"rect": [-15.0, -10.0, 30, 20], "font": "zen-bold", "size": 15, "align": "center", "color": "#ffffff", "text": ""},
+    "dn_title": {"rect": [0, -12.0, 270, 24], "font": "zen-bold", "size": 17, "align": "left", "color": "#f3ebe8", "text": "", "fit": "ellipsis"},
+    "dn_stars": {"rect": [-60, -11.0, 60, 22], "font": "barlow", "size": 18, "align": "right", "color": "#b3a5a6", "text": ""},
+    "dn_head": {"rect": [0, -8.0, 200, 16], "font": "zen", "size": 12, "align": "left", "color": "#b3a5a6", "text": ""},
+    "dn_headR": {"rect": [-72, -8.0, 72, 16], "font": "zen", "size": 12, "align": "right", "color": "#b3a5a6", "text": ""},
+    "dn_headG": {"rect": [-72, -8.0, 72, 16], "font": "zen", "size": 12, "align": "right", "color": "#f2c14e", "text": ""},
+    "dn_xglyph": {"rect": [-16.0, -10.0, 32, 20], "font": "zen-bold", "size": 15, "align": "center", "color": "#f3ebe8", "text": ""},
+    "dn_xname": {"rect": [0, -10.0, 220, 20], "font": "zen-bold", "size": 15, "align": "left", "color": "#f3ebe8", "text": "", "fit": "ellipsis"},
+    "dn_xrule": {"rect": [0, -8.0, 220, 16], "font": "zen", "size": 12, "align": "left", "color": "#b3a5a6", "text": "", "fit": "ellipsis"},
+    "dn_red": {"rect": [-72, -14.0, 72, 28], "font": "barlow", "size": 24, "align": "right", "color": "#f3ebe8", "text": ""},
+    "dn_gold": {"rect": [-72, -14.0, 72, 28], "font": "barlow", "size": 24, "align": "right", "color": "#f2c14e", "text": ""},
+    "dn_note": {"rect": [0, -10.0, 400, 20], "font": "zen", "size": 14, "align": "left", "color": "#ee6a70", "text": "", "fit": "ellipsis"},
+    "dn_ask": {"rect": [0, -12.0, 330, 24], "font": "zen-bold", "size": 18, "align": "left", "color": "#f3ebe8", "text": "", "fit": "shrink"},
+    "dn_askSub": {"rect": [0, -9.0, 330, 18], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6", "text": "", "fit": "ellipsis"},
+    "dn_askGlyph": {"rect": [-18.0, -11.0, 36, 22], "font": "zen-bold", "size": 18, "align": "center", "color": "#ffffff", "text": ""}
   },
   "sprites": {
     "crest": { "frames": 1, "layers": [
@@ -167,6 +186,42 @@
     ] },
     "holder": { "frames": 1, "layers": [
     ] },
+    "dnSong": { "frames": 1, "layers": [
+      {"character": "dn_num", "keys": [{"frame": 0, "x": 11}], "name": "num"},
+      {"character": "dnSongDisc", "keys": [{"frame": 0, "x": 49}], "name": "disc"},
+      {"character": "dn_glyph", "keys": [{"frame": 0, "x": 49}], "name": "glyph"},
+      {"character": "dn_title", "keys": [{"frame": 0, "x": 76}], "name": "title"},
+      {"character": "dn_stars", "keys": [{"frame": 0, "x": 400}], "name": "stars"}
+    ] },
+    "dnExam": { "frames": 1, "layers": [
+      {"character": "dnExamRing", "keys": [{"frame": 0, "x": 16}], "name": "ring"},
+      {"character": "dn_xglyph", "keys": [{"frame": 0, "x": 16}], "name": "glyph"},
+      {"character": "dn_xname", "keys": [{"frame": 0, "x": 46, "y": -8}], "name": "name"},
+      {"character": "dn_xrule", "keys": [{"frame": 0, "x": 46, "y": 11}], "name": "rule"},
+      {"character": "dn_red", "keys": [{"frame": 0, "x": 328}], "name": "red"},
+      {"character": "dn_gold", "keys": [{"frame": 0, "x": 400}], "name": "gold"}
+    ] },
+    "danInfo": { "frames": 1, "layers": [
+      {"character": "dnSong", "keys": [{"frame": 0}], "name": "s0"},
+      {"character": "dnSong", "keys": [{"frame": 0, "y": 40}], "name": "s1"},
+      {"character": "dnSong", "keys": [{"frame": 0, "y": 80}], "name": "s2"},
+      {"character": "hrule", "keys": [{"frame": 0, "y": 118}], "name": "rule"},
+      {"character": "dn_head", "keys": [{"frame": 0, "y": 140}], "name": "head"},
+      {"character": "dn_headR", "keys": [{"frame": 0, "x": 328, "y": 140}], "name": "headR"},
+      {"character": "dn_headG", "keys": [{"frame": 0, "x": 400, "y": 140}], "name": "headG"},
+      {"character": "dnExam", "keys": [{"frame": 0, "y": 176}], "name": "x0"},
+      {"character": "dnExam", "keys": [{"frame": 0, "y": 226}], "name": "x1"},
+      {"character": "dnExam", "keys": [{"frame": 0, "y": 276}], "name": "x2"},
+      {"character": "dnExam", "keys": [{"frame": 0, "y": 326}], "name": "x3"},
+      {"character": "dn_note", "keys": [{"frame": 0, "y": 380}], "name": "note"}
+    ] },
+    "danAsk": { "frames": 1, "layers": [
+      {"character": "crumbPill", "keys": [{"frame": 0, "scaleX": 8.333333333333334}], "name": "bubble"},
+      {"character": "dnPromptDisc", "keys": [{"frame": 0, "x": 30}], "name": "disc"},
+      {"character": "dn_askGlyph", "keys": [{"frame": 0, "x": 30}], "name": "glyph"},
+      {"character": "dn_ask", "keys": [{"frame": 0, "x": 58, "y": -9}], "name": "ask"},
+      {"character": "dn_askSub", "keys": [{"frame": 0, "x": 58, "y": 13}], "name": "sub"}
+    ] },
     "main": { "frames": 1, "layers": [
       {"character": "background", "keys": [{"frame": 0}], "name": "bg", "anchor": "stretch"},
       {"character": "songBg", "keys": [{"frame": 0, "alpha": 0}], "name": "songBg0", "anchor": "stretch"},
@@ -215,6 +270,8 @@
       {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 482}], "name": "r0", "anchor": "right"},
       {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 516}], "name": "r1", "anchor": "right"},
       {"character": "rankrow", "keys": [{"frame": 0, "x": 848, "y": 550}], "name": "r2", "anchor": "right"},
+      {"character": "danInfo", "keys": [{"frame": 0, "x": 848, "y": 196}], "name": "danInfo", "anchor": "right"},
+      {"character": "danAsk", "keys": [{"frame": 0, "x": 848, "y": 612}], "name": "danAsk", "anchor": "right"},
       {"character": "bar", "keys": [{"frame": 0, "y": 668}], "anchor": "stretch"},
       {"character": "hints", "keys": [{"frame": 0, "x": 640, "y": 694}], "name": "hintRow"}
     ], "scripts": {"0": "scripts/main.as"} }

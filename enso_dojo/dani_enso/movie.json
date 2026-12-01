@@ -1,210 +1,572 @@
-// dani_enso: the dan course's plate, notes left and requirements during a song, read from the provider (Wd).
+// dani_enso: the dan course under the lane, Drumhead look. Left the rank, the course's songs (the one playing lit)
+// and the notes left; right a row per exam: its crest, the bar with the red and gold targets, the value and a chip
+// (合格, 金, 不合格 once it can no longer be met). Placed at the stage's origin (scenes.json gameplay places).
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "row": "textures/row.svg",
-    "fill": "textures/fill.svg",
-    "plate": "textures/plate.svg"
+    "disc": "textures/disc.svg",
+    "ring": "textures/ring.svg",
+    "bar": "textures/bar.svg",
+    "chip": "textures/chip.svg",
+    "chipRing": "textures/chipRing.svg",
+    "rect": "textures/rect.svg"
   },
   "shapes": {
-    "row_art": {
-      "texture": "row",
+    "rule": {
+      "texture": "rect",
       "rect": [
         0,
         0,
-        950,
-        88
+        1200,
+        1
       ]
     },
-    "fill_art": {
-      "texture": "fill",
+    "crestDisc": {
+      "texture": "disc",
       "rect": [
-        0,
-        0,
-        926,
-        20
+        -24,
+        -24,
+        48,
+        48
       ]
     },
-    "plate_art": {
-      "texture": "plate",
+    "crestRing": {
+      "texture": "ring",
+      "rect": [
+        -24,
+        -24,
+        48,
+        48
+      ]
+    },
+    "track": {
+      "texture": "bar",
       "rect": [
         0,
+        -6,
+        440,
+        12
+      ]
+    },
+    "fill": {
+      "texture": "rect",
+      "rect": [
         0,
-        240,
-        260
+        -5,
+        440,
+        10
+      ]
+    },
+    "tick": {
+      "texture": "rect",
+      "rect": [
+        -1,
+        -13,
+        2,
+        26
+      ]
+    },
+    "chip": {
+      "texture": "chip",
+      "rect": [
+        -32,
+        -13,
+        64,
+        26
+      ]
+    },
+    "chipRing": {
+      "texture": "chipRing",
+      "rect": [
+        -32,
+        -13,
+        64,
+        26
+      ]
+    },
+    "rankDisc": {
+      "texture": "disc",
+      "rect": [
+        -18,
+        -18,
+        36,
+        36
+      ]
+    },
+    "bead": {
+      "texture": "disc",
+      "rect": [
+        -9,
+        -9,
+        18,
+        18
+      ]
+    },
+    "beadRing": {
+      "texture": "ring",
+      "rect": [
+        -9,
+        -9,
+        18,
+        18
+      ]
+    },
+    "stem": {
+      "texture": "rect",
+      "rect": [
+        -1,
+        0,
+        2,
+        64
       ]
     }
   },
   "texts": {
-    "value": {
+    "x_glyph": {
+      "rect": [
+        -24.0,
+        -15.0,
+        48,
+        30
+      ],
+      "font": "zen-bold",
+      "size": 21,
+      "align": "center",
+      "color": "#f3ebe8",
+      "text": ""
+    },
+    "x_name": {
       "rect": [
         0,
-        -20,
-        200,
-        40
+        -11.0,
+        190,
+        22
       ],
-      "size": 30,
+      "font": "zen-bold",
+      "size": 17,
+      "align": "left",
+      "color": "#f3ebe8",
+      "text": "",
+      "fit": "ellipsis"
+    },
+    "x_rule": {
+      "rect": [
+        0,
+        -9.0,
+        190,
+        18
+      ],
+      "font": "zen",
+      "size": 13,
+      "align": "left",
+      "color": "#b3a5a6",
+      "text": "",
+      "fit": "ellipsis"
+    },
+    "x_value": {
+      "rect": [
+        -110,
+        -22.0,
+        110,
+        44
+      ],
+      "font": "barlow",
+      "size": 40,
+      "align": "right",
+      "color": "#f3ebe8",
+      "text": ""
+    },
+    "x_unit": {
+      "rect": [
+        0,
+        -11.0,
+        44,
+        22
+      ],
+      "font": "barlow",
+      "size": 18,
+      "align": "left",
+      "color": "#b3a5a6",
+      "text": ""
+    },
+    "x_chip": {
+      "rect": [
+        -32.0,
+        -9.0,
+        64,
+        18
+      ],
+      "font": "zen-bold",
+      "size": 13,
       "align": "center",
-      "color": "#ffffff"
+      "color": "#f3ebe8",
+      "text": ""
+    },
+    "rankGlyph": {
+      "rect": [
+        -18.0,
+        -11.0,
+        36,
+        22
+      ],
+      "font": "zen-bold",
+      "size": 18,
+      "align": "center",
+      "color": "#ffffff",
+      "text": ""
+    },
+    "rankName": {
+      "rect": [
+        0,
+        -13.0,
+        220,
+        26
+      ],
+      "font": "zen-bold",
+      "size": 20,
+      "align": "left",
+      "color": "#f3ebe8",
+      "text": "",
+      "fit": "ellipsis"
     },
     "label": {
       "rect": [
-        -500,
-        -18,
-        500,
-        36
+        0,
+        -9.0,
+        260,
+        18
       ],
-      "size": 26,
-      "align": "right",
-      "color": "#ffffff"
+      "font": "zen",
+      "size": 12,
+      "align": "left",
+      "color": "#b3a5a6",
+      "text": ""
     },
-    "name": {
+    "stepTitle": {
       "rect": [
-        -110,
-        -26,
-        220,
-        52
+        0,
+        -11.0,
+        240,
+        22
       ],
-      "size": 40,
-      "align": "center",
-      "color": "#ffffff"
-    },
-    "caption": {
-      "rect": [
-        -96,
-        -14,
-        192,
-        28
-      ],
-      "size": 20,
-      "align": "center",
-      "color": "#3a2a22"
+      "font": "zen",
+      "size": 15,
+      "align": "left",
+      "color": "#f3ebe8",
+      "text": "",
+      "fit": "ellipsis"
     },
     "left": {
       "rect": [
-        -96,
-        -32,
-        192,
-        64
+        0,
+        -28.0,
+        260,
+        56
       ],
+      "font": "barlow",
       "size": 52,
-      "align": "center",
-      "color": "#ffffff"
+      "align": "left",
+      "color": "#f3ebe8",
+      "text": ""
     }
   },
   "sprites": {
-    "fill": {
+    "exam": {
       "frames": 1,
+      "export": "exam",
       "layers": [
         {
-          "character": "fill_art",
+          "character": "crestDisc",
           "keys": [
             {
-              "frame": 0
+              "frame": 0,
+              "x": 24
             }
-          ]
-        }
-      ]
-    },
-    "row": {
-      "frames": 1,
-      "export": "row",
-      "layers": [
+          ],
+          "name": "disc"
+        },
         {
-          "character": "row_art",
+          "character": "crestRing",
           "keys": [
             {
-              "frame": 0
+              "frame": 0,
+              "x": 24
             }
-          ]
+          ],
+          "name": "ring"
+        },
+        {
+          "character": "x_glyph",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 24
+            }
+          ],
+          "name": "glyph"
+        },
+        {
+          "character": "x_name",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 66,
+              "y": -11
+            }
+          ],
+          "name": "name"
+        },
+        {
+          "character": "x_rule",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 66,
+              "y": 12
+            }
+          ],
+          "name": "rule"
+        },
+        {
+          "character": "track",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 266,
+              "alpha": 0.08
+            }
+          ],
+          "name": "track"
         },
         {
           "character": "fill",
-          "name": "fill",
           "keys": [
             {
               "frame": 0,
-              "x": 12,
-              "y": 56
+              "x": 266
             }
-          ]
+          ],
+          "name": "fill"
         },
         {
-          "character": "value",
-          "name": "value",
+          "character": "tick",
           "keys": [
             {
               "frame": 0,
-              "x": 80,
-              "y": 30
+              "x": 266
             }
-          ]
+          ],
+          "name": "red"
         },
         {
-          "character": "label",
-          "name": "label",
+          "character": "tick",
           "keys": [
             {
               "frame": 0,
-              "x": 932,
-              "y": 30
+              "x": 266
             }
-          ]
+          ],
+          "name": "gold"
+        },
+        {
+          "character": "x_value",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 806
+            }
+          ],
+          "name": "value"
+        },
+        {
+          "character": "x_unit",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 812,
+              "y": 4
+            }
+          ],
+          "name": "unit"
+        },
+        {
+          "character": "chipRing",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 900
+            }
+          ],
+          "name": "chipRing"
+        },
+        {
+          "character": "chip",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 900
+            }
+          ],
+          "name": "chip"
+        },
+        {
+          "character": "x_chip",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 900
+            }
+          ],
+          "name": "chipText"
         }
       ]
     },
-    "main": {
+    "step": {
       "frames": 1,
+      "export": "step",
       "layers": [
         {
-          "character": "plate_art",
+          "character": "beadRing",
           "keys": [
             {
               "frame": 0,
-              "x": 28,
-              "y": 378
+              "x": 9
             }
-          ]
+          ],
+          "name": "ring"
         },
         {
-          "character": "name",
-          "name": "name",
+          "character": "bead",
           "keys": [
             {
               "frame": 0,
-              "x": 148,
-              "y": 423
+              "x": 9
             }
-          ]
+          ],
+          "name": "bead"
         },
         {
-          "character": "caption",
-          "name": "caption",
+          "character": "stepTitle",
           "keys": [
             {
               "frame": 0,
-              "x": 148,
-              "y": 496
+              "x": 30
             }
-          ]
+          ],
+          "name": "title"
+        }
+      ]
+    },
+    "holder": {
+      "frames": 1,
+      "layers": []
+    },
+    "main": {
+      "frames": 1,
+      "scripts": {
+        "0": "scripts/main.as"
+      },
+      "layers": [
+        {
+          "character": "rule",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 40,
+              "y": 412,
+              "alpha": 0.08
+            }
+          ],
+          "name": "line"
+        },
+        {
+          "character": "rankDisc",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 58,
+              "y": 446
+            }
+          ],
+          "name": "rankDisc"
+        },
+        {
+          "character": "rankGlyph",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 58,
+              "y": 446
+            }
+          ],
+          "name": "rankGlyph"
+        },
+        {
+          "character": "rankName",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 86,
+              "y": 446
+            }
+          ],
+          "name": "name"
+        },
+        {
+          "character": "stem",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 49,
+              "y": 496,
+              "alpha": 0.14
+            }
+          ],
+          "name": "stem"
+        },
+        {
+          "character": "holder",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ],
+          "name": "stepHolder"
+        },
+        {
+          "character": "label",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 40,
+              "y": 600
+            }
+          ],
+          "name": "caption"
         },
         {
           "character": "left",
-          "name": "left",
           "keys": [
             {
               "frame": 0,
-              "x": 148,
-              "y": 560
+              "x": 40,
+              "y": 634
             }
-          ]
+          ],
+          "name": "left"
+        },
+        {
+          "character": "holder",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ],
+          "name": "rowHolder"
         }
-      ],
-      "scripts": {
-        "0": "scripts/main.as"
-      }
+      ]
     }
   }
 }

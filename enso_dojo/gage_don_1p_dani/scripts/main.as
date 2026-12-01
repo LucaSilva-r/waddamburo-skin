@@ -1,17 +1,28 @@
-// The soul gauge, read from the provider.
+// The soul gauge, read from the provider: red up to the clear line, gold past it, the soul crest lit when full.
 var self = this;
-var WIDTH = 908; // the dojo's gauge runs the length of the lane
-var LEFT = 332;
+var WIDTH = 776;
+var gauge = 0;
+var line = undefined;
 
-Wd.on("play.gauge", function(gauge) {
-    self.bar._xscale = gauge == undefined ? 0 : gauge * 100 * WIDTH / 776;
+function show() {
+    var split = line == undefined ? 1 : line;
+    self.bar._xscale = Math.min(gauge, split) * 100;
+    self.over._x = 252 + split * WIDTH;
+    self.over._xscale = Math.max(0, gauge - split) * 100;
+    self.soulOn._visible = gauge >= 1;
+    self.soulOff._visible = gauge < 1;
+}
+
+Wd.on("play.gauge", function(value) {
+    gauge = value == undefined ? 0 : value;
+    show();
 });
-Wd.on("play.gaugeClearLine", function(line) {
-    self.mark._visible = line != undefined;
-    if (line != undefined) self.mark._x = LEFT + line * WIDTH;
+Wd.on("play.gaugeClearLine", function(value) {
+    line = value;
+    self.mark._visible = value != undefined;
+    if (value != undefined) self.mark._x = 252 + value * WIDTH;
+    show();
 });
-Wd.on("play.gaugeCleared", function(cleared) {
-    self.bar._alpha = cleared ? 100 : 60;
-});
+show();
 
 stop();

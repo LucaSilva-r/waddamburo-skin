@@ -207,6 +207,15 @@
     26,
     26
    ]
+  },
+  "examRing": {
+   "texture": "ring",
+   "rect": [
+    -15,
+    -15,
+    30,
+    30
+   ]
   }
  },
  "texts": {
@@ -502,6 +511,153 @@
    "align": "right",
    "color": "#b3a5a6",
    "text": ""
+  },
+  "dx_glyph": {
+   "rect": [
+    -15.0,
+    -10.0,
+    30,
+    20
+   ],
+   "font": "zen-bold",
+   "size": 14,
+   "align": "center",
+   "color": "#f3ebe8",
+   "text": ""
+  },
+  "dx_name": {
+   "rect": [
+    0,
+    -10.0,
+    240,
+    20
+   ],
+   "font": "zen-bold",
+   "size": 15,
+   "align": "left",
+   "color": "#f3ebe8",
+   "text": "",
+   "fit": "ellipsis"
+  },
+  "dx_rule": {
+   "rect": [
+    0,
+    -8.0,
+    240,
+    16
+   ],
+   "font": "zen",
+   "size": 12,
+   "align": "left",
+   "color": "#b3a5a6",
+   "text": "",
+   "fit": "ellipsis"
+  },
+  "dx_value": {
+   "rect": [
+    -120,
+    -16.0,
+    120,
+    32
+   ],
+   "font": "barlow",
+   "size": 28,
+   "align": "right",
+   "color": "#f3ebe8",
+   "text": ""
+  },
+  "dx_mark": {
+   "rect": [
+    -70,
+    -9.0,
+    70,
+    18
+   ],
+   "font": "zen-bold",
+   "size": 13,
+   "align": "right",
+   "color": "#f3ebe8",
+   "text": ""
+  },
+  "ds_head": {
+   "rect": [
+    0,
+    -8.0,
+    200,
+    16
+   ],
+   "font": "zen",
+   "size": 12,
+   "align": "left",
+   "color": "#b3a5a6",
+   "text": ""
+  },
+  "ds_col": {
+   "rect": [
+    -50,
+    -8.0,
+    50,
+    16
+   ],
+   "font": "zen",
+   "size": 12,
+   "align": "right",
+   "color": "#b3a5a6",
+   "text": ""
+  },
+  "ds_num": {
+   "rect": [
+    -10.0,
+    -11.0,
+    20,
+    22
+   ],
+   "font": "barlow",
+   "size": 18,
+   "align": "center",
+   "color": "#b3a5a6",
+   "text": ""
+  },
+  "ds_title": {
+   "rect": [
+    0,
+    -11.0,
+    300,
+    22
+   ],
+   "font": "zen-bold",
+   "size": 15,
+   "align": "left",
+   "color": "#f3ebe8",
+   "text": "",
+   "fit": "ellipsis"
+  },
+  "ds_value": {
+   "rect": [
+    -56,
+    -12.0,
+    56,
+    24
+   ],
+   "font": "barlow",
+   "size": 20,
+   "align": "right",
+   "color": "#f3ebe8",
+   "text": ""
+  },
+  "dt_line": {
+   "rect": [
+    0,
+    -9.0,
+    520,
+    18
+   ],
+   "font": "zen",
+   "size": 13,
+   "align": "left",
+   "color": "#b3a5a6",
+   "text": "",
+   "fit": "ellipsis"
   }
  },
  "sprites": {
@@ -2195,6 +2351,296 @@
       }
      ],
      "name": "tv5"
+    },
+    {
+     "character": "danPanel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 78
+      }
+     ],
+     "name": "dan"
+    }
+   ]
+  },
+  "danExam": {
+   "frames": 1,
+   "layers": [
+    {
+     "character": "examRing",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 15,
+       "y": 0
+      }
+     ],
+     "name": "ring"
+    },
+    {
+     "character": "dx_glyph",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 15,
+       "y": 0
+      }
+     ],
+     "name": "glyph"
+    },
+    {
+     "character": "dx_name",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 40,
+       "y": -8
+      }
+     ],
+     "name": "name"
+    },
+    {
+     "character": "dx_rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 40,
+       "y": 11
+      }
+     ],
+     "name": "rule"
+    },
+    {
+     "character": "dx_value",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 440,
+       "y": 0
+      }
+     ],
+     "name": "value"
+    },
+    {
+     "character": "dx_mark",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 520,
+       "y": 0
+      }
+     ],
+     "name": "mark"
+    }
+   ]
+  },
+  "danSong": {
+   "frames": 1,
+   "layers": [
+    {
+     "character": "ds_num",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 10,
+       "y": 0
+      }
+     ],
+     "name": "num"
+    },
+    {
+     "character": "ds_title",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 30,
+       "y": 0
+      }
+     ],
+     "name": "title"
+    },
+    {
+     "character": "ds_value",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 400,
+       "y": 0
+      }
+     ],
+     "name": "good"
+    },
+    {
+     "character": "ds_value",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 460,
+       "y": 0
+      }
+     ],
+     "name": "ok"
+    },
+    {
+     "character": "ds_value",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 520,
+       "y": 0
+      }
+     ],
+     "name": "bad"
+    }
+   ]
+  },
+  "danPanel": {
+   "frames": 1,
+   "layers": [
+    {
+     "character": "rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "rule"
+    },
+    {
+     "character": "danExam",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 34
+      }
+     ],
+     "name": "x0"
+    },
+    {
+     "character": "danExam",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 78
+      }
+     ],
+     "name": "x1"
+    },
+    {
+     "character": "danExam",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 122
+      }
+     ],
+     "name": "x2"
+    },
+    {
+     "character": "danExam",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 166
+      }
+     ],
+     "name": "x3"
+    },
+    {
+     "character": "ds_head",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "songsHead"
+    },
+    {
+     "character": "ds_col",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 400,
+       "y": 0
+      }
+     ],
+     "name": "colGood"
+    },
+    {
+     "character": "ds_col",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 460,
+       "y": 0
+      }
+     ],
+     "name": "colOk"
+    },
+    {
+     "character": "ds_col",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 520,
+       "y": 0
+      }
+     ],
+     "name": "colBad"
+    },
+    {
+     "character": "danSong",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "s0"
+    },
+    {
+     "character": "danSong",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "s1"
+    },
+    {
+     "character": "danSong",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "s2"
+    },
+    {
+     "character": "dt_line",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "name": "totals"
     }
    ]
   }

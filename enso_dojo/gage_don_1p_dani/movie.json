@@ -1,4 +1,4 @@
-// gage_don_1p_dani: the dan course's soul gauge, over the lane, read from the provider (Wd).
+// gage_don_1p_dani: the dan course's soul gauge, the same bar as a song's (Drumhead), filled from the provider (Wd).
 {
   "format": 2,
   "frameRate": 60,
@@ -7,7 +7,12 @@
     "box": "textures/box.svg",
     "back": "textures/back.svg",
     "fill": "textures/fill.svg",
-    "line": "textures/line.svg"
+    "line": "textures/line.svg",
+    "gold": "textures/gold.svg",
+    "ticks": "textures/ticks.svg",
+    "soul": "textures/soul.svg",
+    "soul_lit": "textures/soul_lit.svg",
+    "clip": "textures/clip.svg"
   },
   "shapes": {
     "box": {
@@ -45,6 +50,51 @@
         4,
         40
       ]
+    },
+    "gold": {
+      "texture": "gold",
+      "rect": [
+        0,
+        0,
+        776,
+        24
+      ]
+    },
+    "ticks": {
+      "texture": "ticks",
+      "rect": [
+        0,
+        0,
+        776,
+        24
+      ]
+    },
+    "soul": {
+      "texture": "soul",
+      "rect": [
+        -20,
+        -20,
+        40,
+        40
+      ]
+    },
+    "soul_lit": {
+      "texture": "soul_lit",
+      "rect": [
+        -20,
+        -20,
+        40,
+        40
+      ]
+    },
+    "clip": {
+      "texture": "clip",
+      "rect": [
+        0,
+        0,
+        776,
+        24
+      ]
     }
   },
   "sprites": {
@@ -56,9 +106,20 @@
           "keys": [
             {
               "frame": 0,
-              "x": 330,
-              "y": -26,
-              "scaleX": 1.1692307692307693
+              "x": 250,
+              "y": -131
+            }
+          ]
+        },
+        {
+          "character": "clip",
+          "name": "clip",
+          "masks": 3,
+          "keys": [
+            {
+              "frame": 0,
+              "x": 252,
+              "y": -129
             }
           ]
         },
@@ -68,8 +129,30 @@
           "keys": [
             {
               "frame": 0,
-              "x": 332,
-              "y": -24
+              "x": 252,
+              "y": -129
+            }
+          ]
+        },
+        {
+          "character": "over",
+          "name": "over",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 252,
+              "y": -129
+            }
+          ]
+        },
+        {
+          "character": "ticks",
+          "name": "ticks",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 252,
+              "y": -129
             }
           ]
         },
@@ -79,8 +162,30 @@
           "keys": [
             {
               "frame": 0,
-              "x": 332,
-              "y": -26
+              "x": 252,
+              "y": -131
+            }
+          ]
+        },
+        {
+          "character": "soulOff",
+          "name": "soulOff",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1058,
+              "y": -117
+            }
+          ]
+        },
+        {
+          "character": "soulOn",
+          "name": "soulOn",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 1058,
+              "y": -117
             }
           ]
         }
@@ -218,6 +323,89 @@
           ]
         }
       ]
+    },
+    "over": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "gold",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
+    },
+    "soulOff": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "soul",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "soulGlyph",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
+    },
+    "soulOn": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "soul_lit",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "soulGlyphLit",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "texts": {
+    "soulGlyph": {
+      "rect": [
+        -20,
+        -12,
+        40,
+        24
+      ],
+      "font": "zen-bold",
+      "size": 18,
+      "align": "center",
+      "color": "#6e6264",
+      "text": "魂"
+    },
+    "soulGlyphLit": {
+      "rect": [
+        -20,
+        -12,
+        40,
+        24
+      ],
+      "font": "zen-bold",
+      "size": 18,
+      "align": "center",
+      "color": "#0e0b0c",
+      "text": "魂"
     }
   }
 }

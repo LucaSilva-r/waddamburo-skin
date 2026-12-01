@@ -1,22 +1,289 @@
-// A dan course's card between songs: which song comes, and its title.
+// between: a dan course's card as each song starts, Drumhead look: the course's songs as crests (一 二 三), the
+// coming one big and red with a ripple, its title under them. It covers the panel under the lane for three seconds.
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
-  "texts": {
-    "card": {
+  "textures": {
+    "disc": "textures/disc.svg",
+    "ring": "textures/ring.svg",
+    "thin": "textures/thin.svg",
+    "rect": "textures/rect.svg",
+    "glow": "textures/glow.svg"
+  },
+  "shapes": {
+    "cover": {
+      "texture": "rect",
       "rect": [
-        -450,
-        -26,
-        900,
-        52
+        -1000,
+        0,
+        2000,
+        320
+      ]
+    },
+    "glow": {
+      "texture": "glow",
+      "rect": [
+        -420,
+        -170,
+        840,
+        340
+      ]
+    },
+    "line": {
+      "texture": "rect",
+      "rect": [
+        0,
+        -1,
+        340,
+        2
+      ]
+    },
+    "crestDisc": {
+      "texture": "disc",
+      "rect": [
+        -60,
+        -60,
+        120,
+        120
+      ]
+    },
+    "crestRing": {
+      "texture": "ring",
+      "rect": [
+        -60,
+        -60,
+        120,
+        120
+      ]
+    },
+    "ripple": {
+      "texture": "thin",
+      "rect": [
+        -60,
+        -60,
+        120,
+        120
+      ]
+    }
+  },
+  "texts": {
+    "glyph": {
+      "rect": [
+        -60.0,
+        -40.0,
+        120,
+        80
       ],
-      "size": 40,
+      "font": "zen-bold",
+      "size": 64,
       "align": "center",
-      "color": "#ffffff"
+      "color": "#ffffff",
+      "text": ""
+    },
+    "label": {
+      "rect": [
+        -400.0,
+        -10.0,
+        800,
+        20
+      ],
+      "font": "zen-bold",
+      "size": 14,
+      "align": "center",
+      "color": "#ee6a70",
+      "text": ""
+    },
+    "title": {
+      "rect": [
+        -500.0,
+        -23.0,
+        1000,
+        46
+      ],
+      "font": "zen-bold",
+      "size": 34,
+      "align": "center",
+      "color": "#f3ebe8",
+      "text": "",
+      "fit": "shrink"
+    },
+    "sub": {
+      "rect": [
+        -450.0,
+        -10.0,
+        900,
+        20
+      ],
+      "font": "zen",
+      "size": 15,
+      "align": "center",
+      "color": "#b3a5a6",
+      "text": "",
+      "fit": "ellipsis"
     }
   },
   "sprites": {
+    "crest": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "crestDisc",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ],
+          "name": "disc"
+        },
+        {
+          "character": "crestRing",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ],
+          "name": "ring"
+        },
+        {
+          "character": "glyph",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ],
+          "name": "glyph"
+        }
+      ]
+    },
+    "card": {
+      "frames": 1,
+      "layers": [
+        {
+          "character": "cover",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 400
+            }
+          ],
+          "name": "cover"
+        },
+        {
+          "character": "glow",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 538,
+              "alpha": 0.16
+            }
+          ],
+          "name": "glow"
+        },
+        {
+          "character": "line",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 470,
+              "y": 492,
+              "alpha": 0.14
+            }
+          ],
+          "name": "line"
+        },
+        {
+          "character": "ripple",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 492
+            }
+          ],
+          "name": "ripple0"
+        },
+        {
+          "character": "ripple",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 492
+            }
+          ],
+          "name": "ripple1"
+        },
+        {
+          "character": "crest",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 470,
+              "y": 492
+            }
+          ],
+          "name": "c0"
+        },
+        {
+          "character": "crest",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 492
+            }
+          ],
+          "name": "c1"
+        },
+        {
+          "character": "crest",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 810,
+              "y": 492
+            }
+          ],
+          "name": "c2"
+        },
+        {
+          "character": "label",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 582
+            }
+          ],
+          "name": "label"
+        },
+        {
+          "character": "title",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 616
+            }
+          ],
+          "name": "title"
+        },
+        {
+          "character": "sub",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 650
+            }
+          ],
+          "name": "sub"
+        }
+      ]
+    },
     "main": {
       "frames": 1,
       "scripts": {
@@ -25,14 +292,12 @@
       "layers": [
         {
           "character": "card",
-          "name": "card",
           "keys": [
             {
-              "frame": 0,
-              "x": 640,
-              "y": 230
+              "frame": 0
             }
-          ]
+          ],
+          "name": "card"
         }
       ]
     }

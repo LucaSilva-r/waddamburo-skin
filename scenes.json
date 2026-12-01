@@ -75,25 +75,29 @@
     "dani-select": {
       "layers": [
         {
-          "movie": "dani_select/dani_select",
+          "movie": "song_select/song_select",
           "role": "dani-select"
         },
         {
           "movie": "indicator/player_name",
           "role": "dani-board-0",
-          "x": 60,
-          "y": 638,
+          "x": 32,
+          "y": 674,
           "side": 0,
           "anchor": "left"
         },
         {
           "movie": "indicator/player_name",
           "role": "dani-board-1",
-          "x": 948,
-          "y": 638,
+          "x": 976,
+          "y": 674,
           "side": 1,
           "anchor": "right"
         }
+      ],
+      "opensFrom": [
+        "entry",
+        "result"
       ]
     },
     "result": {
@@ -107,7 +111,7 @@
     "dani-result": {
       "layers": [
         {
-          "movie": "dani_result/dani_result",
+          "movie": "enso_result/result",
           "role": "dani-result"
         }
       ]
@@ -139,7 +143,7 @@
     "dan-cover": {
       "layers": [
         {
-          "movie": "intermission/scene_change_dani1",
+          "movie": "intermission/scene_change_rainbow",
           "role": "rainbow-transition"
         }
       ]
@@ -147,7 +151,7 @@
     "dan-exit-cover": {
       "layers": [
         {
-          "movie": "intermission/scene_change_dani2",
+          "movie": "intermission/scene_change_rainbow",
           "role": "rainbow-transition"
         }
       ]
@@ -155,7 +159,7 @@
     "dan-shutter": {
       "layers": [
         {
-          "movie": "intermission/dani_shutter",
+          "movie": "intermission/shutter",
           "role": "rainbow-transition"
         }
       ]
@@ -163,6 +167,14 @@
     "gameplay": {
       "layers": [],
       "places": {
+        "dani_enso": {
+          "x": 0,
+          "y": 0
+        },
+        "between": {
+          "x": 0,
+          "y": 0
+        },
         "sinuchi_combo_bonus_don_1p": {
           "x": 0,
           "y": 0

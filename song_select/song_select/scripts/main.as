@@ -8,6 +8,11 @@
 // The screen opens from the entry's drum: its logo, rings and glow start where the entry left them (centre 640,280)
 // and glide left, growing into the drumhead and its rims, while the spokes come out along the rim.
 //
+// The dan dojo (screen.name danSelect) is this same wheel over the dojo's rows: series folders, their courses as
+// spokes (the bead a medal once passed, row.medal; the level ring the rank's crest, row.rank). In place of the
+// course crests the panel shows the course's songs (chart.*) and exams (dan.exam.*); DON on a course asks to confirm
+// (danAsk), DON again plays it (course.start), a rim goes back.
+//
 // The engine gives rows by index only: the movie keeps each row's clip on its node across an open or a close by
 // shifting the rows under the opened one by the change in rows.count.
 
@@ -96,6 +101,28 @@ var GENRES = [
 ];
 
 var self = this;
+var DAN = Wd.get("screen.name") == "danSelect";
+var EXAMS = {
+    soul_gauge: { glyph: "魂", name: "魂ゲージ", en: "Soul gauge", unit: "%", under: false },
+    goods: { glyph: "良", name: "良", en: "GOOD", unit: "", under: false },
+    oks: { glyph: "可", name: "可", en: "OK", unit: "", under: true },
+    bads: { glyph: "不", name: "不可", en: "BAD", unit: "", under: true },
+    combo: { glyph: "続", name: "最大コンボ", en: "Max combo", unit: "", under: false },
+    hits: { glyph: "叩", name: "叩けた数", en: "Hits", unit: "", under: false },
+    score: { glyph: "点", name: "スコア", en: "Score", unit: "", under: false },
+    rolls: { glyph: "連", name: "連打数", en: "Drumroll", unit: "", under: false }
+};
+// A series' colour (its game's edition colour), as the genres colour song folders.
+var SERIES = { green: [107, 191, 74], blue: [74, 143, 214], yellow: [232, 197, 90], red: [214, 34, 43], white: [243, 235, 232],
+    murasaki: [138, 82, 217], kimidori: [156, 204, 58], momoiro: [224, 80, 122], sorairo: [66, 169, 207], "katsu-don": [240, 138, 42] };
+var GOLD_RGB = rgb("gold"), RED_RGB = rgb("red");
+// A rank's crest: kyu blue 級, dan red 段, the four masters gold 達, a challenge purple 挑.
+function rankRgb(rank) {
+    return rank == undefined ? MUTED : rank <= 10 ? rgb("blue") : rank <= 20 ? RED_RGB : rank <= 24 ? GOLD_RGB : rgb("course.ura");
+}
+function rankGlyph(rank) {
+    return rank == undefined ? "段" : rank <= 10 ? "級" : rank <= 20 ? "段" : rank <= 24 ? "達" : "挑";
+}
 
 var list = this.list;
 var panels = [];            // every row clip made, bound or not
@@ -232,6 +259,9 @@ function genreRgb(name) {
     if (name == undefined || name == "") {
         return MUTED;
     }
+    if (DAN && SERIES[name.toLowerCase()] != undefined) {
+        return SERIES[name.toLowerCase()];
+    }
     var low = name.toLowerCase();
     for (var g = 0; g < GENRES.length; g++) {
         for (var w = 0; w < GENRES[g].words.length; w++) {
@@ -326,7 +356,8 @@ function dress(p, selected) {
         setText(c.htext, back ? "‹  BACK" : title.toUpperCase());
         tint(c.htext, rgb);
         var count = back ? undefined : Wd.get("row.count", r);
-        setText(c.hcount, count == undefined ? "" : count + (count == 1 ? " song" : " songs"));
+        var word = DAN ? (count == 1 ? " course" : " courses") : (count == 1 ? " song" : " songs");
+        setText(c.hcount, count == undefined ? "" : count + word);
     }
 
     // A song has both looks, compact and big: blend() fades between them by where the spoke is, so the big one is
@@ -336,11 +367,16 @@ function dress(p, selected) {
     // A song played before: its bead is a medal, ringed in the course's colour, filled with the crown's (row.crown:
     // the hardest course with a crown); hollow when it was played and not cleared.
     var crown = song ? Wd.get("row.crown", r) : undefined;
-    var played = crown != undefined;
+    var isCourse = kind == "course";
+    var medal = isCourse ? Wd.get("row.medal", r) : undefined;
+    var played = crown != undefined || medal != undefined;
     p.played = played;
     c.cring._visible = played;
     c.cfill._visible = played && crown != "none";
-    if (played) {
+    if (isCourse && played) {
+        tint(c.cring, rankRgb(Wd.get("row.rank", r)));
+        tint(c.cfill, medal == "gold" ? GOLD_RGB : RED_RGB);
+    } else if (played) {
         var crownCourse = 3;
         for (var k = 0; k < COURSES.length; k++) {
             if (COURSES[k] == Wd.get("row.crownCourse", r)) {
@@ -356,7 +392,17 @@ function dress(p, selected) {
     c.lring._visible = song;
     c.lnum._visible = song;
     c.title._visible = song;
-    if (song) {
+    if (song && isCourse) {
+        var rank = Wd.get("row.rank", r);
+        tint(c.bead, rankRgb(rank));
+        setText(c.title, title);
+        // No level ring: the bead's colour is the rank's.
+        var level = undefined;
+        var ringRgb = rankRgb(rank);
+        c.lring._visible = c.lnum._visible = false;
+        c.title._x = 24;
+    } else if (song) {
+        c.title._x = 54;
         tint(c.bead, rgb);
         setText(c.title, title);
         var level = kind == "chart" ? Wd.get("row.stars", r) : levels == undefined ? undefined : levels[course];
@@ -370,18 +416,20 @@ function dress(p, selected) {
     var big = song;
     c.halo._visible = true;
     c.bbead._visible = big && !played;
-    c.blring._visible = big;
-    c.blnum._visible = big;
+    c.blring._visible = big && !isCourse;
+    c.big._x = isCourse ? 34 : 78;   // no level ring before a course's name
+    c.blnum._visible = big && !isCourse;
     c.big._visible = big;
     tint(c.halo, rgb, 0.22);
     if (big) {
-        tint(c.bbead, rgb);
+        tint(c.bbead, isCourse ? rankRgb(Wd.get("row.rank", r)) : rgb);
         var shown = level;
         setText(c.blnum, shown == undefined ? "–" : "" + shown);
         tint(c.blring, shown == undefined ? WHITE : ringRgb, shown == undefined ? 0.15 : 1);
         // The title and artist centred on the row (bigText's layout): the title up to two lines, then cut.
         setText(c.big.btitle, title);
-        setText(c.big.bsub, sub);
+        setText(c.big.bsub, isCourse ? (medal == "gold" ? "金合格" : medal == "red" ? "合格"
+            : Wd.get("row.playable", r) == false ? "Songs missing" : "") : sub);
     }
     c._visible = true;
     p.blend = -1;
@@ -608,7 +656,7 @@ function layout() {
             ts = t[q.row];
             // Fainter away from the cursor; while the drum is on the crests the wheel steps back.
             var far = Math.min(1, Math.abs(ts) / limit);
-            ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * (mode == "course" && !selected ? 0.4 : 1);
+            ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * ((mode == "course" || mode == "confirm") && !selected ? 0.4 : 1);
             // The levels above the deepest one step back.
             if (!selected && ringOf(q.row) < deepest) {
                 ta *= DIM;
@@ -848,7 +896,8 @@ function details() {
                 levels = undefined;
             } else if (kind == "folder") {
                 var count = Wd.get("row.count", cur);
-                setText(detail.sub, count == undefined ? "" : count + (count == 1 ? " song" : " songs"));
+                var word = DAN ? (count == 1 ? " course" : " courses") : (count == 1 ? " song" : " songs");
+                setText(detail.sub, count == undefined ? "" : count + word);
                 levels = undefined;
             } else {
                 var sub = Wd.get("row.subtitle", cur);
@@ -983,6 +1032,113 @@ function details() {
             setText(row.who, Wd.get("scores.name", rk));
             setText(row.score, thousands(Wd.get("scores.score", rk)));
         }
+    }
+    if (DAN) {
+        danDetails(shownIn);
+    }
+}
+
+// ---- the dan dojo: a course's songs and exams in place of the course crests, the confirm prompt --------------------
+
+var danKey = "";
+var askAlpha = 0;
+
+function danDetails(shownIn) {
+    // What the song wheel shows for a song is not a course's: off.
+    var off = ["back", "moreL", "moreR", "courseName", "best", "sRule", "sLabel", "r0", "r1", "r2", "pick1", "pick2"];
+    for (var o = 0; o < off.length; o++) {
+        self[off[o]]._visible = false;
+    }
+    for (var c = 0; c < CRESTS; c++) {
+        self["c" + c]._visible = false;
+    }
+    for (var p = 0; p < 10; p++) {
+        self["pip" + p]._visible = false;
+    }
+    var info = self.danInfo;
+    var onCourse = Wd.get("selected.kind") == "course";
+    info._visible = onCourse;
+    info._alpha = detail._alpha;
+    info._x = detail._x;
+    askAlpha += ((mode == "confirm" ? 1 : 0) - askAlpha) * 0.3;
+    self.danAsk._alpha = askAlpha * 100;
+    self.danAsk._visible = askAlpha > 0.01;
+    self.danAsk._x = detail._x;
+    var row = Wd.get("selected.row");
+    var key = row + "|" + Wd.get("selected.title") + "|" + Wd.get("chart.count") + "|" + Wd.get("chart.name", 0) + "|"
+        + Wd.get("dan.exam.count") + "|" + Wd.get("dan.exam.type", 0) + "|" + Wd.get("row.medal", row);
+    if (key == danKey) {
+        return;
+    }
+    danKey = key;
+    var songs = onCourse ? Wd.get("chart.count") : 0;
+    songs = songs == undefined ? 0 : songs;
+    var medal = Wd.get("row.medal", row);
+    var path = Wd.get("selected.path");
+    if (onCourse) {
+        setText(detail.sub, (path == undefined ? "" : path + "  ·  ") + songs + (songs == 1 ? " song" : " songs")
+            + (medal == "gold" ? "  ·  金合格" : medal == "red" ? "  ·  合格" : ""));
+    }
+    for (var s = 0; s < 3; s++) {
+        var sr = info["s" + s];
+        sr._visible = s < songs;
+        if (s >= songs) continue;
+        var ci = chartCourse(s);
+        setText(sr.num, "" + (s + 1));
+        tint(sr.disc, COURSE_RGB[ci]);
+        setText(sr.glyph, COURSE_GLYPH[ci]);
+        var t = Wd.get("chart.name", s);
+        setText(sr.title, t == undefined ? "" : t);
+        var stars = Wd.get("chart.stars", s);
+        setText(sr.stars, stars == undefined ? "" : "★" + stars);
+    }
+    var exams = onCourse ? Wd.get("dan.exam.count") : 0;
+    exams = exams == undefined ? 0 : exams;
+    info.rule._visible = info.head._visible = info.headR._visible = info.headG._visible = exams > 0;
+    tint(info.rule, WHITE, 0.1);
+    setText(info.head, "Exams");
+    setText(info.headR, "合格");
+    setText(info.headG, "金合格");
+    for (var e = 0; e < 4; e++) {
+        var x = info["x" + e];
+        x._visible = e < exams;
+        if (e >= exams) continue;
+        var type = Wd.get("dan.exam.type", e);
+        var d = EXAMS[type];
+        if (d == undefined) d = { glyph: "?", name: type, en: type, unit: "", under: false };
+        var target = Wd.get("dan.exam.target", e);
+        var gold = Wd.get("dan.exam.gold", e);
+        tint(x.ring, WHITE, 0.3);
+        setText(x.glyph, d.glyph);
+        setText(x.name, d.name);
+        setText(x.rule, d.en + (d.under ? " · under" : " · at least"));
+        setText(x.red, target == undefined ? "–" : thousands(target) + d.unit);
+        setText(x.gold, gold == undefined || gold == 0 ? "–" : thousands(gold) + d.unit);
+    }
+    setText(info.note, onCourse && Wd.get("row.playable", row) == false ? "Some of its songs are not in your library" : "");
+    // The prompt: the course's crest in its rank's colour, the question, what it holds.
+    var rank = Wd.get("row.rank", row);
+    tint(self.danAsk.disc, rankRgb(rank));
+    setText(self.danAsk.glyph, rankGlyph(rank));
+    setText(self.danAsk.ask, "Take the " + Wd.get("selected.title") + " exam?");
+    setText(self.danAsk.sub, songs + " songs in a row, no stopping");
+}
+
+// DON on a course: the prompt; DON again plays it, a rim takes it back.
+function askCourse() {
+    if (Wd.get("row.playable", Wd.get("selected.row")) == false) {
+        sound("ui.error");
+        return;
+    }
+    mode = "confirm";
+    sound("course.lock");
+}
+
+function startCourse() {
+    started = Wd.request("course.start");
+    sound(started ? "song.start" : "ui.error");
+    if (!started) {
+        mode = "browse";
     }
 }
 
@@ -1125,6 +1281,10 @@ function decide() {
         }
         return;
     }
+    if (kind == "course") {
+        askCourse();
+        return;
+    }
     if (kind == "chart") {
         started = Wd.request("song.start");
         sound(started ? "song.start" : "ui.error");
@@ -1171,8 +1331,18 @@ function hit(d, side, part) {
     if (started || joining >= 0) {
         return;
     }
+    if (mode == "confirm") {
+        if (part == "don") {
+            startCourse();
+        } else {
+            mode = "browse";
+            sound("ui.back");
+        }
+        return;
+    }
     // The drum not playing (the other one is): its player joins (who's playing? on the entry, then back here).
-    if (Wd.get("player.joined", d + 1) == false) {
+    // The dojo has no joining: either drum drives its one cursor.
+    if (!DAN && Wd.get("player.joined", d + 1) == false) {
         if (Wd.get("player.joined", 2 - d) == true) {
             leaveForJoin(d);
         }
@@ -1263,7 +1433,7 @@ Wd.on("select.back", function() {
     if (started || joining >= 0) {
         return;
     }
-    if (mode == "course") {
+    if (mode == "course" || mode == "confirm") {
         mode = "browse";
         locked = [false, false];
         sound("ui.back");
@@ -1293,7 +1463,13 @@ Wd.on("drum.hit", function(side, part) {
 
 function hints() {
     var kind = Wd.get("selected.kind");
-    if (mode == "course" && two()) {
+    if (mode == "confirm") {
+        setText(self.hintRow.kaText, "Ka · back");
+        setText(self.hintRow.donText, "Don · start the exam");
+    } else if (DAN && kind == "course") {
+        setText(self.hintRow.kaText, "Ka · turn");
+        setText(self.hintRow.donText, "Don · choose");
+    } else if (mode == "course" && two()) {
         setText(self.hintRow.kaText, "Ka · your course");
         setText(self.hintRow.donText, "Don · ready (both start it)");
     } else if (mode == "course") {
@@ -1328,7 +1504,12 @@ function leaveForJoin(d) {
     sound("ui.confirm");
 }
 
-self.hintRow.gap._alpha = 0; // only room between the ka and the don hints (the row lays it out)
+self.hintRow.gap._alpha = 0;
+self.danInfo._visible = self.danAsk._visible = false;
+if (DAN) {
+    setText(self.crumb.heading, "Dan dojo");
+    setText(self.crumb.mark.badgeGlyph, "段");
+} // only room between the ka and the don hints (the row lays it out)
 
 this.onEnterFrame = function() {
     frame++;
@@ -1348,7 +1529,7 @@ this.onEnterFrame = function() {
     readStage();
     placePanel();
     if (!courseTold) {
-        courseTold = Wd.request("select.course", COURSES[course]);
+        courseTold = DAN || Wd.request("select.course", COURSES[course]);
     }
     var count = Wd.get("rows.count");
     if (pending != undefined && count != undefined && count != pending.count) {
@@ -1365,7 +1546,7 @@ this.onEnterFrame = function() {
             Wd.request("rows.window", first, WINDOW * 2);
         }
     }
-    if (mode == "course" && Wd.get("selected.kind") != "song") {
+    if (mode == "course" && Wd.get("selected.kind") != "song" || mode == "confirm" && Wd.get("selected.kind") != "course") {
         mode = "browse";
     }
     if (!started && Wd.get("select.timeLeft") == 0) {

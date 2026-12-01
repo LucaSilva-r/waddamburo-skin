@@ -4,6 +4,10 @@
 // lands on the rim. A DON skips to the end; another (after a moment) clears the screen to the bare drum and asks the
 // engine to go on (result.continue): the song wheel grows from that drum (scenes.json opensFrom). Fifteen seconds go
 // on by themselves.
+//
+// A dan course's results (dan.passed told) use the same screen: the rank in the header, 金合格 / 合格 / 不合格 as the
+// outcome and the crest, the course's exams (where they ended, against their red and gold targets) and its songs in
+// the panel instead of the counts. scenes.json's dani-result places this movie.
 
 var HOLD = 60;            // frames before a DON counts (a late hit of the song must not skip the results)
 var LIMIT = 15 * 60;
@@ -52,6 +56,19 @@ function tint(clip, colour, alpha) {
 
 // ---- what is shown (the engine tells the results before the first frame) ---------------------------------------
 
+var DAN = Wd.has("dan.passed");
+var PASSED = Wd.get("dan.passed");
+var EXAMS = {
+    soul_gauge: { glyph: "魂", name: "魂ゲージ", unit: "%", under: false },
+    goods: { glyph: "良", name: "良", unit: "", under: false },
+    oks: { glyph: "可", name: "可", unit: "", under: true },
+    bads: { glyph: "不", name: "不可", unit: "", under: true },
+    combo: { glyph: "続", name: "最大コンボ", unit: "", under: false },
+    hits: { glyph: "叩", name: "叩けた数", unit: "", under: false },
+    score: { glyph: "点", name: "スコア", unit: "", under: false },
+    rolls: { glyph: "連", name: "連打数", unit: "", under: false }
+};
+
 var players = [];         // each drum that played: its numbers and its clips
 var two = false;
 var genreRgb = "genre.none";
@@ -85,6 +102,13 @@ function readPlayer(n, drum, crest, rainbow, glyph, ripple) {
         ["Accuracy", MUTED, p.acc]];
     p.outcome = p.allGood ? "Donderful combo" : p.fullCombo ? "Full combo" : p.cleared ? "Cleared" : "Not cleared";
     p.outcomeColour = p.fullCombo ? GOLD : p.cleared ? WHITE : MUTED;
+    // A course with no soul gauge exam has no line on its gauge.
+    p.noLine = Wd.get("result.gaugeClearLine", n) == undefined;
+    if (p.noLine) p.clearSeg = SEGMENTS + 1;
+    if (DAN) {
+        p.outcome = PASSED == "gold" ? "金合格" : PASSED == "red" ? "合格" : "不合格";
+        p.outcomeColour = PASSED == "gold" ? GOLD : PASSED == "red" ? RED : MUTED;
+    }
     return p;
 }
 
@@ -103,7 +127,10 @@ function dressDrum(p) {
         tint(d.delta, MUTED);
         d.deltaNote.text = "best " + Wd.format(p.best, "{,}");
     }
-    if (p.allGood) {
+    if (DAN) {
+        p.glyph.text = PASSED == "gold" ? "金" : PASSED == "red" ? "合" : "";
+        tint(p.crest, PASSED == "gold" ? GOLD : RED);
+    } else if (p.allGood) {
         p.glyph.text = "極";
     } else {
         p.glyph.text = p.fullCombo ? "全" : p.cleared ? "成" : "";
@@ -114,6 +141,71 @@ function dressDrum(p) {
     d.tick._x = RIM_R * Math.sin(angle * Math.PI / 180);
     d.tick._y = -RIM_R * Math.cos(angle * Math.PI / 180);
     d.tick._rotation = angle;
+    d.tick._visible = !p.noLine;
+}
+
+// ---- a dan course's panel ------------------------------------------------------------------------------------------
+
+function grade(type, value, target, gold) {
+    var d = EXAMS[type];
+    var under = d != undefined && d.under;
+    if (gold > 0 && (under ? value < gold : value >= gold)) return "gold";
+    return (under ? value < target : value >= target) ? "red" : "no";
+}
+
+function dressDan(first) {
+    var dan = panel.dan;
+    tint(dan.rule, TRACK);
+    var count = Wd.get("dan.exam.count");
+    count = count == undefined ? 0 : Math.min(4, count);
+    for (var e = 0; e < 4; e++) {
+        var row = dan["x" + e];
+        row._visible = e < count;
+        if (e >= count) continue;
+        var type = Wd.get("dan.exam.type", e);
+        var d = EXAMS[type];
+        if (d == undefined) d = { glyph: "?", name: type, unit: "", under: false };
+        var target = Wd.get("dan.exam.target", e), gold = Wd.get("dan.exam.gold", e), value = Wd.get("dan.exam.value", e);
+        target = target == undefined ? 0 : target;
+        gold = gold == undefined ? 0 : gold;
+        value = value == undefined ? 0 : value;
+        var g = grade(type, value, target, gold);
+        var colour = g == "gold" ? GOLD : g == "red" ? RED : MUTED;
+        row.glyph.text = d.glyph;
+        row.name.text = d.name;
+        row.rule.text = Wd.format(target, "{,}") + d.unit + (d.under ? " 未満" : " 以上")
+            + (gold > 0 ? "  ·  金 " + Wd.format(gold, "{,}") + d.unit + (d.under ? " 未満" : "") : "");
+        row.value.text = Wd.format(value, "{,}") + d.unit;
+        row.mark.text = g == "gold" ? "金" : g == "red" ? "合格" : "不合格";
+        tint(row.mark, colour);
+        tint(row.ring, colour, g == "no" ? 0.4 : 1);
+        tint(row.glyph, g == "no" ? MUTED : WHITE);
+    }
+    var y = 34 + 44 * count + 6;
+    dan.songsHead.text = "課題曲";
+    dan.colGood.text = "良";
+    dan.colOk.text = "可";
+    dan.colBad.text = "不可";
+    tint(dan.colGood, GOLD);
+    dan.songsHead._y = dan.colGood._y = dan.colOk._y = dan.colBad._y = y;
+    var songs = 0;
+    while (songs < 3 && Wd.get("dan.songTitle", songs) != undefined) songs++;
+    for (var i = 0; i < 3; i++) {
+        var sr = dan["s" + i];
+        sr._visible = i < songs;
+        if (i >= songs) continue;
+        sr._y = y + 28 + 30 * i;
+        var good = Wd.get("dan.songGood", i);
+        sr.num.text = "" + (i + 1);
+        sr.title.text = Wd.get("dan.songTitle", i);
+        sr.good.text = good == undefined ? "–" : Wd.format(good, "{,}");
+        sr.ok.text = good == undefined ? "–" : Wd.format(Wd.get("dan.songOk", i), "{,}");
+        sr.bad.text = good == undefined ? "–" : Wd.format(Wd.get("dan.songBad", i), "{,}");
+        sr._alpha = good == undefined ? 45 : 100;
+    }
+    dan.totals._y = y + 28 + 30 * songs + 12;
+    dan.totals.text = "最大コンボ " + Wd.format(Wd.get("result.maxCombo", first.n), "{,}") + "   ·   連打 "
+        + Wd.format(Wd.get("result.rolls", first.n), "{,}") + "   ·   魂ゲージ " + Math.round(first.gauge * 100) + "%";
 }
 
 // Who played (a name pill with the course: one per half with two players).
@@ -168,6 +260,16 @@ function load() {
     header.courseDisc._visible = !two;
     tint(header.courseDisc, "course." + COURSE_KEYS[first.course]);
     tint(header.dot, genreRgb);
+    if (DAN) {
+        // The rank: its crest in the tier's colour (kyu blue, dan red, the masters gold, a challenge purple).
+        var rank = Wd.get("dan.rank");
+        var played = Wd.get("dan.songsPlayed");
+        header.title.text = Wd.get("dan.name") == undefined ? "" : Wd.get("dan.name");
+        header.meta.text = "Dan dojo" + (played == undefined ? "" : "  ·  " + played + (played == 1 ? " song played" : " songs played"));
+        header.courseGlyph.text = rank == undefined ? "段" : rank <= 10 ? "級" : rank <= 20 ? "段" : rank <= 24 ? "達" : "挑";
+        tint(header.courseDisc, rank == undefined || (rank > 10 && rank <= 20) ? RED : rank <= 10 ? "blue" : rank <= 24 ? GOLD : "course.ura");
+        tint(header.dot, RED);
+    }
 
     for (var i = 0; i < players.length; i++)
         dressDrum(players[i]);
@@ -192,6 +294,16 @@ function load() {
             panel["tl" + k].text = first.tally[k][0];
             tint(panel["tl" + k], first.tally[k][1]);
             panel["tv" + k].text = first.tally[k][2];
+            panel["tl" + k]._visible = panel["tv" + k]._visible = !DAN;
+        }
+        panel.dan._visible = DAN;
+        panel.rule1._visible = !DAN;
+        if (DAN) {
+            var songsPlayed = Wd.get("dan.songsPlayed"), songCount = 0;
+            while (songCount < 6 && Wd.get("dan.songTitle", songCount) != undefined) songCount++;
+            panel.outcomeNote.text = PASSED == "gold" ? "Every exam at gold" : PASSED == "red" ? "Every exam passed"
+                : songsPlayed != undefined && songsPlayed < songCount ? "The course ended after song " + songsPlayed : "An exam was missed";
+            dressDan(first);
         }
     }
 
@@ -315,7 +427,8 @@ this.onEnterFrame = function() {
         if (t == GAUGE_AT && first.lit > 0)
             Wd.request("sound.play", "result.gauge-fill");
         if (previous < CREST_AT && t >= CREST_AT) {
-            var cue = first.allGood ? "result.perfect" : !first.cleared ? "result.fail"
+            var cue = DAN ? (PASSED == "gold" ? "result.full-gauge" : PASSED == "red" ? "result.clear" : "result.fail")
+                : first.allGood ? "result.perfect" : !first.cleared ? "result.fail"
                 : first.gauge >= 1 ? "result.full-gauge" : "result.clear";
             Wd.request("sound.play", cue);
         }
