@@ -97,6 +97,18 @@ Wd.on("drum.hit", function(side, part) {
     hit(side, part);
 }, 2);
 
+Wd.on("select.back", function() {
+    var row = Wd.get("selected.row");
+    var parent = Wd.get("selected.parent");
+    if (row != undefined && Wd.get("row.opened", row) == true) {
+        Wd.request("row.close", row);
+    } else if (parent != undefined && parent >= 0) {
+        Wd.request("row.close", parent);
+    } else {
+        Wd.request("select.title");
+    }
+});
+
 this.onEnterFrame = function() {
     if (Wd.get("rows.count") != undefined && Wd.get("row.kind", first) == undefined) {
         Wd.request("rows.window", first, VISIBLE);

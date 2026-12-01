@@ -519,5 +519,16 @@ Wd.on("drum.hit", function(side, part) {
     hit(1, side, part);
 }, 2);
 
+Wd.on("entry.back", function() {
+    if (done || setup || picked || leaving >= 0) {
+        return;
+    }
+    if (choosing) {
+        choosing = false;
+        sound("ui.back");
+        refresh();
+    }
+});
+
 refresh();
 stop();

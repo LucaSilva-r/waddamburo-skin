@@ -1257,8 +1257,8 @@ function closeParent() {
     return true;
 }
 
-// The back button (Backspace, a controller's B): out of the course choice, else out of the folder; at the top the
-// home menu.
+// The back button (Backspace, a controller's B): out of the course choice, else out of the folder; at the top back to
+// title.
 Wd.on("select.back", function() {
     if (started || joining >= 0) {
         return;
@@ -1268,7 +1268,8 @@ Wd.on("select.back", function() {
         locked = [false, false];
         sound("ui.back");
     } else if (!closeParent() && pending == undefined) {
-        Wd.request("select.menu");
+        sound("ui.back");
+        Wd.request("select.title");
     }
 });
 
