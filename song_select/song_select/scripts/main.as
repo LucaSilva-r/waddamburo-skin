@@ -3,7 +3,9 @@
 // opens or closes one in place), songs with their level for the shown course; the cursor's row level on the right of
 // the drum, grown. Right: the song's details, its five courses as crests, the online top three for the shown course.
 // DON on a song moves the drum to the crests: rims pick one (or the back crest), DON plays it (select.course, then
-// song.start). Either drum drives the one cursor.
+// song.start). Either drum drives the one cursor. After the back crest, the wrench crest opens the drum's play options
+// (options.step), worked like the settings menu: rims move up and down, DON enters a row (then the rims change it and
+// DON leaves it), DON on Done closes.
 //
 // The screen opens from the entry's drum: its logo, rings and glow start where the entry left them (centre 640,280)
 // and glide left, growing into the drumhead and its rims, while the spokes come out along the rim.
@@ -148,6 +150,19 @@ var picks = [3, 3];
 var locked = [false, false];
 function two() {
     return Wd.get("player.joined", 1) == true && Wd.get("player.joined", 2) == true;
+}
+
+// The play options: a panel per drum (0 left, 1 right), opened from the wrench crest (choice or pick -2).
+var TOOL = -2;
+var OPT_KEYS = ["speed", "doron", "abekobe", "random", "shinuchi"];
+var OPT_LABELS = ["Speed", "Vanish", "Inverse", "Random", "Shin-uchi"];
+var OPT_RANDOM = ["Off", "Whimsical", "Haphazard"];
+var OPT_ROWS = OPT_KEYS.length + 1; // and Done
+var optOpen = [false, false], optRow = [0, 0], optEditing = [false, false];
+
+// One player: the drum that is playing (either drum drives the cursor; the options are that player's).
+function soloDrum() {
+    return Wd.get("player.joined", 1) == true ? 0 : 1;
 }
 
 // The drum this frame (the intro moves it): centre, drumhead and rim radii, 0 to 1 how far in.
@@ -881,14 +896,18 @@ function details() {
     var n = onSong ? chartCount() : 0;
     var shownChart = mode == "course" && choice >= 0 ? choice : firstChoice();
     var focus = mode == "course" ? (two() ? picks[lastPick] : choice) : shownChart;
+    // Course mode: the wrench and back crests take the row's first places, so one crest fewer shows (the row scrolls).
+    crestShown = mode == "course" ? CRESTS - 1 : CRESTS;
     if (focus >= 0) {
-        crestFirst = Math.max(0, Math.min(Math.max(0, n - CRESTS), focus - Math.floor(CRESTS / 2)));
+        crestFirst = Math.max(0, Math.min(Math.max(0, n - crestShown), focus - Math.floor(crestShown / 2)));
     }
-    crestFirst = Math.min(crestFirst, Math.max(0, n - CRESTS));
+    crestFirst = Math.min(crestFirst, Math.max(0, n - crestShown));
+    // One player on the wrench or back crest: that one grows, the shown course stays filled but small.
+    var aside = mode == "course" && !two() && choice < 0;
     for (var i = 0; i < CRESTS; i++) {
         var crest = self["c" + i];
         var j = crestFirst + i;
-        var has = j < n;
+        var has = j < n && i < crestShown;
         var ci = has ? chartCourse(j) : i;
         var v = has ? Wd.get("chart.stars", j) : undefined;
         setText(crest.glyph, COURSE_GLYPH[ci]);
@@ -900,20 +919,20 @@ function details() {
         var picked = mode == "course" && (two() ? j == picks[0] || j == picks[1] : j == choice);
         tint(crest.halo, COURSE_RGB[ci], mode == "course" && two() ? 0 : picked ? 0.4 : on ? 0.2 : 0);
         // Two players choosing: picked crests are filled, not grown (two grown crests side by side overlap).
-        var scale = on && !(mode == "course" && two()) ? 100 : 82;
+        var scale = on && !(mode == "course" && two()) && !aside ? 100 : 82;
         crest.size = crest.size == undefined ? scale : crest.size + (scale - crest.size) * 0.3;
-        var homeCrest = (mode == "course" ? 952 : 882) + i * 70;
+        var homeCrest = (mode == "course" ? 1022 : 882) + i * 70;
         crest.home = crest.home == undefined ? homeCrest : crest.home + (homeCrest - crest.home) * 0.3;
         panelPart(crest, crest.home, 250, crest.size);
         // An end crest with more beyond it fades: the row goes on.
-        var edge = i == 0 && crestFirst > 0 || i == CRESTS - 1 && j < n - 1;
-        crest._alpha = (!has ? (onSong ? 0 : 30) : edge ? 55 : 100) * shownIn;
+        var edge = i == 0 && crestFirst > 0 || i == crestShown - 1 && j < n - 1;
+        crest._alpha = (!has ? (onSong || i >= crestShown ? 0 : 30) : edge ? 55 : 100) * shownIn;
     }
-    var before = crestFirst, after = Math.max(0, n - crestFirst - CRESTS);
+    var before = crestFirst, after = Math.max(0, n - crestFirst - crestShown);
     setText(self.moreL, before > 0 ? "‹ " + before : "");
     setText(self.moreR, after > 0 ? after + " ›" : "");
     panelPart(self.moreL, self.c0.home, 196, 100);
-    panelPart(self["moreR"], self["c" + (CRESTS - 1)].home, 196, 100);
+    panelPart(self["moreR"], self["c" + (crestShown - 1)].home, 196, 100);
     self.moreL._alpha = self.moreR._alpha = shownIn * 100;
     // Two players: a 1P and a 2P marker over each drum's crest (bigger once locked in).
     var both = mode == "course" && two();
@@ -924,11 +943,11 @@ function details() {
             continue;
         }
         var slot = picks[m] - crestFirst;
-        if (picks[m] != -1 && (slot < 0 || slot >= CRESTS)) {
+        if (picks[m] >= 0 && (slot < 0 || slot >= crestShown)) {
             marker._visible = false;   // its crest is scrolled out of the row
             continue;
         }
-        var target = picks[m] == -1 ? self.back : self["c" + slot];
+        var target = picks[m] == -1 ? self.back : picks[m] == TOOL ? self.tool : self["c" + slot];
         var shared = picks[0] == picks[1];
         setText(marker.tag, (m + 1) + "P");
         tint(marker.disc, rgb("player." + (m + 1)));
@@ -943,8 +962,12 @@ function details() {
     tint(back.disc, SURFACE);
     tint(back.ring, WHITE, 0.3);
     tint(back.halo, WHITE, mode == "course" && (two() ? picks[0] == -1 || picks[1] == -1 : choice == -1) ? 0.3 : 0);
-    panelPart(back, 882, 250, 82);
+    var backSize = mode == "course" && !two() && choice == -1 ? 100 : 82;
+    back.size = back.size == undefined ? backSize : back.size + (backSize - back.size) * 0.3;
+    back.home = back.home == undefined ? 882 : back.home + (882 - back.home) * 0.3;
+    panelPart(back, back.home, 250, back.size);
     back._alpha += ((mode == "course" ? 100 : 0) - back._alpha) * 0.3;
+    drawOptions(shownIn);
 
     var lv = onSong && shownChart >= 0 ? Wd.get("chart.stars", shownChart) : undefined;
     var shownName = onSong && shownChart >= 0 ? Wd.get("chart.name", shownChart) : undefined;
@@ -1127,6 +1150,7 @@ function showCourse(i) {
 }
 
 var CRESTS = 5;             // crests shown at once
+var crestShown = CRESTS;    // crests showing now (course mode: one fewer, the wrench and back crests come first)
 var crestFirst = 0;         // the chart on the first crest
 var lastPick = 0;           // two players: the drum that moved its crest last (the row follows it)
 
@@ -1172,20 +1196,18 @@ function showChart(j, drum) {
     }
 }
 
-// The next crest the rims reach: the back crest, then each course the song has.
+// The next crest the rims reach: the back crest, the wrench, then each course the song has.
 function stepChoice(dir) {
     return stepFrom(choice, dir);
 }
 
 function stepFrom(from, dir) {
     var n = chartCount();
-    var at = from + dir;
-    if (at < -1) {
-        at = n - 1;
-    } else if (at > n - 1) {
-        at = -1;
-    }
-    return at;
+    // In the row's order: the back crest, the wrench, then the charts; wrapping at either end.
+    var places = n + 2;
+    var at = (from == -1 ? 0 : from == TOOL ? 1 : from + 2) + dir;
+    at = (at % places + places) % places;
+    return at == 0 ? -1 : at == 1 ? TOOL : at - 2;
 }
 
 // Two players: both drums' courses to the engine, then the song.
@@ -1259,6 +1281,7 @@ function decide() {
 
 // Out of time: one step a frame towards a song (open what is closed, go down into it), then play its course.
 function pickForThePlayer() {
+    optOpen = [false, false];
     var row = Wd.get("selected.row");
     var kind = Wd.get("selected.kind");
     if (mode == "course") {
@@ -1305,8 +1328,18 @@ function hit(d, side, part) {
         }
         return;
     }
+    // A drum's options panel takes its hits (one player: whichever drum).
+    var od = two() ? d : soloDrum();
+    if (optOpen[od]) {
+        optionsHit(od, side, part);
+        return;
+    }
     if (mode == "course" && two()) {
         if (part == "don") {
+            if (picks[d] == TOOL) {
+                openOptions(d);
+                return;
+            }
             if (picks[d] == -1) {
                 mode = "browse";
                 locked = [false, false];
@@ -1332,7 +1365,9 @@ function hit(d, side, part) {
     }
     if (mode == "course") {
         if (part == "don") {
-            if (choice == -1) {
+            if (choice == TOOL) {
+                openOptions(soloDrum());
+            } else if (choice == -1) {
                 mode = "browse";
                 sound("ui.back");
             } else {
@@ -1390,6 +1425,11 @@ Wd.on("select.back", function() {
     if (started || joining >= 0) {
         return;
     }
+    if (optOpen[0] || optOpen[1]) {
+        optOpen = [false, false];
+        sound("ui.back");
+        return;
+    }
     if (mode == "course" || mode == "confirm") {
         mode = "browse";
         locked = [false, false];
@@ -1418,6 +1458,126 @@ Wd.on("drum.hit", function(side, part) {
     hit(1, side, part);
 }, 2);
 
+// ---- play options: the wrench crest and a panel per drum --------------------------------------------------------------
+
+// The engine's names, written out (the skin linter checks each one).
+function optValue(key, d) {
+    if (key == "speed") return Wd.get("player.speed", d + 1);
+    if (key == "doron") return Wd.get("player.doron", d + 1);
+    if (key == "abekobe") return Wd.get("player.abekobe", d + 1);
+    if (key == "random") return Wd.get("player.random", d + 1);
+    return Wd.get("player.shinuchi", d + 1);
+}
+
+function optText(key, d) {
+    var v = optValue(key, d);
+    if (v == undefined) return "–";
+    if (key == "speed") return (v == Math.floor(v) ? v + ".0" : "" + v) + "x";
+    if (key == "random") return OPT_RANDOM[v];
+    return v ? "On" : "Off";
+}
+
+function optDefault(key, d) {
+    var v = optValue(key, d);
+    return key == "speed" ? v == 1 || v == undefined : key == "random" ? !v : v != true;
+}
+
+// What the wrench crest says under it: the speed when it is not 1.0x, else whether anything else is on.
+function optSummary(d) {
+    if (!optDefault("speed", d)) return optText("speed", d);
+    for (var i = 1; i < OPT_KEYS.length; i++)
+        if (!optDefault(OPT_KEYS[i], d)) return "On";
+    return "";
+}
+
+function openOptions(d) {
+    optOpen[d] = true;
+    optRow[d] = 0;
+    optEditing[d] = false;
+    var panel = self["opt" + (d + 1)];
+    for (var i = 0; i < OPT_ROWS; i++)
+        if (panel.list["r" + i] == undefined)
+            panel.list.attachMovie("optRow", "r" + i, i)._y = -76 + i * 38 + (i == OPT_ROWS - 1 ? 8 : 0);
+    panel._alpha = 0;
+    sound("ui.confirm");
+}
+
+function optionsHit(d, side, part) {
+    var row = optRow[d];
+    if (optEditing[d]) {
+        // In a row: the rims change its value, DON leaves it.
+        if (part == "ka") {
+            Wd.request("options.step", OPT_KEYS[row], side == "left" ? -1 : 1, d + 1);
+            sound("ui.move");
+        } else {
+            optEditing[d] = false;
+            sound("ui.back");
+        }
+    } else if (part == "ka") {
+        // The rims move up and down, as in the settings menu.
+        var next = Math.max(0, Math.min(OPT_ROWS - 1, row + (side == "left" ? -1 : 1)));
+        if (next != row) {
+            optRow[d] = next;
+            sound("ui.move");
+        }
+    } else if (row < OPT_KEYS.length) {
+        optEditing[d] = true;
+        sound("ui.step");
+    } else {
+        optOpen[d] = false;
+        sound("ui.back");
+    }
+}
+
+// Each frame: the wrench crest beside the back crest (course mode), and the open panels.
+function drawOptions(shownIn) {
+    var tool = self.tool;
+    var solo = soloDrum();
+    var lit = mode == "course" && (two() ? picks[0] == TOOL || picks[1] == TOOL : choice == TOOL);
+    tint(tool.disc, SURFACE);
+    // Gold, apart from the back crest's grey: the options' colour (changed values are gold in the panel too).
+    tint(tool.ring, GOLD_RGB, lit ? 1 : 0.55);
+    tint(tool.halo, GOLD_RGB, lit ? 0.3 : 0);
+    tint(tool.icon, lit ? GOLD_RGB : MUTED);
+    setText(tool.level, two() ? "" : optSummary(solo));
+    tint(tool.level, GOLD_RGB);
+    var toolSize = mode == "course" && !two() && choice == TOOL ? 100 : 82;
+    tool.size = tool.size == undefined ? toolSize : tool.size + (toolSize - tool.size) * 0.3;
+    panelPart(tool, 952, 250, tool.size);
+    tool._alpha += ((mode == "course" ? 100 : 0) - tool._alpha) * 0.3;
+    var both = two();
+    for (var d = 0; d < 2; d++) {
+        var panel = self["opt" + (d + 1)];
+        var open = optOpen[d] && mode == "course" && !started;
+        if (!open) optOpen[d] = false;
+        panel._alpha += ((open ? 100 : 0) - panel._alpha) * 0.35;
+        panel._visible = panel._alpha > 1;
+        if (!panel._visible) continue;
+        // Two players: side by side in the column, smaller.
+        // Over its player's name board: 1P's at the bottom left, 2P's at the bottom right (anchored in movie.json).
+        var colour = rgb("player." + (d + 1));
+        setText(panel.head, (d + 1) + "P  ·  Play options");
+        for (var i = 0; i < OPT_ROWS; i++) {
+            var r = panel.list["r" + i];
+            if (r == undefined) continue;
+            var here = i == optRow[d];
+            var editing = here && optEditing[d];
+            if (i < OPT_KEYS.length) {
+                setText(r.label, OPT_LABELS[i]);
+                var shown = optText(OPT_KEYS[i], d);
+                setText(r.value, editing ? "‹  " + shown + "  ›" : shown);
+                tint(r.value, optDefault(OPT_KEYS[i], d) || editing ? WHITE : GOLD_RGB);
+            } else {
+                setText(r.label, "Done");
+                setText(r.value, "");
+            }
+            r.hi._visible = here;
+            tint(r.hi, colour, editing ? 1 : 0.45);
+            tint(r.label, WHITE);
+        }
+    }
+}
+
 function hints() {
     var kind = Wd.get("selected.kind");
     if (mode == "confirm") {
@@ -1426,12 +1586,16 @@ function hints() {
     } else if (DAN && kind == "course") {
         setText(self.hintRow.kaText, "Ka · turn");
         setText(self.hintRow.donText, "Don · choose");
+    } else if (optOpen[0] || optOpen[1]) {
+        var e = optEditing[0] || optEditing[1];
+        setText(self.hintRow.kaText, e ? "Ka · change" : "Ka · up / down");
+        setText(self.hintRow.donText, e ? "Don · done" : "Don · choose");
     } else if (mode == "course" && two()) {
         setText(self.hintRow.kaText, "Ka · your course");
         setText(self.hintRow.donText, "Don · ready (both start it)");
     } else if (mode == "course") {
         setText(self.hintRow.kaText, "Ka · course");
-        setText(self.hintRow.donText, choice == -1 ? "Don · back" : "Don · play");
+        setText(self.hintRow.donText, choice == -1 ? "Don · back" : choice == TOOL ? "Don · play options" : "Don · play");
     } else {
         setText(self.hintRow.kaText, "Ka · turn");
         setText(self.hintRow.donText, kind == "song" ? "Don · choose course" : kind == "back" ? "Don · back" : kind == "folder"
@@ -1521,6 +1685,9 @@ this.onEnterFrame = function() {
 
 detail._alpha = 0;
 this.back._alpha = 0;
+this.tool._alpha = 0;
+this.opt1._alpha = this.opt2._alpha = 0;
+this.opt1._visible = this.opt2._visible = false;
 readStage();
 drum();
 stop();

@@ -1,23 +1,45 @@
 // player_name: a drum's name board (the entry, song select, a song): a pill with the player's avatar (the engine fills
 // "avatar"; their initial under it) and name (Drumhead look). On the entry it slides in from the left when its player joins.
+// The player's play options show as symbols at its right end (they carry over from song to song).
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
     "board": "textures/board.svg",
-    "mask": "textures/mask.svg"
+    "mask": "textures/mask.svg",
+    "line": "textures/line.svg",
+    "vanish": "textures/eye-off.svg",
+    "inverse": "textures/arrow-left-right.svg",
+    "random": "textures/shuffle.svg",
+    "shinuchi": "textures/target.svg"
   },
   "shapes": {
     "board": { "texture": "board", "rect": [0, 0, 272, 40] },
     "mask": { "texture": "mask", "rect": [6, 6, 28, 28] },
-    "avatar": { "rect": [6, 6, 28, 28] }
+    "avatar": { "rect": [6, 6, 28, 28] },
+    "line": { "texture": "line", "rect": [-0.5, -8, 1, 16] },
+    "vanish": { "texture": "vanish", "rect": [-7, -7, 14, 14] },
+    "inverse": { "texture": "inverse", "rect": [-7, -7, 14, 14] },
+    "random": { "texture": "random", "rect": [-7, -7, 14, 14] },
+    "shinuchi": { "texture": "shinuchi", "rect": [-7, -7, 14, 14] }
   },
   "texts": {
     "initial": { "rect": [-14, -10, 28, 20], "font": "zen-bold", "size": 14, "align": "center", "color": "#f3ebe8" },
-    "name": { "rect": [0, -12, 214, 24], "font": "zen-bold", "size": 16, "align": "left", "fit": "shrink", "color": "#f3ebe8" }
+    "name": { "rect": [0, -12, 214, 24], "font": "zen-bold", "size": 16, "align": "left", "fit": "shrink", "color": "#f3ebe8" },
+    "name160": { "rect": [0, -12, 160, 24], "font": "zen-bold", "size": 16, "align": "left", "fit": "ellipsis", "color": "#f3ebe8" },
+    "name120": { "rect": [0, -12, 120, 24], "font": "zen-bold", "size": 16, "align": "left", "fit": "shrink", "color": "#f3ebe8" },
+    "name90": { "rect": [0, -12, 90, 24], "font": "zen-bold", "size": 16, "align": "left", "fit": "shrink", "color": "#f3ebe8" },
+    "speed": { "rect": [-26, -9, 26, 18], "font": "barlow", "size": 15, "align": "right", "color": "#ffffff" }
   },
   "sprites": {
+    "iLine": { "frames": 1, "export": "line", "layers": [{ "character": "line", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iVanish": { "frames": 1, "export": "vanish", "layers": [{ "character": "vanish", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iInverse": { "frames": 1, "export": "inverse", "layers": [{ "character": "inverse", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iRandom": { "frames": 1, "export": "random", "layers": [{ "character": "random", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iShinuchi": { "frames": 1, "export": "shinuchi", "layers": [{ "character": "shinuchi", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iSpeed": { "frames": 1, "export": "speed", "layers": [{ "character": "speed", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "holder": { "frames": 1, "layers": [] },
     "plate": {
       "frames": 1,
       "layers": [
@@ -25,7 +47,11 @@
         { "character": "initial", "name": "initial", "keys": [{ "frame": 0, "x": 20, "y": 20 }] },
         { "character": "mask", "name": "avatarMask", "masks": 1, "keys": [{ "frame": 0 }] },
         { "character": "avatar", "name": "avatar", "keys": [{ "frame": 0 }] },
-        { "character": "name", "name": "label", "keys": [{ "frame": 0, "x": 44, "y": 20 }] }
+        { "character": "name", "name": "label", "keys": [{ "frame": 0, "x": 44, "y": 20 }] },
+        { "character": "name160", "name": "label160", "keys": [{ "frame": 0, "x": 44, "y": 20 }] },
+        { "character": "name120", "name": "label120", "keys": [{ "frame": 0, "x": 44, "y": 20 }] },
+        { "character": "name90", "name": "label90", "keys": [{ "frame": 0, "x": 44, "y": 20 }] },
+        { "character": "holder", "name": "mods", "keys": [{ "frame": 0, "y": 20 }] }
       ]
     },
     "main": {

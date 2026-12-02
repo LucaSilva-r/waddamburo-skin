@@ -37,3 +37,7 @@ every push. The skin editor (`Waddamburo.App --skin`, or F7 in the game) shows t
 ## Licence
 
 MIT, as the engine.
+
+`indicator/player_name/textures/` holds four [Lucide](https://github.com/lucide-icons/lucide/tree/03eae6069edfc373673bd05d723491f05ba936e3/icons)
+icons (`eye-off`, `arrow-left-right`, `shuffle`, `target`; stroke colour set to white, size 64), ISC License,
+copyright (c) 2026 Lucide Icons and Contributors (inherited Feather icons: MIT, copyright (c) 2013-present Cole Bemis).
