@@ -1,27 +1,27 @@
-// The dan course under the lane. Left: the rank (its crest in the tier's colour), the course's songs with the one
-// playing lit, the notes left. Right: a row per exam (dan.exam.*), made when the list grows and removed when it
-// shrinks, written again whenever one of its values changes. An "under" exam (OKs, BADs) shows what is left of its
-// allowance: the bar drains, the gold tick is where the gold allowance runs out.
+// The dan course under the lane (Drumhead): open borderless layout matching the soul gauge. Left rail has rank
+// badge/name, prominent song progress dots, and total notes left; right has large pill progress bars with crisp
+// target ticks and big values. Color communicates state: white in progress, red pass met, gold pass met, dimmed
+// when failed.
 
 var self = this;
-var LEFT = 340, TOP = 466, GAP = 82, GAP4 = 66;
-var BAR = 440;
+var LEFT = 304, BAR_X = 196, BAR = 490;
 
 function rgb(name) {
     var c = Wd.color(name);
     return [c >> 16 & 255, c >> 8 & 255, c & 255];
 }
 var WHITE = rgb("text"), MUTED = rgb("muted"), RED = rgb("red"), BLUE = rgb("blue"), GOLD = rgb("gold");
-var PURPLE = rgb("course.ura"), INK = [42, 29, 5], SOFT_RED = [238, 106, 112];
+var TRACK = rgb("surfaceHigh"), BG = rgb("background"), PURPLE = rgb("course.ura"), SOFT_RED = [238, 106, 112];
+
 var EXAMS = {
-    soul_gauge: { glyph: "魂", name: "魂ゲージ", unit: "%", under: false },
-    goods: { glyph: "良", name: "良", unit: "", under: false },
-    oks: { glyph: "可", name: "可", unit: "", under: true },
-    bads: { glyph: "不", name: "不可", unit: "", under: true },
-    combo: { glyph: "続", name: "最大コンボ", unit: "", under: false },
-    hits: { glyph: "叩", name: "叩けた数", unit: "", under: false },
-    score: { glyph: "点", name: "スコア", unit: "", under: false },
-    rolls: { glyph: "連", name: "連打数", unit: "", under: false }
+    soul_gauge: { name: "Soul Gauge", unit: "%", under: false },
+    goods:      { name: "GOOD",       unit: "",  under: false },
+    oks:        { name: "OK",         unit: "",  under: true  },
+    bads:       { name: "BAD",        unit: "",  under: true  },
+    combo:      { name: "Max Combo",  unit: "",  under: false },
+    hits:       { name: "Hits",       unit: "",  under: false },
+    score:      { name: "Score",      unit: "",  under: false },
+    rolls:      { name: "Drumrolls",  unit: "",  under: false }
 };
 
 function tint(clip, c, alpha) {
@@ -48,11 +48,16 @@ function thousands(n) {
 var rows = 0;
 
 function place() {
-    var gap = rows > 3 ? GAP4 : GAP;
-    var top = rows > 3 ? 456 : TOP;
+    var compact = rows > 3;
+    var step = compact ? 82 : 106;
+    var top = compact ? 411 : rows == 1 ? 528 : rows == 2 ? 475 : 422;
+    var sepY = step / 2;
     for (var i = 0; i < rows; i++) {
-        self.rowHolder["row" + i]._x = LEFT;
-        self.rowHolder["row" + i]._y = top + gap * i;
+        var r = self.rowHolder["row" + i];
+        r._x = LEFT;
+        r._y = top + step * i;
+        r.sep._y = sepY;
+        r.sep._visible = i < rows - 1;
     }
 }
 
@@ -61,7 +66,7 @@ function write(index) {
     if (row == undefined) return;
     var type = Wd.get("dan.exam.type", index);
     var d = EXAMS[type];
-    if (d == undefined) d = { glyph: "?", name: type == undefined ? "" : type, unit: "", under: false };
+    if (d == undefined) d = { name: type == undefined ? "" : type, unit: "", under: false };
     var target = Wd.get("dan.exam.target", index);
     var gold = Wd.get("dan.exam.gold", index);
     var value = Wd.get("dan.exam.value", index);
@@ -73,40 +78,29 @@ function write(index) {
     var atRed = d.under ? value < target : value >= target;
     var atGold = hasGold && (d.under ? value < gold : value >= gold);
 
-    setText(row.glyph, d.glyph);
     setText(row.name, d.name);
-    setText(row.rule, thousands(target) + d.unit + (d.under ? " 未満" : " 以上")
-        + (hasGold ? " · 金 " + thousands(gold) + d.unit + (d.under ? " 未満" : "") : ""));
 
-    // The bar: an "under" exam's allowance left, else the way to the gold target (a little past it).
+    // Bar fill: an "under" exam drains its allowance; a "reach" exam fills past the gold target (or 100% for gauge).
     var max = d.under ? target : type == "soul_gauge" ? 100 : Math.max(target, gold) * 1.08;
     var part = max <= 0 ? 0 : d.under ? Math.max(0, target - value) / max : Math.min(1, value / max);
+    tint(row.track, TRACK, 0.95);
     row.fill._xscale = part * 100;
     row.fill._visible = part > 0.001;
-    row.red._visible = !d.under;
-    row.red._x = 266 + (max <= 0 ? 0 : target / max * BAR);
-    row.gold._visible = hasGold;
-    row.gold._x = 266 + Math.min(BAR - 1, max <= 0 ? 0 : (d.under ? (target - gold) / max : gold / max) * BAR);
+
+    row.red._visible = !d.under && max > 0;
+    row.red._x = BAR_X + (max <= 0 ? 0 : target / max * BAR);
+    row.gold._visible = hasGold && max > 0;
+    row.gold._x = BAR_X + Math.min(BAR - 2, max <= 0 ? 0 : (d.under ? (target - gold) / max : gold / max) * BAR);
     tint(row.red, SOFT_RED);
     tint(row.gold, GOLD);
 
-    var state = failed ? MUTED : atGold ? GOLD : atRed ? RED : WHITE;
-    tint(row.fill, state, failed ? 0.35 : 1);
-    tint(row.ring, failed ? MUTED : atGold || atRed ? state : WHITE, failed ? 0.4 : atGold || atRed ? 1 : 0.3);
-    row.disc._visible = !failed && (atGold || atRed);
-    tint(row.disc, state, 0.16);
-    tint(row.glyph, failed ? MUTED : WHITE);
+    var state = failed ? SOFT_RED : atGold ? GOLD : atRed ? RED : WHITE;
+    tint(row.fill, state, failed ? 0.25 : 1);
+    tint(row.value, failed ? SOFT_RED : atGold ? GOLD : WHITE);
 
-    setText(row.value, thousands(value));
-    setText(row.unit, d.under ? "/ " + thousands(target) : d.unit);
-    var chip = failed ? "不合格" : atGold ? "金" : atRed ? "合格" : "";
-    setText(row.chipText, chip);
-    row.chip._visible = chip != "" && !failed;
-    row.chipRing._visible = failed;
-    tint(row.chip, state);
-    tint(row.chipRing, SOFT_RED);
-    tint(row.chipText, failed ? SOFT_RED : atGold ? INK : WHITE);
-    row._alpha = failed ? 55 : 100;
+    setText(row.value, thousands(value) + d.unit);
+    setText(row.target, (d.under ? "< " : "/ ") + thousands(target) + d.unit);
+    row._alpha = failed ? 42 : 100;
 }
 
 Wd.on("dan.exam.count", function(count) {
@@ -139,37 +133,40 @@ Wd.on("dan.name", function(name) {
     setText(self.name, name == undefined ? "" : name);
 });
 Wd.on("dan.notesLeft", function(left) {
-    setText(self.caption, left == undefined ? "" : "残りノーツ · notes left");
+    setText(self.caption, left == undefined ? "" : "NOTES LEFT");
     setText(self.left, left == undefined ? "" : thousands(left));
 });
 
-var steps = 0;
+var dots = 0;
 
-function drawSteps() {
+function drawDots() {
     var song = Wd.get("dan.song");
     var n = 0;
     while (n < 6 && Wd.get("dan.songTitle", n) != undefined) n++;
-    for (; steps < n; steps++) {
-        var s = self.stepHolder.attachMovie("step", "s" + steps, steps);
-        s._x = 40;
-        s._y = 496 + 32 * steps;
+    var spacing = n <= 3 ? 66 : n == 4 ? 54 : 42;
+    for (; dots < n; dots++) {
+        var d = self.dotHolder.attachMovie("dot", "d" + dots, dots);
+        d._x = 60 + spacing * dots;
+        d._y = 496;
+        tint(d.back, BG);
     }
-    for (; steps > n; steps--) self.stepHolder["s" + (steps - 1)].removeMovieClip();
-    self.stem._visible = n > 1;
-    self.stem._yscale = n > 1 ? 32 * (n - 1) / 64 * 100 : 0;
+    for (; dots > n; dots--) self.dotHolder["d" + (dots - 1)].removeMovieClip();
+    self.dotLine._visible = n > 1;
+    self.dotLine._xscale = n > 1 ? spacing * (n - 1) : 0;
     for (var i = 0; i < n; i++) {
-        var clip = self.stepHolder["s" + i];
+        var clip = self.dotHolder["d" + i];
         var now = song == i + 1, done = song != undefined && i + 1 < song;
-        setText(clip.title, Wd.get("dan.songTitle", i));
-        clip.bead._visible = now || done;
-        tint(clip.bead, now ? RED : WHITE);
-        tint(clip.ring, now ? RED : WHITE, now || done ? 1 : 0.4);
-        tint(clip.title, now ? WHITE : MUTED);
-        clip._alpha = now ? 100 : done ? 60 : 45;
+        clip._xscale = clip._yscale = now ? 100 : 82;
+        clip.disc._visible = now || done;
+        tint(clip.disc, now ? RED : WHITE, now ? 1 : 0.72);
+        tint(clip.ring, now ? RED : WHITE, now || done ? 1 : 0.35);
+        setText(clip.num, "" + (i + 1));
+        tint(clip.num, now ? WHITE : done ? BG : MUTED);
     }
+    setText(self.songLabel, song != undefined && n > 0 ? "SONG " + song + " / " + n : "");
 }
-Wd.on("dan.song", drawSteps);
-Wd.on("dan.songTitle", drawSteps);
+Wd.on("dan.song", drawDots);
+Wd.on("dan.songTitle", drawDots);
 
-self.stem._visible = false;
+self.dotLine._visible = false;
 stop();

@@ -1,18 +1,19 @@
-// A dan course's card as each song starts: its songs as crests (一 二 三), the coming one big and red with a
-// ripple, the ones played small and white, those to come hollow; the song's number, title and subtitle under them.
-// It comes in on dan.song, holds three seconds and goes.
+// A dan course's song-switch banner: slides in on dan.songStart right as each song's 6s lead-in begins, softly dims
+// the exam panel underneath while keeping it visible, and glides out ~1.8s before the notes arrive.
 
 var self = this;
-var card = this.card;
-var HOLD = 180, IN = 14, OUT = 24;
-var GLYPHS = ["一", "二", "三", "四", "五", "六"];
-var left = 0;               // frames the card still shows
+var strip = this.strip;
+var scrim = this.scrim;
+var HOLD = 250, IN = 16, OUT = 22;
+var BASE_Y = 532;
+var left = 0;
+var activeSong = 0;
 
 function rgb(name) {
     var c = Wd.color(name);
     return [c >> 16 & 255, c >> 8 & 255, c & 255];
 }
-var WHITE = rgb("text"), MUTED = rgb("muted"), RED = rgb("red"), BG = rgb("background"), INK = rgb("background");
+var WHITE = rgb("text"), MUTED = rgb("muted"), RED = rgb("red"), BG = rgb("background"), SURFACE = rgb("surface");
 
 function tint(clip, c, alpha) {
     clip.transform.colorTransform = new flash.geom.ColorTransform(c[0] / 255, c[1] / 255, c[2] / 255,
@@ -23,85 +24,87 @@ function setText(field, text) {
     if (field.text != text) field.text = text;
 }
 
-tint(card.cover, BG);
-tint(card.glow, RED, 0.16);
-tint(card.line, WHITE, 0.14);
-tint(card.ripple0, RED);
-tint(card.ripple1, RED);
+tint(scrim, BG);
+tint(strip.panel, SURFACE, 0.94);
+tint(strip.barFill, RED, 0.85);
 
-function songs() {
+var dots = 0;
+
+function songCount() {
     var n = 0;
     while (n < 6 && Wd.get("dan.songTitle", n) != undefined) n++;
-    return Math.max(1, Math.min(3, n));
+    return Math.max(1, n);
 }
 
-function show() {
-    var song = Wd.get("dan.song");
+function show(song) {
     if (song == undefined) return;
-    var n = songs();
-    var xs = n == 1 ? [640] : n == 2 ? [555, 725] : [470, 640, 810];
-    card.line._x = xs[0];
-    card.line._xscale = (xs[n - 1] - xs[0]) / 340 * 100;
-    card.line._visible = n > 1;
-    for (var i = 0; i < 3; i++) {
-        var c = card["c" + i];
-        c._visible = i < n;
-        if (i >= n) continue;
-        var now = i + 1 == song, done = i + 1 < song;
-        c._x = xs[i];
-        c.baseScale = now ? 100 : 37;
-        c.disc._visible = now || done;
-        tint(c.disc, now ? RED : WHITE);
-        tint(c.ring, now ? RED : WHITE, now || done ? 1 : 0.4);
-        setText(c.glyph, GLYPHS[i]);
-        tint(c.glyph, now ? WHITE : done ? INK : MUTED);
-        if (now) {
-            card.ripple0._x = card.ripple1._x = xs[i];
-        }
-    }
-    setText(card.label, song + "曲目 · SONG " + song + " OF " + n);
+    activeSong = song;
+    var n = songCount();
+    setText(strip.label, "SONG " + song + " OF " + n);
     var title = Wd.get("song.title");
     var sub = Wd.get("song.subtitle");
-    setText(card.title, title == undefined ? "" : title);
-    setText(card.sub, sub == undefined ? "" : sub);
+    if (title == undefined || title == "") title = Wd.get("dan.songTitle", song - 1);
+    setText(strip.title, title == undefined ? "" : title);
+    var hasSub = sub != undefined && sub != "";
+    setText(strip.sub, hasSub ? sub : "");
+    strip.title._y = hasSub ? 1 : 9;
+
+    var spacing = n > 4 ? 34 : 42;
+    var rightX = 392;
+    var startX = rightX - spacing * (n - 1);
+    for (; dots < n; dots++) {
+        var d = strip.dotHolder.attachMovie("dot", "d" + dots, dots);
+        tint(d.back, SURFACE);
+    }
+    for (; dots > n; dots--) strip.dotHolder["d" + (dots - 1)].removeMovieClip();
+    for (var i = 0; i < n; i++) {
+        var c = strip.dotHolder["d" + i];
+        var now = i + 1 == song, done = i + 1 < song;
+        c._x = startX + spacing * i;
+        c._y = 0;
+        c._xscale = c._yscale = now ? 100 : 80;
+        c.disc._visible = now || done;
+        tint(c.disc, now ? RED : WHITE, now ? 1 : 0.68);
+        tint(c.ring, now ? RED : WHITE, now || done ? 1 : 0.35);
+        setText(c.num, "" + (i + 1));
+        tint(c.num, now ? WHITE : done ? BG : MUTED);
+    }
 }
 
-Wd.on("dan.song", function(song) {
+Wd.on("dan.songStart", function(song) {
     if (song == undefined) return;
     left = HOLD;
-    show();
+    show(song);
 });
-// The title can come after the song's number: the card follows it while it shows.
 Wd.on("song.title", function() {
-    if (left > 0) show();
+    if (left > 0) show(activeSong);
 });
 Wd.on("song.subtitle", function() {
-    if (left > 0) show();
+    if (left > 0) show(activeSong);
 });
 
 this.onEnterFrame = function() {
     if (left <= 0) {
-        card._visible = false;
+        strip._visible = false;
+        scrim._visible = false;
         return;
     }
     left--;
     var t = HOLD - left;
-    var k = Math.min(1, t / IN) * Math.min(1, left / OUT);
-    card._visible = true;
-    card._alpha = k * 100;
-    for (var i = 0; i < 3; i++) {
-        var c = card["c" + i];
-        var grow = c.baseScale * (0.85 + 0.15 * Math.min(1, t / IN));
-        c._xscale = c._yscale = grow;
-    }
-    // Two ripples a beat apart run out from the coming song's crest.
-    for (var r = 0; r < 2; r++) {
-        var p = ((t + r * 47) % 94) / 94;
-        var ring = card["ripple" + r];
-        ring._xscale = ring._yscale = 100 + 90 * p;
-        ring._alpha = (1 - p) * 60;
-    }
+    var inP = Math.min(1, t / IN);
+    var outP = Math.min(1, left / OUT);
+    var easeIn = 1 - (1 - inP) * (1 - inP) * (1 - inP);
+    var easeOut = outP * outP;
+    var k = Math.min(easeIn, easeOut);
+
+    strip._visible = true;
+    scrim._visible = true;
+    strip._alpha = k * 100;
+    scrim._alpha = k * 42;
+    strip._y = BASE_Y + (1 - easeIn) * 18 - (1 - easeOut) * 10;
+    strip.barFill._xscale = Math.max(0, left / HOLD) * 100;
 };
 
-card._visible = false;
+strip._visible = false;
+scrim._visible = false;
 stop();

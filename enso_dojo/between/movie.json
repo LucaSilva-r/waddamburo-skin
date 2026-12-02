@@ -1,143 +1,145 @@
-// between: a dan course's card as each song starts, Drumhead look: the course's songs as crests (一 二 三), the
-// coming one big and red with a ripple, its title under them. It covers the panel under the lane for three seconds.
+// between: sleek Drumhead pill song-switch banner for Dan-i Dojo. Slides in on dan.songStart right at the start of
+// each song's 6s lead-in, softly dimming the exam panel underneath while leaving it visible, and glides out before
+// the song's notes arrive.
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
+    "panel": "textures/panel.svg",
+    "border": "textures/border.svg",
     "disc": "textures/disc.svg",
     "ring": "textures/ring.svg",
-    "thin": "textures/thin.svg",
-    "rect": "textures/rect.svg",
-    "glow": "textures/glow.svg"
+    "rect": "textures/rect.svg"
   },
   "shapes": {
-    "cover": {
+    "scrim": {
       "texture": "rect",
       "rect": [
         -1000,
         0,
         2000,
-        320
+        370
       ]
     },
-    "glow": {
-      "texture": "glow",
+    "panel": {
+      "texture": "panel",
       "rect": [
-        -420,
-        -170,
-        840,
-        340
+        -430,
+        -48,
+        860,
+        96
       ]
     },
-    "line": {
+    "border": {
+      "texture": "border",
+      "rect": [
+        -430,
+        -48,
+        860,
+        96
+      ]
+    },
+    "bar": {
       "texture": "rect",
       "rect": [
         0,
-        -1,
-        340,
+        0,
+        792,
         2
       ]
     },
-    "crestDisc": {
+    "dotDisc": {
       "texture": "disc",
       "rect": [
-        -60,
-        -60,
-        120,
-        120
+        -15,
+        -15,
+        30,
+        30
       ]
     },
-    "crestRing": {
+    "dotRing": {
       "texture": "ring",
       "rect": [
-        -60,
-        -60,
-        120,
-        120
-      ]
-    },
-    "ripple": {
-      "texture": "thin",
-      "rect": [
-        -60,
-        -60,
-        120,
-        120
+        -15,
+        -15,
+        30,
+        30
       ]
     }
   },
   "texts": {
-    "glyph": {
-      "rect": [
-        -60.0,
-        -40.0,
-        120,
-        80
-      ],
-      "font": "zen-bold",
-      "size": 64,
-      "align": "center",
-      "color": "#ffffff",
-      "text": ""
-    },
     "label": {
       "rect": [
-        -400.0,
-        -10.0,
-        800,
-        20
+        0,
+        -9.0,
+        400,
+        18
       ],
       "font": "zen-bold",
-      "size": 14,
-      "align": "center",
+      "size": 13,
+      "align": "left",
       "color": "#ee6a70",
       "text": ""
     },
     "title": {
       "rect": [
-        -500.0,
-        -23.0,
-        1000,
-        46
+        0,
+        -22.0,
+        620,
+        44
       ],
       "font": "zen-bold",
-      "size": 34,
-      "align": "center",
+      "size": 32,
+      "align": "left",
       "color": "#f3ebe8",
       "text": "",
       "fit": "shrink"
     },
     "sub": {
       "rect": [
-        -450.0,
+        0,
         -10.0,
-        900,
+        620,
         20
       ],
       "font": "zen",
-      "size": 15,
-      "align": "center",
+      "size": 14,
+      "align": "left",
       "color": "#b3a5a6",
       "text": "",
       "fit": "ellipsis"
+    },
+    "dotNum": {
+      "rect": [
+        -15.0,
+        -10.0,
+        30,
+        20
+      ],
+      "font": "barlow",
+      "size": 17,
+      "align": "center",
+      "color": "#ffffff",
+      "text": ""
     }
   },
   "sprites": {
-    "crest": {
+    "dot": {
       "frames": 1,
+      "export": "dot",
       "layers": [
         {
-          "character": "crestDisc",
+          "character": "dotDisc",
           "keys": [
             {
               "frame": 0
             }
           ],
-          "name": "disc"
+          "name": "back"
         },
         {
-          "character": "crestRing",
+          "character": "dotRing",
           "keys": [
             {
               "frame": 0
@@ -146,116 +148,81 @@
           "name": "ring"
         },
         {
-          "character": "glyph",
+          "character": "dotDisc",
           "keys": [
             {
               "frame": 0
             }
           ],
-          "name": "glyph"
+          "name": "disc"
+        },
+        {
+          "character": "dotNum",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ],
+          "name": "num"
         }
       ]
     },
-    "card": {
+    "holder": {
+      "frames": 1,
+      "layers": []
+    },
+    "strip": {
       "frames": 1,
       "layers": [
         {
-          "character": "cover",
+          "character": "panel",
           "keys": [
             {
-              "frame": 0,
-              "x": 640,
-              "y": 400
+              "frame": 0
             }
           ],
-          "name": "cover"
+          "name": "panel"
         },
         {
-          "character": "glow",
+          "character": "border",
           "keys": [
             {
               "frame": 0,
-              "x": 640,
-              "y": 538,
-              "alpha": 0.16
-            }
-          ],
-          "name": "glow"
-        },
-        {
-          "character": "line",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 470,
-              "y": 492,
               "alpha": 0.14
             }
           ],
-          "name": "line"
+          "name": "border"
         },
         {
-          "character": "ripple",
+          "character": "bar",
           "keys": [
             {
               "frame": 0,
-              "x": 640,
-              "y": 492
+              "x": -396,
+              "y": 40,
+              "alpha": 0.1
             }
           ],
-          "name": "ripple0"
+          "name": "barTrack"
         },
         {
-          "character": "ripple",
+          "character": "bar",
           "keys": [
             {
               "frame": 0,
-              "x": 640,
-              "y": 492
+              "x": -396,
+              "y": 40
             }
           ],
-          "name": "ripple1"
-        },
-        {
-          "character": "crest",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 470,
-              "y": 492
-            }
-          ],
-          "name": "c0"
-        },
-        {
-          "character": "crest",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 492
-            }
-          ],
-          "name": "c1"
-        },
-        {
-          "character": "crest",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 810,
-              "y": 492
-            }
-          ],
-          "name": "c2"
+          "name": "barFill"
         },
         {
           "character": "label",
           "keys": [
             {
               "frame": 0,
-              "x": 640,
-              "y": 582
+              "x": -396,
+              "y": -26
             }
           ],
           "name": "label"
@@ -265,8 +232,8 @@
           "keys": [
             {
               "frame": 0,
-              "x": 640,
-              "y": 616
+              "x": -396,
+              "y": 3
             }
           ],
           "name": "title"
@@ -276,11 +243,20 @@
           "keys": [
             {
               "frame": 0,
-              "x": 640,
-              "y": 650
+              "x": -396,
+              "y": 27
             }
           ],
           "name": "sub"
+        },
+        {
+          "character": "holder",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ],
+          "name": "dotHolder"
         }
       ]
     },
@@ -291,13 +267,26 @@
       },
       "layers": [
         {
-          "character": "card",
+          "character": "scrim",
           "keys": [
             {
-              "frame": 0
+              "frame": 0,
+              "x": 640,
+              "y": 352
             }
           ],
-          "name": "card"
+          "name": "scrim"
+        },
+        {
+          "character": "strip",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 640,
+              "y": 532
+            }
+          ],
+          "name": "strip"
         }
       ]
     }

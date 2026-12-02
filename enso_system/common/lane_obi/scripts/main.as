@@ -73,6 +73,7 @@ function arrange() {
     var lanes = Wd.get("play.lanes"), lane = Wd.get("play.lane");
     var two = lanes == 2;
     var top = lane != 1;
+    self.counts._visible = Wd.get("dan.rank") == undefined;
     self.counts._y = !two ? 199.7 : top ? -51.4 : 227.8;
     self.crest._y = self.course._y = !two ? -172.6 : top ? -202.6 : 335.2; // level with the name pill
     self.crest._x = two ? 337.4 : 20.8;
@@ -86,6 +87,7 @@ function arrange() {
 }
 Wd.on("play.lanes", arrange);
 Wd.on("play.lane", arrange);
+Wd.on("dan.rank", arrange);
 
 self.progress._xscale = 0;
 showCourse();
