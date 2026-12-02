@@ -58,6 +58,37 @@ function play(i, y, selected) {
     clip.score.text = thousands(Wd.get("board.score", i));
     Wd.tint(clip.score, crown == "local" ? "muted" : "text");
     clip.judges.text = Wd.get("board.judges", i);
+    mods(clip.mods, i);
+}
+
+// The play's options, right to left ending before the score: the speed ("1.5x"), vanish, inverse, random (gold a
+// little, red a lot), shin-uchi, thin lines between them (as on the name board).
+var MODS_RIGHT = 680;
+function mods(holder, i) {
+    var list = [];
+    var speed = Wd.get("board.speed", i);
+    if (speed != undefined && speed != 1) list.push({id: "speed", w: 34,
+        text: (speed == Math.floor(speed) ? speed + ".0" : "" + speed) + "x"});
+    if (Wd.get("board.doron", i) == true) list.push({id: "vanish", w: 18});
+    if (Wd.get("board.abekobe", i) == true) list.push({id: "inverse", w: 18});
+    var random = Wd.get("board.random", i);
+    if (random > 0) list.push({id: "random", w: 18, red: random == 2});
+    if (Wd.get("board.shinuchi", i) == true) list.push({id: "shinuchi", w: 18});
+    var x = MODS_RIGHT;
+    for (var m = list.length - 1; m >= 0; m--) {
+        var mod = list[m];
+        var icon = holder.attachMovie(mod.id, "m" + m, m * 2);
+        icon._x = mod.id == "speed" ? x : x - mod.w / 2;
+        if (mod.text != undefined) icon.art.text = mod.text;
+        Wd.tint(icon, mod.red ? "red" : "gold");
+        x -= mod.w;
+        if (m > 0) {
+            var line = holder.attachMovie("line", "l" + m, m * 2 + 1);
+            line._x = x - 6;
+            Wd.tint(line, "text", 0.3);
+            x -= 12;
+        }
+    }
 }
 
 function draw() {

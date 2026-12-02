@@ -1,5 +1,6 @@
 // scores: the song select's leaderboard (Drumhead look), a page over the frosted screen. The list's kind and the
-// song's title at the top, the difficulties as a row of names under it, then the plays as hairline-ruled rows; a red
+// song's title at the top, the difficulties as a row of names under it, then the plays as hairline-ruled rows (their play options as the name
+// board's icons before the score); a red
 // tick on the drum's cursor (close, the difficulty, the list's kind, or a play). The engine keeps the board, the cursor
 // and the input (scope board); the script only draws them, and answers each board.revision with board.drawn:
 // unanswered, the game draws its built-in board.
@@ -9,11 +10,21 @@
   "root": "main",
   "textures": {
     "px": "textures/px.svg",
-    "dot": "textures/dot.svg"
+    "dot": "textures/dot.svg",
+    "line": "textures/line.svg",
+    "vanish": "textures/eye-off.svg",
+    "inverse": "textures/arrow-left-right.svg",
+    "random": "textures/shuffle.svg",
+    "shinuchi": "textures/target.svg"
   },
   "shapes": {
     "px": { "texture": "px", "rect": [0, 0, 4, 4] },
-    "dot": { "texture": "dot", "rect": [-16, -16, 32, 32] }
+    "dot": { "texture": "dot", "rect": [-16, -16, 32, 32] },
+    "line": { "texture": "line", "rect": [-0.5, -9, 1, 18] },
+    "vanish": { "texture": "vanish", "rect": [-9, -9, 18, 18] },
+    "inverse": { "texture": "inverse", "rect": [-9, -9, 18, 18] },
+    "random": { "texture": "random", "rect": [-9, -9, 18, 18] },
+    "shinuchi": { "texture": "shinuchi", "rect": [-9, -9, 18, 18] }
   },
   "texts": {
     "kicker": { "rect": [0, -11, 500, 22], "font": "barlow", "size": 18, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
@@ -22,11 +33,12 @@
     "tabText": { "rect": [0, -11, 150, 22], "font": "zen-bold", "size": 17, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
     "rank": { "rect": [-60, -12, 60, 24], "font": "barlow", "size": 20, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" },
     "name": { "rect": [0, -12, 400, 24], "font": "zen", "size": 17, "align": "left", "fit": "ellipsis", "color": "#f3ebe8", "text": "" },
-    "crown": { "rect": [0, -9, 160, 18], "font": "zen-bold", "size": 14, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "crown": { "rect": [0, -11, 140, 22], "font": "zen-bold", "size": 18, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
     "score": { "rect": [-200, -13, 200, 26], "font": "barlow", "size": 24, "align": "right", "fit": "shrink", "color": "#f3ebe8", "text": "" },
     "judges": { "rect": [-170, -9, 170, 18], "font": "barlow", "size": 15, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" },
     "message": { "rect": [-480, -12, 960, 24], "font": "zen", "size": 17, "align": "center", "fit": "shrink", "color": "#b3a5a6", "text": "" },
     "footLeft": { "rect": [0, -8, 520, 16], "font": "barlow", "size": 14, "align": "left", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "speedText": { "rect": [-40, -9, 40, 18], "font": "barlow", "size": 17, "align": "right", "color": "#ffffff", "text": "" },
     "footRight": { "rect": [-520, -8, 520, 16], "font": "barlow", "size": 14, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" }
   },
   "sprites": {
@@ -42,8 +54,15 @@
       { "character": "crown", "name": "crown", "keys": [{ "frame": 0, "x": 520, "y": 23 }] },
       { "character": "score", "name": "score", "keys": [{ "frame": 0, "x": 860, "y": 23 }] },
       { "character": "judges", "name": "judges", "keys": [{ "frame": 0, "x": 1040, "y": 23 }] },
+      { "character": "holder", "name": "mods", "keys": [{ "frame": 0, "y": 23 }] },
       { "character": "px", "name": "line", "keys": [{ "frame": 0, "y": 45, "scaleX": 260, "scaleY": 0.25, "alpha": 0.07 }] }
     ] },
+    "iLine": { "frames": 1, "export": "line", "layers": [{ "character": "line", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iVanish": { "frames": 1, "export": "vanish", "layers": [{ "character": "vanish", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iInverse": { "frames": 1, "export": "inverse", "layers": [{ "character": "inverse", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iRandom": { "frames": 1, "export": "random", "layers": [{ "character": "random", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iShinuchi": { "frames": 1, "export": "shinuchi", "layers": [{ "character": "shinuchi", "name": "art", "keys": [{ "frame": 0 }] }] },
+    "iSpeed": { "frames": 1, "export": "speed", "layers": [{ "character": "speedText", "name": "art", "keys": [{ "frame": 0 }] }] },
     "holder": { "frames": 1, "layers": [] },
     "main": { "frames": 1, "layers": [
       { "character": "px", "name": "veil", "anchor": "stretch", "keys": [{ "frame": 0, "scaleX": 320, "scaleY": 180, "alpha": 0.62 }] },
