@@ -84,7 +84,7 @@ function mods() {
     // The name field's right edge (44 + width) stays left of the first option.
     var room = x - 44 - 8;
     var field = 0;
-    while (field < NAME_FIELDS.length - 1 && NAME_FIELDS[field][0] > room) field++;
+    while (parts > 0 && field < NAME_FIELDS.length - 1 && NAME_FIELDS[field][0] > room) field++;
     for (var f = 0; f < NAME_FIELDS.length; f++)
         self.plate[NAME_FIELDS[f][1]].text = shown && f == field ? name : "";
 }

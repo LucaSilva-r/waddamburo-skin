@@ -154,6 +154,7 @@ function two() {
 
 // The play options: a panel per drum (0 left, 1 right), opened from the wrench crest (choice or pick -2).
 var TOOL = -2;
+var BOARD = -3; // the leaderboard crest (one player): Wd.request("scores.show")
 var OPT_KEYS = ["speed", "doron", "abekobe", "random", "shinuchi"];
 var OPT_LABELS = ["Speed", "Vanish", "Inverse", "Random", "Shin-uchi"];
 var OPT_RANDOM = ["Off", "Whimsical", "Haphazard"];
@@ -968,6 +969,7 @@ function details() {
     panelPart(back, back.home, 250, back.size);
     back._alpha += ((mode == "course" ? 100 : 0) - back._alpha) * 0.3;
     drawOptions(shownIn);
+    drawEmpty(shownIn);
 
     var lv = onSong && shownChart >= 0 ? Wd.get("chart.stars", shownChart) : undefined;
     var shownName = onSong && shownChart >= 0 ? Wd.get("chart.name", shownChart) : undefined;
@@ -1203,11 +1205,15 @@ function stepChoice(dir) {
 
 function stepFrom(from, dir) {
     var n = chartCount();
-    // In the row's order: the back crest, the wrench, then the charts; wrapping at either end.
-    var places = n + 2;
-    var at = (from == -1 ? 0 : from == TOOL ? 1 : from + 2) + dir;
-    at = (at % places + places) % places;
-    return at == 0 ? -1 : at == 1 ? TOOL : at - 2;
+    // In the row's order: the back crest, the wrench, the leaderboard (one player), then the charts; wrapping at
+    // either end.
+    var lead = two() ? [-1, TOOL] : [-1, TOOL, BOARD];
+    var places = n + lead.length;
+    var at = from >= 0 ? from + lead.length : 0;
+    for (var l = 0; l < lead.length; l++)
+        if (lead[l] == from) at = l;
+    at = ((at + dir) % places + places) % places;
+    return at < lead.length ? lead[at] : at - lead.length;
 }
 
 // Two players: both drums' courses to the engine, then the song.
@@ -1328,6 +1334,16 @@ function hit(d, side, part) {
         }
         return;
     }
+    if (empty()) {
+        if (part == "don") {
+            sound("ui.confirm");
+            Wd.request("select.menu");
+        } else {
+            sound("ui.back");
+            Wd.request("select.title");
+        }
+        return;
+    }
     // A drum's options panel takes its hits (one player: whichever drum).
     var od = two() ? d : soloDrum();
     if (optOpen[od]) {
@@ -1365,7 +1381,9 @@ function hit(d, side, part) {
     }
     if (mode == "course") {
         if (part == "don") {
-            if (choice == TOOL) {
+            if (choice == BOARD) {
+                sound(Wd.request("scores.show") ? "ui.confirm" : "ui.error");
+            } else if (choice == TOOL) {
                 openOptions(soloDrum());
             } else if (choice == -1) {
                 mode = "browse";
@@ -1383,31 +1401,13 @@ function hit(d, side, part) {
         return;
     }
     if (part == "don") {
-        wiggles = 0;
         decide();
     } else {
         show(Wd.get("selected.row") + (side == "left" ? -1 : 1));
-        wiggle(side);
     }
 }
 
-// Ka left, ka right, ka left... quickly (WIGGLE hits, either side first): the folder the cursor is in closes.
-var WIGGLE = 6, WIGGLE_GAP = 20; // hits, and frames at most between two
-var wiggles = 0, wiggleSide = "", wiggleAt = -100;
-
-function wiggle(side) {
-    wiggles = side != wiggleSide && frame - wiggleAt <= WIGGLE_GAP ? wiggles + 1 : 1;
-    wiggleSide = side;
-    wiggleAt = frame;
-    var folder = Wd.get("selected.parent");
-    if (wiggles < WIGGLE || folder == undefined) {
-        return;
-    }
-    wiggles = 0;
-    closeParent();
-}
-
-// Closes the folder the cursor is in (a back row, the wiggle, the back button); false at the top.
+// Closes the folder the cursor is in (a back row, the back button or the drum's rim trill); false at the top.
 function closeParent() {
     var folder = Wd.get("selected.parent");
     if (folder == undefined || pending != undefined) {
@@ -1545,6 +1545,17 @@ function drawOptions(shownIn) {
     tool.size = tool.size == undefined ? toolSize : tool.size + (toolSize - tool.size) * 0.3;
     panelPart(tool, 952, 250, tool.size);
     tool._alpha += ((mode == "course" ? 100 : 0) - tool._alpha) * 0.3;
+    // The leaderboard crest beside the online ranks (one player, course mode).
+    var board = self.board;
+    var boardLit = mode == "course" && !two() && choice == BOARD;
+    tint(board.disc, SURFACE);
+    tint(board.ring, WHITE, boardLit ? 1 : 0.3);
+    tint(board.halo, WHITE, boardLit ? 0.25 : 0);
+    tint(board.icon, boardLit ? WHITE : MUTED);
+    var boardSize = boardLit ? 80 : 62;
+    board.size = board.size == undefined ? boardSize : board.size + (boardSize - board.size) * 0.3;
+    panelPart(board, 1212, 446, board.size);
+    board._alpha += ((mode == "course" && !two() && !DAN ? 100 : 0) - board._alpha) * 0.3;
     var both = two();
     for (var d = 0; d < 2; d++) {
         var panel = self["opt" + (d + 1)];
@@ -1578,9 +1589,49 @@ function drawOptions(shownIn) {
     }
 }
 
+// No songs at all (no game data, nothing added yet): the whole screen says where songs go, per device
+// (app.platform, songs.folder). DON opens the settings, a rim goes back.
+function empty() {
+    return !DAN && Wd.get("songs.total") == 0;
+}
+
+function drawEmpty(shownIn) {
+    var on = empty();
+    self.emptyBg._alpha = on ? 96 * shownIn : 0;
+    self.noSongs._visible = on;
+    if (!on) {
+        return;
+    }
+    var box = self.noSongs;
+    box._alpha = 100 * shownIn;
+    var platform = Wd.get("app.platform");
+    var folder = Wd.get("songs.folder");
+    var body, alt;
+    if (platform == "android") {
+        body = "Copy TJA charts into this folder, one folder per song (a file manager, or a PC over USB):";
+        alt = "Or mirror a PC's library: Settings › Devices. Taiko Green: Settings › Others.";
+    } else if (platform == "ios") {
+        body = "Copy TJA charts into Custom Songs in the Files app, one folder per song:";
+        folder = "Files › On My iPhone › Waddamburo › Custom Songs";
+        alt = "Or mirror a PC's library: Settings › Devices. Taiko Green: Settings › Others.";
+    } else if (platform == "switch") {
+        body = "Copy TJA charts to this folder on the SD card, one folder per song:";
+        alt = "Or mirror a PC's library: Settings › Devices. Taiko Green: Settings › Others.";
+    } else {
+        body = "Put TJA charts in this folder, one folder per song:";
+        alt = "Or add an osu! install in Settings › Song Libraries. Taiko Green: Settings › Others.";
+    }
+    setText(box.body, body);
+    setText(box.path, folder == undefined ? "" : folder);
+    setText(box.alt, alt + " Then restart the game.");
+}
+
 function hints() {
     var kind = Wd.get("selected.kind");
-    if (mode == "confirm") {
+    if (empty()) {
+        setText(self.hintRow.kaText, "Ka · back");
+        setText(self.hintRow.donText, "Don · settings");
+    } else if (mode == "confirm") {
         setText(self.hintRow.kaText, "Ka · back");
         setText(self.hintRow.donText, "Don · start the exam");
     } else if (DAN && kind == "course") {
@@ -1595,7 +1646,8 @@ function hints() {
         setText(self.hintRow.donText, "Don · ready (both start it)");
     } else if (mode == "course") {
         setText(self.hintRow.kaText, "Ka · course");
-        setText(self.hintRow.donText, choice == -1 ? "Don · back" : choice == TOOL ? "Don · play options" : "Don · play");
+        setText(self.hintRow.donText, choice == -1 ? "Don · back" : choice == TOOL ? "Don · play options"
+            : choice == BOARD ? "Don · leaderboard" : "Don · play");
     } else {
         setText(self.hintRow.kaText, "Ka · turn");
         setText(self.hintRow.donText, kind == "song" ? "Don · choose course" : kind == "back" ? "Don · back" : kind == "folder"

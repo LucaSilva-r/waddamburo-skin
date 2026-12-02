@@ -1,0 +1,64 @@
+// scores: the song select's leaderboard (Drumhead look), a page over the frosted screen. The list's kind and the
+// song's title at the top, the difficulties as a row of names under it, then the plays as hairline-ruled rows; a red
+// tick on the drum's cursor (close, the difficulty, the list's kind, or a play). The engine keeps the board, the cursor
+// and the input (scope board); the script only draws them, and answers each board.revision with board.drawn:
+// unanswered, the game draws its built-in board.
+{
+  "format": 2,
+  "frameRate": 60,
+  "root": "main",
+  "textures": {
+    "px": "textures/px.svg",
+    "dot": "textures/dot.svg"
+  },
+  "shapes": {
+    "px": { "texture": "px", "rect": [0, 0, 4, 4] },
+    "dot": { "texture": "dot", "rect": [-16, -16, 32, 32] }
+  },
+  "texts": {
+    "kicker": { "rect": [0, -11, 500, 22], "font": "barlow", "size": 18, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "closeText": { "rect": [-200, -11, 200, 22], "font": "zen-bold", "size": 16, "align": "right", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "title": { "rect": [0, -20, 1000, 40], "font": "zen-bold", "size": 30, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "tabText": { "rect": [0, -11, 150, 22], "font": "zen-bold", "size": 17, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "rank": { "rect": [-60, -12, 60, 24], "font": "barlow", "size": 20, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "name": { "rect": [0, -12, 400, 24], "font": "zen", "size": 17, "align": "left", "fit": "ellipsis", "color": "#f3ebe8", "text": "" },
+    "crown": { "rect": [0, -9, 160, 18], "font": "zen-bold", "size": 14, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "score": { "rect": [-200, -13, 200, 26], "font": "barlow", "size": 24, "align": "right", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "judges": { "rect": [-170, -9, 170, 18], "font": "barlow", "size": 15, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "message": { "rect": [-480, -12, 960, 24], "font": "zen", "size": 17, "align": "center", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "footLeft": { "rect": [0, -8, 520, 16], "font": "barlow", "size": 14, "align": "left", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "footRight": { "rect": [-520, -8, 520, 16], "font": "barlow", "size": 14, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" }
+  },
+  "sprites": {
+    "tab": { "frames": 1, "export": "tab", "layers": [
+      { "character": "dot", "name": "dot", "keys": [{ "frame": 0, "x": 5, "scaleX": 0.3125, "scaleY": 0.3125 }] },
+      { "character": "tabText", "name": "label", "keys": [{ "frame": 0, "x": 18 }] },
+      { "character": "px", "name": "mark", "keys": [{ "frame": 0, "y": 18, "scaleX": 36, "scaleY": 0.5 }] }
+    ] },
+    "play": { "frames": 1, "export": "play", "layers": [
+      { "character": "px", "name": "tick", "keys": [{ "frame": 0, "y": 13, "scaleX": 0.75, "scaleY": 5 }] },
+      { "character": "rank", "name": "rank", "keys": [{ "frame": 0, "x": 70, "y": 23 }] },
+      { "character": "name", "name": "who", "keys": [{ "frame": 0, "x": 90, "y": 23 }] },
+      { "character": "crown", "name": "crown", "keys": [{ "frame": 0, "x": 520, "y": 23 }] },
+      { "character": "score", "name": "score", "keys": [{ "frame": 0, "x": 860, "y": 23 }] },
+      { "character": "judges", "name": "judges", "keys": [{ "frame": 0, "x": 1040, "y": 23 }] },
+      { "character": "px", "name": "line", "keys": [{ "frame": 0, "y": 45, "scaleX": 260, "scaleY": 0.25, "alpha": 0.07 }] }
+    ] },
+    "holder": { "frames": 1, "layers": [] },
+    "main": { "frames": 1, "layers": [
+      { "character": "px", "name": "veil", "anchor": "stretch", "keys": [{ "frame": 0, "scaleX": 320, "scaleY": 180, "alpha": 0.62 }] },
+      { "character": "px", "name": "kindTick", "keys": [{ "frame": 0, "x": 120, "y": 54, "scaleX": 0.75, "scaleY": 5 }] },
+      { "character": "kicker", "name": "kind", "keys": [{ "frame": 0, "x": 140, "y": 64 }] },
+      { "character": "closeText", "name": "close", "keys": [{ "frame": 0, "x": 1144, "y": 64 }] },
+      { "character": "px", "name": "closeTick", "keys": [{ "frame": 0, "x": 1157, "y": 54, "scaleX": 0.75, "scaleY": 5 }] },
+      { "character": "title", "name": "title", "keys": [{ "frame": 0, "x": 140, "y": 106 }] },
+      { "character": "px", "name": "tabTick", "keys": [{ "frame": 0, "x": 120, "y": 150, "scaleX": 0.75, "scaleY": 5 }] },
+      { "character": "holder", "name": "tabs", "keys": [{ "frame": 0, "x": 140, "y": 160 }] },
+      { "character": "px", "name": "rule", "keys": [{ "frame": 0, "x": 120, "y": 196, "scaleX": 260, "scaleY": 0.25, "alpha": 0.14 }] },
+      { "character": "holder", "name": "list", "keys": [{ "frame": 0, "x": 120, "y": 198 }] },
+      { "character": "message", "name": "message", "keys": [{ "frame": 0, "x": 640, "y": 380 }] },
+      { "character": "footLeft", "name": "keys", "anchor": "left", "keys": [{ "frame": 0, "x": 32, "y": 690 }] },
+      { "character": "footRight", "name": "legend", "anchor": "right", "keys": [{ "frame": 0, "x": 1248, "y": 690 }] }
+    ], "scripts": { "0": "scripts/main.as" } }
+  }
+}

@@ -30,7 +30,8 @@
     "don": "textures/don.svg",
     "optbox": "textures/optbox.svg",
     "optpill": "textures/optpill.svg",
-    "wrench": "textures/wrench.svg"
+    "wrench": "textures/wrench.svg",
+    "board": "textures/board.svg"
   },
   "shapes": {
     "background": {"texture": "bg", "rect": [0, 0, 1280, 720]},
@@ -72,7 +73,8 @@
     "dnPromptDisc": {"texture": "disc", "rect": [-18, -18, 36, 36]},
     "optBox": {"texture": "optbox", "rect": [-24, -24, 48, 48], "slice": [20, 20, 20, 20]},
     "optPill": {"texture": "optpill", "rect": [-24, -18, 48, 36], "slice": [18, 0, 18, 0]},
-    "optWrench": {"texture": "wrench", "rect": [-17, -17, 34, 34]}
+    "optWrench": {"texture": "wrench", "rect": [-17, -17, 34, 34]},
+    "boardIcon": {"texture": "board", "rect": [-16, -16, 32, 32]}
   },
   "texts": {
     "badgeGlyph": {"rect": [-20, -13, 40, 26], "font": "zen-bold", "size": 20, "align": "center", "color": "#ffffff", "text": "演"},
@@ -116,6 +118,9 @@
     "dn_ask": {"rect": [0, -12.0, 330, 24], "font": "zen-bold", "size": 18, "align": "left", "color": "#f3ebe8", "text": "", "fit": "shrink"},
     "dn_askSub": {"rect": [0, -9.0, 330, 18], "font": "zen", "size": 13, "align": "left", "color": "#b3a5a6", "text": "", "fit": "ellipsis"},
     "dn_askGlyph": {"rect": [-18.0, -11.0, 36, 22], "font": "zen-bold", "size": 18, "align": "center", "color": "#ffffff", "text": ""},
+    "e_title": {"rect": [-400, -26, 800, 52], "font": "zen-bold", "size": 40, "align": "center", "color": "#f3ebe8", "text": "No songs yet"},
+    "e_body": {"rect": [-380, -24, 760, 48], "font": "zen", "size": 18, "align": "center", "color": "#b3a5a6", "fit": "wrap", "maxLines": 2, "minSize": 14, "text": ""},
+    "e_path": {"rect": [-440, -14, 880, 28], "font": "zen-bold", "size": 18, "align": "center", "color": "#f2c14e", "fit": "shrink", "text": ""},
     "o_head": {"rect": [-120, -13, 240, 26], "font": "zen-bold", "size": 18, "align": "left", "color": "#f3ebe8", "text": ""},
     "o_label": {"rect": [-116, -12, 140, 24], "font": "zen-bold", "size": 16, "align": "left", "color": "#f3ebe8", "text": ""},
     "o_value": {"rect": [-4, -12, 120, 24], "font": "barlow", "size": 19, "align": "right", "color": "#f3ebe8", "text": "", "fit": "shrink"}
@@ -238,11 +243,24 @@
       {"character": "optWrench", "keys": [{"frame": 0}], "name": "icon"},
       {"character": "c_level", "keys": [{"frame": 0, "y": 54}], "name": "level"}
     ] },
+    "boardCrest": { "frames": 1, "layers": [
+      {"character": "crestHalo", "keys": [{"frame": 0}], "name": "halo"},
+      {"character": "crestDisc", "keys": [{"frame": 0}], "name": "disc"},
+      {"character": "crestRing", "keys": [{"frame": 0}], "name": "ring"},
+      {"character": "boardIcon", "keys": [{"frame": 0}], "name": "icon"}
+    ] },
     "optRow": { "frames": 1, "export": "optRow", "layers": [
       {"character": "optPill", "keys": [{"frame": 0, "scaleX": 5.25}], "name": "hi"},
       {"character": "o_label", "keys": [{"frame": 0}], "name": "label"},
       {"character": "o_value", "keys": [{"frame": 0}], "name": "value"}
     ] },
+    "noSongs": { "frames": 1, "layers": [
+      {"character": "logo", "keys": [{"frame": 0, "y": -150, "scaleX": 0.55, "scaleY": 0.55}], "name": "logo"},
+      {"character": "e_title", "keys": [{"frame": 0, "y": -50}], "name": "title"},
+      {"character": "e_body", "keys": [{"frame": 0, "y": 14}], "name": "body"},
+      {"character": "e_path", "keys": [{"frame": 0, "y": 66}], "name": "path"},
+      {"character": "e_body", "keys": [{"frame": 0, "y": 124}], "name": "alt"}
+    ]},
     "optPanel": { "frames": 1, "layers": [
       {"character": "optBox", "keys": [{"frame": 0, "scaleX": 5.8333, "scaleY": 6.25}], "name": "box"},
       {"character": "o_head", "keys": [{"frame": 0, "y": -122}], "name": "head"},
@@ -274,6 +292,7 @@
       {"character": "detail", "keys": [{"frame": 0, "x": 848, "y": 96}], "name": "detail", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "back", "anchor": "right"},
       {"character": "optCrest", "keys": [{"frame": 0, "x": 952, "y": 250}], "name": "tool", "anchor": "right"},
+      {"character": "boardCrest", "keys": [{"frame": 0, "x": 1212, "y": 446}], "name": "board", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "c0", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 952, "y": 250}], "name": "c1", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 1022, "y": 250}], "name": "c2", "anchor": "right"},
@@ -302,6 +321,8 @@
       {"character": "danAsk", "keys": [{"frame": 0, "x": 848, "y": 612}], "name": "danAsk", "anchor": "right"},
       {"character": "optPanel", "keys": [{"frame": 0, "x": 172, "y": 510}], "name": "opt1", "anchor": "left"},
       {"character": "optPanel", "keys": [{"frame": 0, "x": 1108, "y": 510}], "name": "opt2", "anchor": "right"},
+      {"character": "background", "keys": [{"frame": 0, "alpha": 0}], "name": "emptyBg", "anchor": "stretch"},
+      {"character": "noSongs", "keys": [{"frame": 0, "x": 640, "y": 330, "alpha": 0}], "name": "noSongs"},
       {"character": "bar", "keys": [{"frame": 0, "y": 668}], "anchor": "stretch"},
       {"character": "hints", "keys": [{"frame": 0, "x": 640, "y": 694}], "name": "hintRow"}
     ], "scripts": {"0": "scripts/main.as"} }

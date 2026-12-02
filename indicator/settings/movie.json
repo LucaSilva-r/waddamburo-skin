@@ -1,0 +1,73 @@
+// settings: the home settings (Drumhead look), over the frosted game. Sidebar layout (the skin's default): the sections
+// listed at the left, the cursor's section's settings at the right as hairline-ruled rows, a red tick on the cursor.
+// Pages layout: a page per section, as the built-in menu. A centred page (the pause menu, a question) is plain
+// centred text: heading, message, a red rule, the choices. The engine keeps the pages, the cursor and the input
+// (scope menu); the script only draws them, and answers each page.revision with page.drawn: unanswered, the game
+// shows its built-in settings (Shift+Escape, or Start+B, always does).
+{
+  "format": 2,
+  "frameRate": 60,
+  "root": "main",
+  "textures": {
+    "px": "textures/px.svg"
+  },
+  "shapes": {
+    "px": { "texture": "px", "rect": [0, 0, 4, 4] }
+  },
+  "texts": {
+    "kicker": { "rect": [0, -11, 300, 22], "font": "barlow", "size": 18, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "sectionText": { "rect": [0, -12, 280, 24], "font": "zen-bold", "size": 18, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "railFoot": { "rect": [0, -8, 300, 16], "font": "barlow", "size": 13, "align": "left", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "title": { "rect": [0, -20, 620, 40], "font": "zen-bold", "size": 30, "align": "left", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "pos": { "rect": [-120, -10, 120, 20], "font": "barlow", "size": 17, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "headText": { "rect": [0, -12, 740, 24], "font": "zen-bold", "size": 18, "align": "left", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "label": { "rect": [0, -12, 460, 24], "font": "zen", "size": 17, "align": "left", "fit": "shrink", "minSize": 13, "color": "#f3ebe8", "text": "" },
+    "value": { "rect": [-300, -12, 300, 24], "font": "barlow", "size": 21, "align": "right", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "hint": { "rect": [0, -22, 760, 44], "font": "zen", "size": 14, "align": "left", "fit": "wrap", "maxLines": 2, "minSize": 12, "color": "#b3a5a6", "text": "" },
+    "legend": { "rect": [-600, -8, 600, 16], "font": "barlow", "size": 14, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" },
+    "askKicker": { "rect": [-400, -11, 800, 22], "font": "barlow", "size": 18, "align": "center", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "askBody": { "rect": [-320, -26, 640, 52], "font": "zen", "size": 16, "align": "center", "fit": "wrap", "maxLines": 2, "minSize": 12, "color": "#b3a5a6", "text": "" },
+    "askChoice": { "rect": [-200, -14, 400, 28], "font": "zen-bold", "size": 23, "align": "center", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "askHint": { "rect": [-400, -9, 800, 18], "font": "zen", "size": 14, "align": "center", "fit": "shrink", "color": "#b3a5a6", "text": "" }
+  },
+  "sprites": {
+    "section": { "frames": 1, "export": "section", "layers": [
+      { "character": "px", "name": "tick", "keys": [{ "frame": 0, "y": -10, "scaleX": 0.75, "scaleY": 5 }] },
+      { "character": "sectionText", "name": "label", "keys": [{ "frame": 0, "x": 20 }] }
+    ] },
+    "row": { "frames": 1, "export": "row", "layers": [
+      { "character": "px", "name": "tick", "keys": [{ "frame": 0, "y": 15, "scaleX": 0.75, "scaleY": 5 }] },
+      { "character": "label", "name": "label", "keys": [{ "frame": 0, "x": 20, "y": 25 }] },
+      { "character": "value", "name": "value", "keys": [{ "frame": 0, "x": 760, "y": 25 }] },
+      { "character": "px", "name": "line", "keys": [{ "frame": 0, "y": 49, "scaleX": 190, "scaleY": 0.25, "alpha": 0.07 }] }
+    ] },
+    "head": { "frames": 1, "export": "head", "layers": [
+      { "character": "headText", "name": "label", "keys": [{ "frame": 0, "x": 20, "y": 30 }] }
+    ] },
+    "pageHead": { "frames": 1, "export": "pageHead", "layers": [
+      { "character": "title", "name": "label", "keys": [{ "frame": 0, "y": 18 }] },
+      { "character": "pos", "name": "pos", "keys": [{ "frame": 0, "x": 760, "y": 24 }] },
+      { "character": "px", "name": "line", "keys": [{ "frame": 0, "y": 52, "scaleX": 190, "scaleY": 0.25, "alpha": 0.14 }] }
+    ] },
+    "hintLine": { "frames": 1, "export": "hintLine", "layers": [{ "character": "hint", "name": "label", "keys": [{ "frame": 0, "y": 22 }] }] },
+    "choice": { "frames": 1, "export": "choice", "layers": [
+      { "character": "askChoice", "name": "label", "keys": [{ "frame": 0 }] },
+      { "character": "px", "name": "mark", "keys": [{ "frame": 0, "x": -12, "y": 22, "scaleX": 6, "scaleY": 0.5 }] }
+    ] },
+    "askHead": { "frames": 1, "export": "askHead", "layers": [{ "character": "askKicker", "name": "label", "keys": [{ "frame": 0 }] }] },
+    "askText": { "frames": 1, "export": "askText", "layers": [{ "character": "askBody", "name": "label", "keys": [{ "frame": 0 }] }] },
+    "askNote": { "frames": 1, "export": "askNote", "layers": [{ "character": "askHint", "name": "label", "keys": [{ "frame": 0 }] }] },
+    "rule": { "frames": 1, "export": "rule", "layers": [{ "character": "px", "name": "bar", "keys": [{ "frame": 0, "x": -24, "scaleX": 12, "scaleY": 0.5 }] }] },
+    "holder": { "frames": 1, "layers": [] },
+    "main": { "frames": 1, "layers": [
+      { "character": "px", "name": "veil", "anchor": "stretch", "keys": [{ "frame": 0, "scaleX": 320, "scaleY": 180, "alpha": 0.6 }] },
+      { "character": "px", "name": "divider", "anchor": "left", "keys": [{ "frame": 0, "x": 380, "y": 72, "scaleX": 0.25, "scaleY": 140, "alpha": 0.1 }] },
+      { "character": "kicker", "name": "kicker", "anchor": "left", "keys": [{ "frame": 0, "x": 72, "y": 84 }] },
+      { "character": "holder", "name": "groups", "anchor": "left", "keys": [{ "frame": 0, "x": 72, "y": 136 }] },
+      { "character": "railFoot", "name": "railFoot", "anchor": "left", "keys": [{ "frame": 0, "x": 72, "y": 690 }] },
+      { "character": "holder", "name": "page", "keys": [{ "frame": 0 }] },
+      { "character": "legend", "name": "legend", "anchor": "right", "keys": [{ "frame": 0, "x": 1248, "y": 690 }] },
+      { "character": "holder", "name": "ask", "keys": [{ "frame": 0, "x": 640, "y": 360 }] }
+    ], "scripts": { "0": "scripts/main.as" } }
+  }
+}

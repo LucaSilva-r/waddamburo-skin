@@ -1,90 +1,49 @@
-// kidou: The boot notice: shown a moment, then the game goes on to the logo. Placeholder look.
+// kidou: the boot (Drumhead): the logo drum beats in where the main menu has it, the wordmark under it, then the menu
+// (the entry) takes over from the same picture. Any key skips it.
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "bg": "textures/bg.svg"
+    "bg": "textures/bg.svg",
+    "drum": "textures/drum.svg",
+    "ring170": "textures/ring170.svg",
+    "ring250": "textures/ring250.svg",
+    "ring360": "textures/ring360.svg",
+    "ring480": "textures/ring480.svg",
+    "logo": "textures/logo.svg",
+    "ripple": "textures/ripple.svg"
   },
   "shapes": {
-    "bg": {
-      "texture": "bg",
-      "rect": [
-        0,
-        0,
-        1280,
-        720
-      ]
-    }
+    "bg": { "texture": "bg", "rect": [0, 0, 1280, 720] },
+    "drum": { "texture": "drum", "rect": [-550, -550, 1100, 1100] },
+    "ring170": { "texture": "ring170", "rect": [-174, -174, 348, 348] },
+    "ring250": { "texture": "ring250", "rect": [-254, -254, 508, 508] },
+    "ring360": { "texture": "ring360", "rect": [-364, -364, 728, 728] },
+    "ring480": { "texture": "ring480", "rect": [-484, -484, 968, 968] },
+    "logo": { "texture": "logo", "rect": [-120, -120, 240, 240] },
+    "ripple": { "texture": "ripple", "rect": [-120, -120, 240, 240] }
   },
   "texts": {
-    "line0": {
-      "rect": [
-        -600,
-        -50.4,
-        1200,
-        100.8
-      ],
-      "size": 72,
-      "align": "center",
-      "color": "#ffffff"
-    },
-    "line1": {
-      "rect": [
-        -600,
-        -21.0,
-        1200,
-        42.0
-      ],
-      "size": 30,
-      "align": "center",
-      "color": "#9aa0b4"
-    }
+    "wordmark": { "rect": [-300, -16, 600, 32], "font": "barlow", "size": 20, "spacing": 12, "align": "center", "color": "#f3ebe8d0", "text": "WADDAMBURO" },
+    "note": { "rect": [-400, -10, 800, 20], "font": "zen", "size": 13, "align": "center", "color": "#b3a5a6", "text": "An independent engine. It ships no game data." }
   },
   "sprites": {
     "main": {
       "frames": 5,
-      "labels": {
-        "start": 0,
-        "notice": 1,
-        "bng": 2,
-        "kenri": 3,
-        "end": 4
-      },
-      "scripts": {
-        "0": "scripts/main.as"
-      },
+      "labels": { "start": 0, "notice": 1, "bng": 2, "kenri": 3, "end": 4 },
+      "scripts": { "0": "scripts/main.as" },
       "layers": [
-        {
-          "anchor": "stretch", "character": "bg",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "line0",
-          "name": "line0",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 300
-            }
-          ]
-        },
-        {
-          "character": "line1",
-          "name": "line1",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 400
-            }
-          ]
-        }
+        { "character": "bg", "anchor": "stretch", "keys": [{ "frame": 0 }] },
+        { "character": "drum", "name": "glowDrum", "keys": [{ "frame": 0, "x": 640, "y": 280, "alpha": 0 }] },
+        { "character": "ring170", "name": "ring170", "keys": [{ "frame": 0, "x": 640, "y": 280, "alpha": 0 }] },
+        { "character": "ring250", "name": "ring250", "keys": [{ "frame": 0, "x": 640, "y": 280, "alpha": 0 }] },
+        { "character": "ring360", "name": "ring360", "keys": [{ "frame": 0, "x": 640, "y": 280, "alpha": 0 }] },
+        { "character": "ring480", "name": "ring480", "keys": [{ "frame": 0, "x": 640, "y": 280, "alpha": 0 }] },
+        { "character": "ripple", "name": "ripple", "keys": [{ "frame": 0, "x": 640, "y": 280, "alpha": 0 }] },
+        { "character": "logo", "name": "logo", "keys": [{ "frame": 0, "x": 640, "y": 280, "alpha": 0 }] },
+        { "character": "wordmark", "name": "wordmark", "keys": [{ "frame": 0, "x": 640, "y": 428, "alpha": 0 }] },
+        { "character": "note", "name": "note", "keys": [{ "frame": 0, "x": 640, "y": 676, "alpha": 0 }] }
       ]
     }
   }

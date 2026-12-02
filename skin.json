@@ -3,5 +3,18 @@
   "name": "Waddamburo",
   "author": "Waddamburo contributors",
   "version": "0.1.0",
-  "contract": 2
+  "contract": 2,
+  "settings": [
+    {
+      "key": "settingsLayout",
+      "label": "Settings layout",
+      "type": "choice",
+      "choices": [
+        "sidebar",
+        "pages"
+      ],
+      "default": "sidebar",
+      "hint": "Sidebar: every setting at once, by section. Pages: a page per section. From the next time the settings open."
+    }
+  ]
 }
