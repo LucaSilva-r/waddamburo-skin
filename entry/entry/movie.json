@@ -780,6 +780,7 @@
         {
           "character": "seat",
           "name": "seat1",
+          "anchor": "left",
           "keys": [
             {
               "frame": 0,
@@ -792,6 +793,7 @@
         {
           "character": "seat",
           "name": "seat2",
+          "anchor": "right",
           "keys": [
             {
               "frame": 0,

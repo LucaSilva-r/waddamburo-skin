@@ -30,16 +30,9 @@ var GAP = 6;                // arc length between spokes
 var EASE_S = 0.80;          // what is left of the distance after one tick
 var EASE_FADE = 0.78;
 var WINDOW = 24;            // rows asked for on each side of the cursor
-// Each depth on its own ring: a folder's rows go round the next drawn ring out (RINGS' 440, 560, 700, 900: beyond the
-// rim by LEVEL_OUT), and the drum moves left as far for the deepest level open (rows.depth), so the deepest rows stay
-// where the top ones were; shallower rows dim.
-var LEVEL_OUT = [0, 120, 260, 460];
-function levelOut(depth) {
-    return depth < LEVEL_OUT.length ? LEVEL_OUT[depth] : LEVEL_OUT[LEVEL_OUT.length - 1] + (depth - LEVEL_OUT.length + 1) * 200;
-}
-var DIM = 0.35;             // how bright the rows above the deepest level stay
-var shiftX = 0;             // the drum's shift left, eased
-var arcR = RIM;             // the radius the rows' spacing is measured on (the deepest ring's), eased
+// Every level on the rim: a folder opens in place, its rows in the list after it (one folder open at a time: opening
+// another closes the rest, LibraryRows.Single).
+var arcR = RIM;             // the radius the rows' spacing is measured on
 var SEEN = 1.05;            // radians either side of the cursor that are on screen
 
 // The rings: where the entry had them (radius, alpha) and where they end up on the wheel.
@@ -132,6 +125,8 @@ var byRow = {};             // row -> panel
 var made = 0;
 var started = false;
 var frame = 0;
+var stepIn = undefined;     // the cursor's step into a folder just opened
+var STEP_IN = 14;           // frames after the open
 var pending = undefined;    // an open or a close waiting for rows.count to change
 var opened = undefined;     // {row, from, to, until}: nodes that slide out of their parent
 var windowFirst = -1;
@@ -236,8 +231,13 @@ function setText(field, text) {
 // This run of the script: a skin save swaps the movie in place, keeping the clips' variables (a tint cached on them)
 // but not their colours, so a cache from an earlier run does not count.
 var RUN = Math.random();
+var greying = false; // dress() of a spoke on the side the cursor is not on: every colour its grey
 function tint(clip, rgb, alpha) {
     var a = alpha == undefined ? 1 : alpha;
+    if (greying) {
+        var l = (rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11) * 0.8;
+        rgb = [l, l, l];
+    }
     if (clip.tintRun == RUN && clip.tintR == rgb[0] && clip.tintG == rgb[1] && clip.tintB == rgb[2] && clip.tintA == a) {
         return;
     }
@@ -351,8 +351,9 @@ function dress(p, selected) {
     p.kind = kind;
     p.sel = selected;
     p.look = look;
+    greying = p.grey == true;
     p.playable = Wd.get("row.playable", r) != false;
-    // A back row looks like a folder: its bead, "‹ BACK" in the folder's colour.
+    // A back row looks like a folder: its bead, "× CLOSE" in the folder's colour.
     var back = kind == "back";
     var folder = kind == "folder" || back;
     var genre = genreOf(r);
@@ -369,7 +370,7 @@ function dress(p, selected) {
     c.hcount._visible = folder;
     if (folder) {
         tint(c.bring, rgb);
-        setText(c.htext, back ? "‹  BACK" : title.toUpperCase());
+        setText(c.htext, back ? "×  CLOSE" : title.toUpperCase());
         tint(c.htext, rgb);
         var count = back ? undefined : Wd.get("row.count", r);
         var word = DAN ? (count == 1 ? " course" : " courses") : (count == 1 ? " song" : " songs");
@@ -453,6 +454,7 @@ function dress(p, selected) {
     if (Wd.get("row.title", r) == undefined) {
         p.look = -1;
     }
+    greying = false;
 }
 
 // How big a spoke draws: fully at the wheel's centre, fading out over half a spoke's gap either side of it.
@@ -491,27 +493,13 @@ function seen() {
     return Math.min(SEEN, Math.asin(Math.min(1, 430 / arcR)));
 }
 
-// A row's ring beyond the rim, by its depth.
-function ringOf(r) {
-    var depth = Wd.get("row.depth", r);
-    return depth == undefined ? 0 : levelOut(depth);
-}
-
-// The drum's shift and the rows' spacing follow how deep the deepest open level is.
-function followDepth() {
-    var depth = Wd.get("rows.depth");
-    depth = depth == undefined ? 0 : depth;
-    shiftX = -levelOut(depth) + (shiftX + levelOut(depth)) * EASE_S;
-    arcR = RIM + levelOut(depth) + (arcR - RIM - levelOut(depth)) * EASE_S;
-}
-
-function bind(r, s, alpha, out, selected, ring) {
+function bind(r, s, alpha, out, selected) {
     var p = take();
     p.row = r;
-    p.ring = ring == undefined ? ringOf(r) : ring;
     p.s = s;
     p.alpha = alpha;
     p.out = out;
+    p.grey = Wd.get("row.depth", r) != Wd.get("row.depth", Wd.get("selected.row")); // not dressed twice
     byRow[r] = p;
     dress(p, selected);
     return p;
@@ -598,9 +586,9 @@ function targets(cur, count) {
 }
 
 // Puts a spoke on the rim at arc length s, out pixels beyond it, standing along the radius.
-function place(c, s, out, ring) {
+function place(c, s, out) {
     var a = s / arcR;
-    var radius = rimR + (ring == undefined ? 0 : ring) * inward + out;
+    var radius = rimR + out;
     c._x = drumX + radius * Math.cos(a);
     c._y = drumY + radius * Math.sin(a);
     c._rotation = a * 180 / Math.PI;
@@ -616,9 +604,10 @@ function layout() {
         return;
     }
     var t = targets(cur, count);
-    var deepest = Wd.get("rows.depth");
-    deepest = deepest == undefined ? 0 : levelOut(deepest);
     var limit = seen() * arcR;
+    // Only the cursor's level is in colour (one folder open at a time: the rows that deep are its folder's), the rest
+    // goes grey.
+    var level = Wd.get("row.depth", cur);
 
     // How far behind their places the settled spokes are: one that comes in joins them where they are.
     var lag = 0;
@@ -638,7 +627,7 @@ function layout() {
             continue;
         }
         if (opened != undefined && r >= opened.from && r <= opened.to && panelOf(opened.row) != undefined) {
-            bind(r, panelOf(opened.row).s, 0, 0, r == cur, panelOf(opened.row).ring);
+            bind(r, panelOf(opened.row).s, 0, 0, r == cur);
         } else if (first) {
             // The screen's first rows come out of the drum, the far ones last.
             bind(r, t[r] * 0.4, 0, -160 - Math.abs(t[r]) * 0.3, r == cur);
@@ -657,7 +646,9 @@ function layout() {
         }
         var selected = q.row == cur;
         // Dressed again when its row's title changes too (a regrouped list: its rows told a frame later).
-        if (!q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row))) {
+        var grey = !q.dying && Wd.get("row.depth", q.row) != level;
+        if (!q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row) || q.grey != grey)) {
+            q.grey = grey;
             dress(q, selected);
         }
         var ts;
@@ -673,9 +664,8 @@ function layout() {
             // Fainter away from the cursor; while the drum is on the crests the wheel steps back.
             var far = Math.min(1, Math.abs(ts) / limit);
             ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * ((mode == "course" || mode == "confirm") && !selected ? 0.4 : 1);
-            // The levels above the deepest one step back.
-            if (!selected && ringOf(q.row) < deepest) {
-                ta *= DIM;
+            if (grey) {
+                ta *= 0.6;
             }
         }
         var was = q.s;
@@ -684,12 +674,9 @@ function layout() {
             spin += (q.s - was) / RIM * 180 / Math.PI;  // the cursor's spoke turns the drum
         }
         q.out = q.out * 0.84;
-        if (!q.dying) {
-            q.ring = ringOf(q.row) + (q.ring - ringOf(q.row)) * EASE_S;
-        }
         q.alpha = ta + (q.alpha - ta) * EASE_FADE;
         var c = q.clip;
-        place(c, q.s, q.out, q.ring);
+        place(c, q.s, q.out);
         if (!q.dying) {
             blend(q);
         }
@@ -700,6 +687,7 @@ function layout() {
             release(q);
         }
     }
+
 }
 
 // ---- the drum -------------------------------------------------------------------------------------------------------
@@ -759,7 +747,7 @@ function atmosphere(e) {
 function drum() {
     var e = ease(Math.min(1, introAt / INTRO));
     inward = e;
-    drumX = FROM_X + (homeX() + shiftX - FROM_X) * e;
+    drumX = FROM_X + (homeX() - FROM_X) * e;
     drumY = FROM_Y + (CY - FROM_Y) * e;
     headR = FROM_HEAD + (HEAD - FROM_HEAD) * e;
     rimR = FROM_RIM + (RIM - FROM_RIM) * e;
@@ -1281,6 +1269,13 @@ function decide() {
     }
     var open = Wd.get("row.opened", row) != true;
     sound(open ? "ui.confirm" : "ui.back");
+    // Another folder open beside it: that one folds away first, then this one opens (then: after the close lands).
+    var sibling = Wd.get("selected.openSibling");
+    if (open && sibling != undefined && sibling != row) {
+        pending = {row: sibling, open: false, count: Wd.get("rows.count"), until: frame + 10, then: row};
+        Wd.request("row.close", sibling);
+        return;
+    }
     pending = {row: row, open: open, count: Wd.get("rows.count"), until: frame + 10};
     Wd.request(open ? "row.open" : "row.close", row);
 }
@@ -1650,7 +1645,7 @@ function hints() {
             : choice == BOARD ? "Don · leaderboard" : "Don · play");
     } else {
         setText(self.hintRow.kaText, "Ka · turn");
-        setText(self.hintRow.donText, kind == "song" ? "Don · choose course" : kind == "back" ? "Don · back" : kind == "folder"
+        setText(self.hintRow.donText, kind == "song" ? "Don · choose course" : kind == "back" ? "Don · close" : kind == "folder"
             ? (Wd.get("row.opened", Wd.get("selected.row")) == true ? "Don · close" : "Don · open") : "Don · play");
     }
 }
@@ -1707,9 +1702,27 @@ this.onEnterFrame = function() {
     var count = Wd.get("rows.count");
     if (pending != undefined && count != undefined && count != pending.count) {
         shift(pending, count);
+        // A folder that opened: the cursor steps in onto its first row once the rows have come out (a step the eye
+        // follows), unless it has moved by then.
+        if (pending.open) {
+            stepIn = {from: pending.row, at: frame + STEP_IN};
+        }
+        var then = pending.then;
         pending = undefined;
+        if (then != undefined) {
+            // The close kept the cursor on the row that asked to open (its index moved with the closed rows).
+            var row = Wd.get("selected.row");
+            pending = {row: row, open: true, count: count, until: frame + 10};
+            Wd.request("row.open", row);
+        }
     } else if (pending != undefined && frame > pending.until) {
         pending = undefined;     // refused (a choice folder takes over, or nothing to open)
+    }
+    if (stepIn != undefined && frame >= stepIn.at) {
+        if (Wd.get("selected.row") == stepIn.from && Wd.get("row.opened", stepIn.from) == true) {
+            show(stepIn.from + 1);
+        }
+        stepIn = undefined;
     }
     var cur = Wd.get("selected.row");
     if (cur != undefined) {
@@ -1725,7 +1738,6 @@ this.onEnterFrame = function() {
     if (!started && Wd.get("select.timeLeft") == 0) {
         pickForThePlayer();
     }
-    followDepth();
     drum();
     layout();
     details();

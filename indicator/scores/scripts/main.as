@@ -2,7 +2,7 @@
 // the list's kind, -1 on the difficulties, else on a play; the plays scroll to keep it in view. Each new board.revision
 // is drawn, then answered with board.drawn.
 
-var self = this;
+var self = this; // the content is one clip, fitted to the stage (movie.json "fit")
 var ROW = 46, VISIBLE = 9, TAB = 170;
 var CLOSE = -3, KIND = -2, TABS = -1;
 var CROWN = {allGreat: "crown.dondaful", fullCombo: "crown.fullCombo", clear: "crown.clear", local: "muted", none: "muted"};
@@ -10,10 +10,10 @@ var drawn = -1;
 var made = 0;
 
 Wd.tint(self.veil, "background", 0.62);
-Wd.tint(self.rule, "text", 0.14);
-Wd.tint(self.kindTick, "red");
-Wd.tint(self.closeTick, "red");
-Wd.tint(self.tabTick, "red");
+Wd.tint(self.block.rule, "text", 0.14);
+Wd.tint(self.block.kindTick, "red");
+Wd.tint(self.block.closeTick, "red");
+Wd.tint(self.block.tabTick, "red");
 
 function attach(holder, id, x, y) {
     var clip = holder.attachMovie(id, "c" + made, made);
@@ -26,8 +26,8 @@ function attach(holder, id, x, y) {
 function clearAll() {
     // Each clip is in one of the holders.
     for (var i = 0; i < made; i++) {
-        if (self.tabs["c" + i] != undefined) self.tabs["c" + i].removeMovieClip();
-        if (self.list["c" + i] != undefined) self.list["c" + i].removeMovieClip();
+        if (self.block.tabs["c" + i] != undefined) self.block.tabs["c" + i].removeMovieClip();
+        if (self.block.list["c" + i] != undefined) self.block.list["c" + i].removeMovieClip();
     }
     made = 0;
 }
@@ -43,7 +43,7 @@ function thousands(n) {
 }
 
 function play(i, y, selected) {
-    var clip = attach(self.list, "play", 0, y);
+    var clip = attach(self.block.list, "play", 0, y);
     var on = i == selected;
     clip.tick._visible = on;
     Wd.tint(clip.tick, "red");
@@ -96,18 +96,18 @@ function draw() {
     var selected = Wd.get("board.selected");
     // The top rows: the list's kind, close, the difficulties (each lit with a tick when the cursor is on it).
     var kind = ("" + Wd.get("board.listName")).toUpperCase();
-    self.kind.text = selected == KIND ? "<  " + kind + "  >" : kind;
-    Wd.tint(self.kind, "text", selected == KIND ? 1 : 0.7);
-    self.kindTick._visible = selected == KIND;
-    self.close.text = Wd.get("board.close");
-    Wd.tint(self.close, selected == CLOSE ? "text" : "muted");
-    self.closeTick._visible = selected == CLOSE;
-    self.title.text = Wd.get("board.title");
-    self.tabTick._visible = selected == TABS;
+    self.block.kind.text = selected == KIND ? "<  " + kind + "  >" : kind;
+    Wd.tint(self.block.kind, "text", selected == KIND ? 1 : 0.7);
+    self.block.kindTick._visible = selected == KIND;
+    self.block.close.text = Wd.get("board.close");
+    Wd.tint(self.block.close, selected == CLOSE ? "text" : "muted");
+    self.block.closeTick._visible = selected == CLOSE;
+    self.block.title.text = Wd.get("board.title");
+    self.block.tabTick._visible = selected == TABS;
     var tabs = Wd.get("board.tabCount");
     var tab = Wd.get("board.tab");
     for (var t = 0; t < tabs; t++) {
-        var clip = attach(self.tabs, "tab", t * TAB, 0);
+        var clip = attach(self.block.tabs, "tab", t * TAB, 0);
         var level = Wd.get("board.tabLevel", t);
         clip.label.text = Wd.get("board.tabName", t) + (level == undefined ? "" : "  ★" + level);
         var colour = "course." + Wd.get("board.tabCourse", t);
@@ -118,7 +118,7 @@ function draw() {
     }
     // The plays (or what shows instead), scrolled to keep the cursor in the middle.
     var message = Wd.get("board.message");
-    self.message.text = message == undefined ? "" : message;
+    self.block.message.text = message == undefined ? "" : message;
     var count = message == undefined ? Wd.get("board.count") : 0;
     var first = Math.max(0, Math.min(selected - Math.floor(VISIBLE / 2), count - VISIBLE));
     for (var i = first; i < count && i < first + VISIBLE; i++)
