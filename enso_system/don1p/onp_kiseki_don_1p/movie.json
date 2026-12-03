@@ -29,42 +29,24 @@
   },
   "sprites": {
     "flight": {
-      "frames": 152,
+      "frames": 2,
+      "export": "flight",
       "labels": {
-        "don": 1,
-        "ka": 41,
-        "don_big": 81,
-        "ka_big": 121
+        "don": 0,
+        "ka": 1
       },
       "layers": [
         {
           "character": "don",
           "keys": [
             {
+              "frame": 0,
+              "alpha": 1,
+              "hold": true
+            },
+            {
               "frame": 1,
-              "x": 413,
-              "y": 73,
-              "alpha": 1,
-              "scaleX": 1,
-              "scaleY": 1,
-              "ease": "out"
-            },
-            {
-              "frame": 16,
-              "y": -190,
-              "ease": "in"
-            },
-            {
-              "frame": 30,
-              "alpha": 1
-            },
-            {
-              "frame": 31,
-              "x": 1010,
-              "y": -117,
-              "alpha": 0,
-              "scaleX": 0.6,
-              "scaleY": 0.6
+              "alpha": 0
             }
           ]
         },
@@ -72,103 +54,17 @@
           "character": "ka",
           "keys": [
             {
-              "frame": 41,
-              "x": 413,
-              "y": 73,
-              "alpha": 1,
-              "scaleX": 1,
-              "scaleY": 1,
-              "ease": "out"
-            },
-            {
-              "frame": 56,
-              "y": -190,
-              "ease": "in"
-            },
-            {
-              "frame": 70,
-              "alpha": 1
-            },
-            {
-              "frame": 71,
-              "x": 1010,
-              "y": -117,
+              "frame": 0,
               "alpha": 0,
-              "scaleX": 0.6,
-              "scaleY": 0.6
-            }
-          ]
-        },
-        {
-          "character": "don",
-          "keys": [
-            {
-              "frame": 81,
-              "x": 413,
-              "y": 73,
-              "alpha": 1,
-              "scaleX": 1.5,
-              "scaleY": 1.5,
-              "ease": "out"
+              "hold": true
             },
             {
-              "frame": 96,
-              "y": -190,
-              "ease": "in"
-            },
-            {
-              "frame": 110,
+              "frame": 1,
               "alpha": 1
-            },
-            {
-              "frame": 111,
-              "x": 1010,
-              "y": -117,
-              "alpha": 0,
-              "scaleX": 0.8999999999999999,
-              "scaleY": 0.8999999999999999
-            }
-          ]
-        },
-        {
-          "character": "ka",
-          "keys": [
-            {
-              "frame": 121,
-              "x": 413,
-              "y": 73,
-              "alpha": 1,
-              "scaleX": 1.5,
-              "scaleY": 1.5,
-              "ease": "out"
-            },
-            {
-              "frame": 136,
-              "y": -190,
-              "ease": "in"
-            },
-            {
-              "frame": 150,
-              "alpha": 1
-            },
-            {
-              "frame": 151,
-              "x": 1010,
-              "y": -117,
-              "alpha": 0,
-              "scaleX": 0.8999999999999999,
-              "scaleY": 0.8999999999999999
             }
           ]
         }
-      ],
-      "scripts": {
-        "31": "scripts/landed.as",
-        "71": "scripts/landed.as",
-        "111": "scripts/landed.as",
-        "151": "scripts/landed.as"
-      },
-      "export": "flight"
+      ]
     },
     "main": {
       "frames": 1,

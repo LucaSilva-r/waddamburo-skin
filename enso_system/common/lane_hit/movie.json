@@ -5,14 +5,13 @@
   "root": "main",
   "textures": {
     "ring": "textures/ring.svg",
-    "flash_white": "textures/flash_white.svg",
-    "flash_gold": "textures/flash_gold.svg",
-    "flash_blue": "textures/flash_blue.svg",
     "light_red": "textures/light_red.svg",
     "light_cyan": "textures/light_cyan.svg",
     "tint_gogo": "textures/tint_gogo.svg",
     "tint_expert": "textures/tint_expert.svg",
-    "tint_master": "textures/tint_master.svg"
+    "tint_master": "textures/tint_master.svg",
+    "glow_gold": "textures/glow_gold.svg",
+    "glow_silver": "textures/glow_silver.svg"
   },
   "shapes": {
     "ring": {
@@ -24,36 +23,15 @@
         144
       ]
     },
-    "flash_white": {
-      "texture": "flash_white",
-      "rect": [
-        -72,
-        -72,
-        144,
-        144
-      ]
-    },
-    "flash_gold": {
-      "texture": "flash_gold",
-      "rect": [
-        -72,
-        -72,
-        144,
-        144
-      ]
-    },
-    "flash_blue": {
-      "texture": "flash_blue",
-      "rect": [
-        -72,
-        -72,
-        144,
-        144
-      ]
-    },
     "light_red": {
       "texture": "light_red",
-      "slice": [24, 0, 24, 0], "rect": [
+      "slice": [
+        24,
+        0,
+        24,
+        0
+      ],
+      "rect": [
         -476,
         -65,
         952,
@@ -62,7 +40,13 @@
     },
     "light_cyan": {
       "texture": "light_cyan",
-      "slice": [24, 0, 24, 0], "rect": [
+      "slice": [
+        24,
+        0,
+        24,
+        0
+      ],
+      "rect": [
         -476,
         -65,
         952,
@@ -71,7 +55,13 @@
     },
     "tint_gogo": {
       "texture": "tint_gogo",
-      "slice": [24, 0, 24, 0], "rect": [
+      "slice": [
+        24,
+        0,
+        24,
+        0
+      ],
+      "rect": [
         -476,
         -65,
         952,
@@ -80,7 +70,13 @@
     },
     "tint_expert": {
       "texture": "tint_expert",
-      "slice": [24, 0, 24, 0], "rect": [
+      "slice": [
+        24,
+        0,
+        24,
+        0
+      ],
+      "rect": [
         -476,
         -65,
         952,
@@ -89,11 +85,35 @@
     },
     "tint_master": {
       "texture": "tint_master",
-      "slice": [24, 0, 24, 0], "rect": [
+      "slice": [
+        24,
+        0,
+        24,
+        0
+      ],
+      "rect": [
         -476,
         -65,
         952,
         130
+      ]
+    },
+    "glow_gold": {
+      "texture": "glow_gold",
+      "rect": [
+        -80,
+        -80,
+        160,
+        160
+      ]
+    },
+    "glow_silver": {
+      "texture": "glow_silver",
+      "rect": [
+        -80,
+        -80,
+        160,
+        160
       ]
     }
   },
@@ -135,122 +155,62 @@
       },
       "layers": [
         {
-          "character": "flash_white",
-          "depth": 1,
-          "until": 44,
+          "character": "glow_silver",
           "keys": [
             {
               "frame": 30,
-              "alpha": 0.9,
-              "ease": "out",
-              "scaleX": 0.8,
-              "scaleY": 0.8
+              "alpha": 1,
+              "scale": 1,
+              "ease": "out"
             },
             {
-              "frame": 43,
-              "alpha": 0,
-              "scaleX": 1.3,
-              "scaleY": 1.3
+              "frame": 48,
+              "alpha": 0
             }
           ]
         },
         {
-          "character": "flash_gold",
-          "depth": 1,
-          "until": 64,
+          "character": "glow_gold",
           "keys": [
             {
               "frame": 50,
-              "alpha": 0.9,
-              "ease": "out",
-              "scaleX": 0.8,
-              "scaleY": 0.8
+              "alpha": 1,
+              "scale": 1,
+              "ease": "out"
             },
             {
-              "frame": 63,
-              "alpha": 0,
-              "scaleX": 1.3,
-              "scaleY": 1.3
+              "frame": 68,
+              "alpha": 0
             }
           ]
         },
         {
-          "character": "flash_blue",
-          "depth": 1,
-          "until": 84,
-          "keys": [
-            {
-              "frame": 70,
-              "alpha": 0.9,
-              "ease": "out",
-              "scaleX": 0.8,
-              "scaleY": 0.8
-            },
-            {
-              "frame": 83,
-              "alpha": 0,
-              "scaleX": 1.3,
-              "scaleY": 1.3
-            }
-          ]
-        },
-        {
-          "character": "flash_white",
-          "depth": 1,
-          "until": 104,
+          "character": "glow_silver",
           "keys": [
             {
               "frame": 90,
-              "alpha": 0.9,
-              "ease": "out",
-              "scaleX": 1.2000000000000002,
-              "scaleY": 1.2000000000000002
+              "alpha": 1,
+              "scale": 1.15,
+              "ease": "out"
             },
             {
-              "frame": 103,
-              "alpha": 0,
-              "scaleX": 1.9500000000000002,
-              "scaleY": 1.9500000000000002
+              "frame": 108,
+              "alpha": 0
             }
           ]
         },
         {
-          "character": "flash_gold",
-          "depth": 1,
-          "until": 124,
+          "character": "glow_gold",
           "keys": [
             {
               "frame": 110,
-              "alpha": 0.9,
-              "ease": "out",
-              "scaleX": 1.2000000000000002,
-              "scaleY": 1.2000000000000002
+              "alpha": 1,
+              "scale": 1.15,
+              "ease": "out"
             },
             {
-              "frame": 123,
-              "alpha": 0,
-              "scaleX": 1.9500000000000002,
-              "scaleY": 1.9500000000000002
-            }
-          ]
-        },
-        {
-          "character": "flash_blue",
-          "depth": 1,
-          "until": 144,
-          "keys": [
-            {
-              "frame": 130,
-              "alpha": 0.9,
-              "ease": "out",
-              "scaleX": 1.2000000000000002,
-              "scaleY": 1.2000000000000002
-            },
-            {
-              "frame": 143,
-              "alpha": 0,
-              "scaleX": 1.9500000000000002,
-              "scaleY": 1.9500000000000002
+              "frame": 128,
+              "alpha": 0
             }
           ]
         }
@@ -380,7 +340,8 @@
       },
       "layers": [
         {
-          "anchor": "stretch-right", "character": "expert",
+          "anchor": "stretch-right",
+          "character": "expert",
           "name": "expert",
           "keys": [
             {
@@ -392,7 +353,8 @@
           ]
         },
         {
-          "anchor": "stretch-right", "character": "master",
+          "anchor": "stretch-right",
+          "character": "master",
           "name": "master",
           "keys": [
             {
@@ -404,7 +366,8 @@
           ]
         },
         {
-          "anchor": "stretch-right", "character": "gogo",
+          "anchor": "stretch-right",
+          "character": "gogo",
           "name": "gogo",
           "keys": [
             {
@@ -416,7 +379,8 @@
           ]
         },
         {
-          "anchor": "stretch-right", "character": "effect",
+          "anchor": "stretch-right",
+          "character": "effect",
           "name": "effect",
           "keys": [
             {
