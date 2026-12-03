@@ -18,8 +18,8 @@
 // The engine gives rows by index only: the movie keeps each row's clip on its node across an open or a close by
 // shifting the rows under the opened one by the change in rows.count.
 
-var CX = -60, CY = 360;     // the drum's centre once in place
-var RIM = 440;              // the rim the spokes stand on
+var CX = -140, CY = 360;    // the drum's centre once in place (left of the stage: the titles get the room)
+var RIM = 480;              // the rim the spokes stand on (room inside it for a cleared song's badge)
 var HEAD = 410;             // the drumhead's radius
 var FROM_X = 640, FROM_Y = 280; // the entry's drum
 var FROM_HEAD = 120, FROM_RIM = 170;
@@ -37,7 +37,7 @@ var SEEN = 1.05;            // radians either side of the cursor that are on scr
 
 // The rings: where the entry had them (radius, alpha) and where they end up on the wheel.
 var RINGS = [
-    { name: "rim", from: 170, fromA: 7, to: 440, toA: 22, size: 440 },
+    { name: "rim", from: 170, fromA: 7, to: 480, toA: 22, size: 440 },
     { name: "ringA", from: 250, fromA: 13, to: 560, toA: 6, size: 560 },
     { name: "ringB", from: 360, fromA: 5, to: 700, toA: 4, size: 700 },
     { name: "ringC", from: 480, fromA: 3.5, to: 900, toA: 3, size: 700 }
@@ -81,6 +81,7 @@ var CROWNS = {
     dondaful: { text: "DONDERFUL", rgb: rgb("crown.dondaful"), a: 0.85 }
 };
 var MUTED = rgb("muted");
+var DARK = rgb("background"); // a level on a crown-coloured disc
 var SURFACE = rgb("surface");
 var ENTRY_RED = rgb("red");  // the entry's ripples, which the wheel's take over
 // Genre colours: a folder's name picks one by a word in it, else by its letters.
@@ -182,7 +183,7 @@ function readStage() {
 // Where the drum's centre goes: its place on a 16:9 screen, kept from the stage's left edge (movies are drawn in the
 // middle of the stage, so a wider one has its left edge left of 0).
 function homeX() {
-    return CX - (stageWidth - 1280) / 2 - 150 * narrow;
+    return CX - (stageWidth - 1280) / 2 - 70 * narrow;  // 4:3 keeps its place (it was -60 - 150)
 }
 
 // The panel is drawn smaller about its top right corner on a narrow stage.
@@ -375,40 +376,29 @@ function dress(p, selected) {
         var count = back ? undefined : Wd.get("row.count", r);
         var word = DAN ? (count == 1 ? " course" : " courses") : (count == 1 ? " song" : " songs");
         setText(c.hcount, count == undefined ? "" : count + word);
+        c.htext._y = count == undefined ? 1 : -4;   // no count under it (a close row): the name level with the bead
     }
 
     // A song has both looks, compact and big: blend() fades between them by where the spoke is, so the big one is
     // always at the centre (picked by the cursor, a spoke still on its way there drew big off the centre).
     var levels = levelsOf(r);
     var song = !folder;
-    // A song played before: its bead is a medal, ringed in the course's colour, filled with the crown's (row.crown:
-    // the hardest course with a crown); hollow when it was played and not cleared.
+    // A song's bead is plain (the circle stays calm); its result is in its level ring (below). A dan course passed:
+    // its bead is a medal.
     var crown = song ? Wd.get("row.crown", r) : undefined;
     var isCourse = kind == "course";
     var medal = isCourse ? Wd.get("row.medal", r) : undefined;
-    var played = crown != undefined || medal != undefined;
+    var played = medal != undefined;
     p.played = played;
     c.cring._visible = played;
     c.cfill._visible = played && crown != "none";
     if (isCourse && played) {
         tint(c.cring, rankRgb(Wd.get("row.rank", r)));
         tint(c.cfill, medal == "gold" ? GOLD_RGB : RED_RGB);
-    } else if (played) {
-        var crownCourse = 3;
-        for (var k = 0; k < COURSES.length; k++) {
-            if (COURSES[k] == Wd.get("row.crownCourse", r)) {
-                crownCourse = k;
-            }
-        }
-        tint(c.cring, COURSE_RGB[crownCourse]);
-        if (crown != "none") {
-            tint(c.cfill, CROWNS[crown].rgb);
-        }
     }
     c.bead._visible = song && !played;
-    c.lring._visible = song;
-    c.lnum._visible = song;
     c.title._visible = song;
+    c.title._x = 24;
     if (song && isCourse) {
         var rank = Wd.get("row.rank", r);
         tint(c.bead, rankRgb(rank));
@@ -416,33 +406,47 @@ function dress(p, selected) {
         // No level ring: the bead's colour is the rank's.
         var level = undefined;
         var ringRgb = rankRgb(rank);
-        c.lring._visible = c.lnum._visible = false;
-        c.title._x = 24;
     } else if (song) {
-        c.title._x = 54;
         tint(c.bead, rgb);
         setText(c.title, title);
-        var level = kind == "chart" ? Wd.get("row.stars", r) : levels == undefined ? undefined : levels[course];
-        var ringRgb = COURSE_RGB[kind == "chart" ? courseIndex(Wd.get("row.course", r)) : course];
-        setText(c.lnum, level == undefined ? "–" : "" + level);
-        tint(c.lring, level == undefined ? WHITE : ringRgb, level == undefined ? 0.15 : 1);
-        tint(c.lnum, level == undefined ? MUTED : WHITE, level == undefined ? 0.5 : 1);
+        // A badge inside the rim, the titles all starting at the bead: a cleared song's result (no course is chosen
+        // while browsing), the level of the course it was cleared on, on a disc in the crown's colour (row.crown: the
+        // hardest course with one); a chart row's own level. Nothing for a song not cleared.
+        var cleared = crown != undefined && crown != "none";
+        var ci = -1;
+        if (cleared && levels != undefined) {
+            for (var k = 0; k < COURSES.length; k++) {
+                if (COURSES[k] == Wd.get("row.crownCourse", r)) {
+                    ci = k;
+                }
+            }
+        }
+        var chart = kind == "chart";
+        var level = chart ? Wd.get("row.stars", r) : ci < 0 ? undefined : levels[ci];
+        var badge = level != undefined && (chart || cleared);
+        var ringRgb = chart ? COURSE_RGB[courseIndex(Wd.get("row.course", r))] : cleared ? CROWNS[crown].rgb : WHITE;
+        setText(c.lnum, badge ? "" + level : "");
+        tint(c.lring, ringRgb);
+        tint(c.lfill, ringRgb);
+        tint(c.lnum, chart ? WHITE : DARK);
     }
+    c.lring._visible = c.lnum._visible = c.lfill._visible = badge == true && song && !isCourse;
+    c.lfill._visible = c.lfill._visible && !chart;
 
     // At the centre: a big bead with a halo; a song also shows its level big, its title and artist.
     var big = song;
     c.halo._visible = true;
     c.bbead._visible = big && !played;
-    c.blring._visible = big && !isCourse;
-    c.big._x = isCourse ? 34 : 78;   // no level ring before a course's name
-    c.blnum._visible = big && !isCourse;
+    c.blring._visible = c.blnum._visible = c.lring._visible;
+    c.blfill._visible = c.lfill._visible;
     c.big._visible = big;
     tint(c.halo, rgb, 0.22);
     if (big) {
         tint(c.bbead, isCourse ? rankRgb(Wd.get("row.rank", r)) : rgb);
-        var shown = level;
-        setText(c.blnum, shown == undefined ? "–" : "" + shown);
-        tint(c.blring, shown == undefined ? WHITE : ringRgb, shown == undefined ? 0.15 : 1);
+        setText(c.blnum, badge == true ? "" + level : "");
+        tint(c.blring, ringRgb);
+        tint(c.blfill, ringRgb);
+        tint(c.blnum, chart ? WHITE : DARK);
         // The title and artist centred on the row (bigText's layout): the title up to two lines, then cut.
         setText(c.big.btitle, title);
         setText(c.big.bsub, isCourse ? (medal == "gold" ? "金合格" : medal == "red" ? "合格"
@@ -474,10 +478,12 @@ function blend(p) {
     // The medal stays, growing to the big bead's size at the centre.
     c.cring._xscale = c.cring._yscale = c.cfill._xscale = c.cfill._yscale = 100 + 50 * f;
     fade(c.lring, small);
+    fade(c.lfill, small);
     fade(c.lnum, small);
     fade(c.title, small);
     fade(c.bbead, f);
     fade(c.blring, f);
+    fade(c.blfill, f);
     fade(c.blnum, f);
     fade(c.big, f);
 }
@@ -902,7 +908,8 @@ function details() {
         setText(crest.glyph, COURSE_GLYPH[ci]);
         setText(crest.level, v == undefined ? "–" : "" + v);
         // Two players choosing: each drum's crest is shown as picked (not only the last one moved).
-        var on = has && (mode == "course" && two() ? j == picks[0] || j == picks[1] : j == shownChart);
+        // Browsing: no course chosen (the last one comes back once a song is confirmed).
+        var on = has && mode != "browse" && (mode == "course" && two() ? j == picks[0] || j == picks[1] : j == shownChart);
         tint(crest.disc, on ? COURSE_RGB[ci] : SURFACE);
         tint(crest.ring, COURSE_RGB[ci], on ? 1 : 0.55);
         var picked = mode == "course" && (two() ? j == picks[0] || j == picks[1] : j == choice);
