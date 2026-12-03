@@ -2,485 +2,594 @@
 // concentric drum rings: left rail with rank crest/name, prominent song progress dots and total notes left; right
 // with large pill progress bars, crisp 2px target ticks, and big values separated by subtle hairlines.
 {
-  "format": 2,
-  "frameRate": 60,
-  "root": "main",
-  "textures": {
-    "disc": "textures/disc.svg",
-    "ring": "textures/ring.svg",
-    "bar": "textures/bar.svg",
-    "rect": "textures/rect.svg"
+ "format": 2,
+ "frameRate": 60,
+ "root": "main",
+ "textures": {
+  "disc": "textures/disc.svg",
+  "ring": "textures/ring.svg",
+  "bar": "textures/bar.svg",
+  "rect": "textures/rect.svg"
+ },
+ "shapes": {
+  "rule": {
+   "texture": "rect",
+   "rect": [
+    0,
+    0,
+    1,
+    320
+   ]
   },
-  "shapes": {
-    "rule": {
-      "texture": "rect",
-      "rect": [
-        0,
-        0,
-        1,
-        320
-      ]
-    },
-    "sep": {
-      "texture": "rect",
-      "rect": [
-        0,
-        0,
-        936,
-        1
-      ]
-    },
-    "track": {
-      "texture": "bar",
-      "rect": [
-        0,
-        -10,
-        490,
-        20
-      ]
-    },
-    "fill": {
-      "texture": "rect",
-      "rect": [
-        0,
-        -10,
-        490,
-        20
-      ]
-    },
-    "tick": {
-      "texture": "rect",
-      "rect": [
-        -1,
-        -18,
-        2,
-        36
-      ]
-    },
-    "rankDisc": {
-      "texture": "disc",
-      "rect": [
-        -22,
-        -22,
-        44,
-        44
-      ]
-    },
-    "dotDisc": {
-      "texture": "disc",
-      "rect": [
-        -18,
-        -18,
-        36,
-        36
-      ]
-    },
-    "dotRing": {
-      "texture": "ring",
-      "rect": [
-        -18,
-        -18,
-        36,
-        36
-      ]
-    },
-    "dotLine": {
-      "texture": "rect",
-      "rect": [
-        0,
-        -1,
-        100,
-        2
-      ]
-    }
+  "sep": {
+   "texture": "rect",
+   "rect": [
+    0,
+    0,
+    936,
+    1
+   ]
   },
-  "texts": {
-    "x_name": {
-      "rect": [
-        0,
-        -15.0,
-        176,
-        30
-      ],
-      "font": "zen-bold",
-      "size": 22,
-      "align": "left",
-      "color": "#f3ebe8",
-      "text": "",
-      "fit": "shrink"
-    },
-    "x_value": {
-      "rect": [
-        -136,
-        -29.0,
-        136,
-        58
-      ],
-      "font": "barlow",
-      "size": 50,
-      "align": "right",
-      "color": "#f3ebe8",
-      "text": "",
-      "fit": "shrink"
-    },
-    "x_target": {
-      "rect": [
-        0,
-        -12.0,
-        84,
-        28
-      ],
-      "font": "barlow",
-      "size": 20,
-      "align": "left",
-      "color": "#b3a5a6",
-      "text": "",
-      "fit": "shrink"
-    },
-    "rankGlyph": {
-      "rect": [
-        -22.0,
-        -13.0,
-        44,
-        26
-      ],
-      "font": "zen-bold",
-      "size": 22,
-      "align": "center",
-      "color": "#ffffff",
-      "text": ""
-    },
-    "rankName": {
-      "rect": [
-        0,
-        -16.0,
-        168,
-        32
-      ],
-      "font": "zen-bold",
-      "size": 24,
-      "align": "left",
-      "color": "#f3ebe8",
-      "text": "",
-      "fit": "shrink"
-    },
-    "dotNum": {
-      "rect": [
-        -18.0,
-        -12.0,
-        36,
-        24
-      ],
-      "font": "barlow",
-      "size": 20,
-      "align": "center",
-      "color": "#ffffff",
-      "text": ""
-    },
-    "songLabel": {
-      "rect": [
-        0,
-        -10.0,
-        210,
-        20
-      ],
-      "font": "zen-bold",
-      "size": 14,
-      "align": "left",
-      "color": "#b3a5a6",
-      "text": ""
-    },
-    "label": {
-      "rect": [
-        0,
-        -9.0,
-        210,
-        18
-      ],
-      "font": "zen-bold",
-      "size": 13,
-      "align": "left",
-      "color": "#b3a5a6",
-      "text": ""
-    },
-    "left": {
-      "rect": [
-        0,
-        -34.0,
-        220,
-        68
-      ],
-      "font": "barlow",
-      "size": 62,
-      "align": "left",
-      "color": "#f3ebe8",
-      "text": ""
-    }
+  "track": {
+   "texture": "bar",
+   "rect": [
+    0,
+    -10,
+    490,
+    20
+   ]
   },
-  "sprites": {
-    "exam": {
-      "frames": 1,
-      "export": "exam",
-      "layers": [
-        {
-          "character": "sep",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 0,
-              "y": 52,
-              "alpha": 0.07
-            }
-          ],
-          "name": "sep"
-        },
-        {
-          "character": "x_name",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 4,
-              "y": 0
-            }
-          ],
-          "name": "name"
-        },
-        {
-          "character": "track",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 196
-            }
-          ],
-          "name": "track"
-        },
-        {
-          "character": "track",
-          "masks": 1,
-          "keys": [
-            {
-              "frame": 0,
-              "x": 196
-            }
-          ],
-          "name": "clip"
-        },
-        {
-          "character": "fill",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 196
-            }
-          ],
-          "name": "fill"
-        },
-        {
-          "character": "tick",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 196
-            }
-          ],
-          "name": "red"
-        },
-        {
-          "character": "tick",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 196
-            }
-          ],
-          "name": "gold"
-        },
-        {
-          "character": "x_value",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 838,
-              "y": 0
-            }
-          ],
-          "name": "value"
-        },
-        {
-          "character": "x_target",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 846,
-              "y": 6
-            }
-          ],
-          "name": "target"
-        }
-      ]
-    },
-    "dot": {
-      "frames": 1,
-      "export": "dot",
-      "layers": [
-        {
-          "character": "dotDisc",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ],
-          "name": "back"
-        },
-        {
-          "character": "dotRing",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ],
-          "name": "ring"
-        },
-        {
-          "character": "dotDisc",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ],
-          "name": "disc"
-        },
-        {
-          "character": "dotNum",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ],
-          "name": "num"
-        }
-      ]
-    },
-    "holder": {
-      "frames": 1,
-      "layers": []
-    },
-    "main": {
-      "frames": 1,
-      "scripts": {
-        "0": "scripts/main.as"
-      },
-      "layers": [
-        {
-          "character": "rule",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 276,
-              "y": 374,
-              "alpha": 0.08
-            }
-          ],
-          "name": "divider"
-        },
-        {
-          "character": "rankDisc",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 62,
-              "y": 404
-            }
-          ],
-          "name": "rankDisc"
-        },
-        {
-          "character": "rankGlyph",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 62,
-              "y": 404
-            }
-          ],
-          "name": "rankGlyph"
-        },
-        {
-          "character": "rankName",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 98,
-              "y": 404
-            }
-          ],
-          "name": "name"
-        },
-        {
-          "character": "dotLine",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 60,
-              "y": 496,
-              "alpha": 0.16
-            }
-          ],
-          "name": "dotLine"
-        },
-        {
-          "character": "holder",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ],
-          "name": "dotHolder"
-        },
-        {
-          "character": "songLabel",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 42,
-              "y": 534
-            }
-          ],
-          "name": "songLabel"
-        },
-        {
-          "character": "label",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 42,
-              "y": 600
-            }
-          ],
-          "name": "caption"
-        },
-        {
-          "character": "left",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 42,
-              "y": 650
-            }
-          ],
-          "name": "left"
-        },
-        {
-          "character": "holder",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ],
-          "name": "rowHolder"
-        }
-      ]
-    }
+  "fill": {
+   "texture": "rect",
+   "rect": [
+    0,
+    -10,
+    490,
+    20
+   ]
+  },
+  "tick": {
+   "texture": "rect",
+   "rect": [
+    -1,
+    -18,
+    2,
+    36
+   ]
+  },
+  "rankDisc": {
+   "texture": "disc",
+   "rect": [
+    -22,
+    -22,
+    44,
+    44
+   ]
+  },
+  "dotDisc": {
+   "texture": "disc",
+   "rect": [
+    -18,
+    -18,
+    36,
+    36
+   ]
+  },
+  "dotRing": {
+   "texture": "ring",
+   "rect": [
+    -18,
+    -18,
+    36,
+    36
+   ]
+  },
+  "dotLine": {
+   "texture": "rect",
+   "rect": [
+    0,
+    -1,
+    100,
+    2
+   ]
   }
+ },
+ "texts": {
+  "x_name": {
+   "rect": [
+    0,
+    -15.0,
+    176,
+    30
+   ],
+   "font": "zen-bold",
+   "size": 22,
+   "align": "left",
+   "color": "#f3ebe8",
+   "text": "",
+   "fit": "shrink"
+  },
+  "x_value": {
+   "rect": [
+    -136,
+    -29.0,
+    136,
+    58
+   ],
+   "font": "barlow",
+   "size": 50,
+   "align": "right",
+   "color": "#f3ebe8",
+   "text": "",
+   "fit": "shrink"
+  },
+  "x_target": {
+   "rect": [
+    0,
+    -12.0,
+    84,
+    28
+   ],
+   "font": "barlow",
+   "size": 20,
+   "align": "left",
+   "color": "#b3a5a6",
+   "text": "",
+   "fit": "shrink"
+  },
+  "rankGlyph": {
+   "rect": [
+    -22.0,
+    -13.0,
+    44,
+    26
+   ],
+   "font": "zen-bold",
+   "size": 22,
+   "align": "center",
+   "color": "#ffffff",
+   "text": ""
+  },
+  "rankName": {
+   "rect": [
+    0,
+    -16.0,
+    168,
+    32
+   ],
+   "font": "zen-bold",
+   "size": 24,
+   "align": "left",
+   "color": "#f3ebe8",
+   "text": "",
+   "fit": "shrink"
+  },
+  "dotNum": {
+   "rect": [
+    -18.0,
+    -12.0,
+    36,
+    24
+   ],
+   "font": "barlow",
+   "size": 20,
+   "align": "center",
+   "color": "#ffffff",
+   "text": ""
+  },
+  "songLabel": {
+   "rect": [
+    0,
+    -10.0,
+    210,
+    20
+   ],
+   "font": "zen-bold",
+   "size": 14,
+   "align": "left",
+   "color": "#b3a5a6",
+   "text": ""
+  },
+  "label": {
+   "rect": [
+    0,
+    -9.0,
+    210,
+    18
+   ],
+   "font": "zen-bold",
+   "size": 13,
+   "align": "left",
+   "color": "#b3a5a6",
+   "text": ""
+  },
+  "left": {
+   "rect": [
+    0,
+    -34.0,
+    220,
+    68
+   ],
+   "font": "barlow",
+   "size": 62,
+   "align": "left",
+   "color": "#f3ebe8",
+   "text": ""
+  }
+ },
+ "sprites": {
+  "examName": {
+   "frames": 1,
+   "layout": {
+    "direction": "row",
+    "box": [
+     0,
+     -15,
+     188,
+     30
+    ],
+    "align": "center"
+   },
+   "layers": [
+    {
+     "character": "x_name",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "name"
+    }
+   ]
+  },
+  "examBar": {
+   "frames": 1,
+   "layers": [
+    {
+     "character": "track",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 196
+      }
+     ],
+     "name": "track"
+    },
+    {
+     "character": "track",
+     "masks": 1,
+     "keys": [
+      {
+       "frame": 0,
+       "x": 196
+      }
+     ],
+     "name": "clip"
+    },
+    {
+     "character": "fill",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 196
+      }
+     ],
+     "name": "fill"
+    },
+    {
+     "character": "tick",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 196
+      }
+     ],
+     "name": "red"
+    },
+    {
+     "character": "tick",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 196
+      }
+     ],
+     "name": "gold"
+    }
+   ]
+  },
+  "examValue": {
+   "frames": 1,
+   "layout": {
+    "direction": "row",
+    "box": [
+     0,
+     -29,
+     144,
+     58
+    ],
+    "justify": "end",
+    "align": "center"
+   },
+   "layers": [
+    {
+     "character": "x_value",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "value"
+    }
+   ]
+  },
+  "examTarget": {
+   "frames": 1,
+   "layout": {
+    "direction": "row",
+    "box": [
+     0,
+     -14,
+     100,
+     28
+    ],
+    "align": "center"
+   },
+   "layers": [
+    {
+     "character": "x_target",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "target"
+    }
+   ]
+  },
+  "examLine": {
+   "frames": 1,
+   "layout": {
+    "direction": "row",
+    "box": [
+     0,
+     -29,
+     946,
+     58
+    ],
+    "gap": 8,
+    "align": "center",
+    "stage": "right"
+   },
+   "layers": [
+    {
+     "character": "examName",
+     "name": "nameCol",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ]
+    },
+    {
+     "character": "examBar",
+     "name": "bar",
+     "shrink": 1,
+     "minWidth": 180,
+     "keys": [
+      {
+       "frame": 0
+      }
+     ]
+    },
+    {
+     "character": "examValue",
+     "name": "valueCol",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ]
+    },
+    {
+     "character": "examTarget",
+     "name": "targetCol",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ]
+    }
+   ]
+  },
+  "exam": {
+   "frames": 1,
+   "export": "exam",
+   "layers": [
+    {
+     "character": "sep",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 0,
+       "y": 52,
+       "alpha": 0.07
+      }
+     ],
+     "name": "sep"
+    },
+    {
+     "character": "examLine",
+     "name": "line",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ]
+    }
+   ]
+  },
+  "dot": {
+   "frames": 1,
+   "export": "dot",
+   "layers": [
+    {
+     "character": "dotDisc",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "back"
+    },
+    {
+     "character": "dotRing",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "ring"
+    },
+    {
+     "character": "dotDisc",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "disc"
+    },
+    {
+     "character": "dotNum",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "num"
+    }
+   ]
+  },
+  "holder": {
+   "frames": 1,
+   "layers": []
+  },
+  "main": {
+   "frames": 1,
+   "scripts": {
+    "0": "scripts/main.as"
+   },
+   "layers": [
+    {
+     "character": "rule",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 276,
+       "y": 374,
+       "alpha": 0.08
+      }
+     ],
+     "name": "divider"
+    },
+    {
+     "character": "rankDisc",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 62,
+       "y": 404
+      }
+     ],
+     "name": "rankDisc"
+    },
+    {
+     "character": "rankGlyph",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 62,
+       "y": 404
+      }
+     ],
+     "name": "rankGlyph"
+    },
+    {
+     "character": "rankName",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 98,
+       "y": 404
+      }
+     ],
+     "name": "name"
+    },
+    {
+     "character": "dotLine",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 60,
+       "y": 496,
+       "alpha": 0.16
+      }
+     ],
+     "name": "dotLine"
+    },
+    {
+     "character": "holder",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "dotHolder"
+    },
+    {
+     "character": "songLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 42,
+       "y": 534
+      }
+     ],
+     "name": "songLabel"
+    },
+    {
+     "character": "label",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 42,
+       "y": 600
+      }
+     ],
+     "name": "caption"
+    },
+    {
+     "character": "left",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 42,
+       "y": 650
+      }
+     ],
+     "name": "left"
+    },
+    {
+     "character": "holder",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ],
+     "name": "rowHolder"
+    }
+   ]
+  }
+ }
 }

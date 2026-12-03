@@ -6,11 +6,11 @@ var line = undefined;
 
 function show() {
     var split = line == undefined ? 1 : line;
-    self.bar._xscale = Math.min(gauge, split) * 100;
-    self.over._x = 252 + split * WIDTH;
-    self.over._xscale = Math.max(0, gauge - split) * 100;
-    self.soulOn._visible = gauge >= 1;
-    self.soulOff._visible = gauge < 1;
+    self.meter.bar._xscale = Math.min(gauge, split) * 100;
+    self.meter.over._x = 252 + split * WIDTH;
+    self.meter.over._xscale = Math.max(0, gauge - split) * 100;
+    self.soul.soulOn._visible = gauge >= 1;
+    self.soul.soulOff._visible = gauge < 1;
 }
 
 Wd.on("play.gauge", function(value) {
@@ -19,8 +19,8 @@ Wd.on("play.gauge", function(value) {
 });
 Wd.on("play.gaugeClearLine", function(value) {
     line = value;
-    self.mark._visible = value != undefined;
-    if (value != undefined) self.mark._x = 252 + value * WIDTH;
+    self.meter.mark._visible = value != undefined;
+    if (value != undefined) self.meter.mark._x = 252 + value * WIDTH;
     show();
 });
 show();

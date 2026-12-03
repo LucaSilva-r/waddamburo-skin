@@ -78,28 +78,28 @@ function write(index) {
     var atRed = d.under ? value < target : value >= target;
     var atGold = hasGold && (d.under ? value < gold : value >= gold);
 
-    setText(row.name, d.name);
+    setText(row.line.nameCol.name, d.name);
 
     // Bar fill: an "under" exam drains its allowance; a "reach" exam fills past the gold target (or 100% for gauge).
     var max = d.under ? target : type == "soul_gauge" ? 100 : Math.max(target, gold) * 1.08;
     var part = max <= 0 ? 0 : d.under ? Math.max(0, target - value) / max : Math.min(1, value / max);
-    tint(row.track, TRACK, 0.95);
-    row.fill._xscale = part * 100;
-    row.fill._visible = part > 0.001;
+    tint(row.line.bar.track, TRACK, 0.95);
+    row.line.bar.fill._xscale = part * 100;
+    row.line.bar.fill._visible = part > 0.001;
 
-    row.red._visible = !d.under && max > 0;
-    row.red._x = BAR_X + (max <= 0 ? 0 : target / max * BAR);
-    row.gold._visible = hasGold && max > 0;
-    row.gold._x = BAR_X + Math.min(BAR - 2, max <= 0 ? 0 : (d.under ? (target - gold) / max : gold / max) * BAR);
-    tint(row.red, SOFT_RED);
-    tint(row.gold, GOLD);
+    row.line.bar.red._visible = !d.under && max > 0;
+    row.line.bar.red._x = BAR_X + (max <= 0 ? 0 : target / max * BAR);
+    row.line.bar.gold._visible = hasGold && max > 0;
+    row.line.bar.gold._x = BAR_X + Math.min(BAR - 2, max <= 0 ? 0 : (d.under ? (target - gold) / max : gold / max) * BAR);
+    tint(row.line.bar.red, SOFT_RED);
+    tint(row.line.bar.gold, GOLD);
 
     var state = failed ? SOFT_RED : atGold ? GOLD : atRed ? RED : WHITE;
-    tint(row.fill, state, failed ? 0.25 : 1);
-    tint(row.value, failed ? SOFT_RED : atGold ? GOLD : WHITE);
+    tint(row.line.bar.fill, state, failed ? 0.25 : 1);
+    tint(row.line.valueCol.value, failed ? SOFT_RED : atGold ? GOLD : WHITE);
 
-    setText(row.value, thousands(value) + d.unit);
-    setText(row.target, (d.under ? "< " : "/ ") + thousands(target) + d.unit);
+    setText(row.line.valueCol.value, thousands(value) + d.unit);
+    setText(row.line.targetCol.target, (d.under ? "< " : "/ ") + thousands(target) + d.unit);
     row._alpha = failed ? 42 : 100;
 }
 

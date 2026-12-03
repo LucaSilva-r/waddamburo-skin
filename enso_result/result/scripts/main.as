@@ -31,8 +31,10 @@ var COURSE_GLYPH = ["易", "普", "難", "鬼", "裏"];
 var GENRE_NAME = { jpop: "Pop", anime: "Anime", vocaloid: "Vocaloid", doyo: "Children & folk", variety: "Variety",
     classic: "Classical", game: "Game music", namco: "Namco original" };
 
-var self = this;
-var header = this.header, panel = this.panel;
+// The screen's content is one clip, fitted to the stage (movie.json "fit"); the bars, pill, hint and doors hold the edges.
+var root = this;
+var self = this.block;
+var header = self.header, panel = self.panel;
 var t = 0, waited = 0;
 var exiting = -1;         // frames into the exit, -1 before it
 var asked = false;
@@ -309,12 +311,12 @@ function load() {
 
     // The bottom bar's name pill: one player only (two have theirs over the drums).
     var name = Wd.get("player.name", first.n);
-    self.name.text = name == undefined ? "" : name;
-    self.side.text = first.n + "P";
-    tint(self.tag, "player." + first.n);
-    tint(self.hintDon, RED);
-    self.hint.text = "Don  ·  continue";
-    self.pill._visible = self.tag._visible = self.side._visible = self.name._visible = name != undefined && !two;
+    root.name.text = name == undefined ? "" : name;
+    root.side.text = first.n + "P";
+    tint(root.tag, "player." + first.n);
+    tint(root.hintDon, RED);
+    root.hint.text = "Don  ·  continue";
+    root.pill._visible = root.tag._visible = root.side._visible = root.name._visible = name != undefined && !two;
 }
 
 // ---- each frame ------------------------------------------------------------------------------------------------------
@@ -374,9 +376,9 @@ function draw() {
     var keep = 1 - x;          // what clears away on the exit
 
     var doors = easeOut(clamp(t / OPEN));
-    self.doorL._x = 640 - 880 * doors;
-    self.doorR._x = 640 + 880 * doors;
-    self.doorL._visible = self.doorR._visible = doors < 1;
+    root.doorL._x = 640 - 880 * doors;
+    root.doorR._x = 640 + 880 * doors;
+    root.doorL._visible = root.doorR._visible = doors < 1;
 
     var q = ease(clamp((t - MOVE_AT) / MOVE));
     var a = easeOut(clamp((t - IN_AT) / IN)) * keep;
@@ -397,7 +399,7 @@ function draw() {
         self.low1._alpha = self.low2._alpha = a * 100;
         self.low1.outcome._alpha = self.low2.outcome._alpha = drop * 100;
     }
-    self.hint._alpha = self.hintDon._alpha = (waited >= HOLD ? 1 : 0) * keep * 100;
+    root.hint._alpha = root.hintDon._alpha = (waited >= HOLD ? 1 : 0) * keep * 100;
 }
 
 this.onEnterFrame = function() {

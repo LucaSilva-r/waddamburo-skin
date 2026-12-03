@@ -98,10 +98,11 @@
     }
   },
   "sprites": {
-    "main": {
-      "frames": 511,
+    "meter": {
+      "frames": 1,
       "layers": [
         {
+          "name": "back",
           "character": "back",
           "keys": [
             {
@@ -166,7 +167,12 @@
               "y": -131
             }
           ]
-        },
+        }
+      ]
+    },
+    "soulCrest": {
+      "frames": 1,
+      "layers": [
         {
           "character": "soulOff",
           "name": "soulOff",
@@ -186,6 +192,31 @@
               "frame": 0,
               "x": 1058,
               "y": -117
+            }
+          ]
+        }
+      ]
+    },
+    "main": {
+      "frames": 511,
+      "layers": [
+        {
+          "character": "meter",
+          "name": "meter",
+          "shrink": 1,
+          "minWidth": 300,
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "soulCrest",
+          "name": "soul",
+          "keys": [
+            {
+              "frame": 0
             }
           ]
         }
@@ -296,6 +327,18 @@
         "gage_48": 481,
         "gage_49": 491,
         "gage_50": 501
+      },
+      "layout": {
+        "direction": "row",
+        "box": [
+          250,
+          -137,
+          828,
+          40
+        ],
+        "gap": 8,
+        "align": "center",
+        "stage": "right"
       }
     },
     "bar": {

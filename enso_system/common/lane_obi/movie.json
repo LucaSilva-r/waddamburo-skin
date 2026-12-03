@@ -509,85 +509,46 @@
         }
       ]
     },
+    "pairGood": {
+      "frames": 1,
+      "layout": {"direction": "row", "box": [0, -18, 110, 36], "align": "center", "gap": 14},
+      "layers": [
+        {"character": "goodLabel", "keys": [{"frame": 0}]},
+        {"character": "goodCount", "name": "good", "keys": [{"frame": 0}]}
+      ]
+    },
+    "pairOk": {
+      "frames": 1,
+      "layout": {"direction": "row", "box": [0, -18, 110, 36], "align": "center", "gap": 14},
+      "layers": [
+        {"character": "okLabel", "keys": [{"frame": 0}]},
+        {"character": "okCount", "name": "ok", "keys": [{"frame": 0}]}
+      ]
+    },
+    "pairBad": {
+      "frames": 1,
+      "layout": {"direction": "row", "box": [0, -18, 110, 36], "align": "center", "gap": 14},
+      "layers": [
+        {"character": "badLabel", "keys": [{"frame": 0}]},
+        {"character": "badCount", "name": "bad", "keys": [{"frame": 0}]}
+      ]
+    },
+    "pairRoll": {
+      "frames": 1,
+      "layout": {"direction": "row", "box": [0, -18, 110, 36], "align": "center", "gap": 14},
+      "layers": [
+        {"character": "rollLabel", "keys": [{"frame": 0}]},
+        {"character": "rollCount", "name": "roll", "keys": [{"frame": 0}]}
+      ]
+    },
     "counts": {
       "frames": 1,
+      "layout": {"direction": "row", "box": [765.2, -18, 544, 36], "gap": 34.5, "gapMin": 4, "stage": "right", "minWidth": 452},
       "layers": [
-        {
-          "character": "goodLabel",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 765.2
-            }
-          ]
-        },
-        {
-          "character": "goodCount",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 798.6
-            }
-          ],
-          "name": "good"
-        },
-        {
-          "character": "okLabel",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 909.7
-            }
-          ]
-        },
-        {
-          "character": "okCount",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 943.0
-            }
-          ],
-          "name": "ok"
-        },
-        {
-          "character": "badLabel",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1054.1
-            }
-          ]
-        },
-        {
-          "character": "badCount",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1109.7
-            }
-          ],
-          "name": "bad"
-        },
-        {
-          "character": "rollLabel",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1198.6
-            }
-          ]
-        },
-        {
-          "character": "rollCount",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1254.1
-            }
-          ],
-          "name": "roll"
-        }
+        {"character": "pairGood", "name": "pGood", "keys": [{"frame": 0}]},
+        {"character": "pairOk", "name": "pOk", "keys": [{"frame": 0}]},
+        {"character": "pairBad", "name": "pBad", "keys": [{"frame": 0}]},
+        {"character": "pairRoll", "name": "pRoll", "keys": [{"frame": 0}]}
       ]
     }
   },

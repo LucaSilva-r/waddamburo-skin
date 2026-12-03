@@ -661,21 +661,9 @@
   }
  },
  "sprites": {
-  "main": {
+  "block": {
    "frames": 1,
-   "scripts": {
-    "0": "scripts/main.as"
-   },
    "layers": [
-    {
-     "anchor": "stretch",
-     "character": "bg",
-     "keys": [
-      {
-       "frame": 0
-      }
-     ]
-    },
     {
      "character": "ring",
      "keys": [
@@ -901,6 +889,40 @@
       }
      ],
      "name": "who2"
+    }
+   ]
+  },
+  "main": {
+   "frames": 1,
+   "scripts": {
+    "0": "scripts/main.as"
+   },
+   "layers": [
+    {
+     "anchor": "stretch",
+     "character": "bg",
+     "keys": [
+      {
+       "frame": 0
+      }
+     ]
+    },
+    {
+     "character": "block",
+     "name": "block",
+     "fit": {
+      "span": [
+       0,
+       1290
+      ],
+      "y": 372,
+      "minScale": 0.7
+     },
+     "keys": [
+      {
+       "frame": 0
+      }
+     ]
     },
     {
      "anchor": "stretch",

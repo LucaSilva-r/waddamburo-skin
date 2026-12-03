@@ -59,8 +59,8 @@ Wd.on("play.progress", function(value) {
 });
 // Drumrolls and balloons in one count (the others are bound fields).
 var rolls = 0, balloons = 0;
-Wd.on("play.rollHits", function(value) { rolls = value == undefined ? 0 : value; self.counts.roll.text = "" + (rolls + balloons); });
-Wd.on("play.balloonHits", function(value) { balloons = value == undefined ? 0 : value; self.counts.roll.text = "" + (rolls + balloons); });
+Wd.on("play.rollHits", function(value) { rolls = value == undefined ? 0 : value; self.counts.pRoll.roll.text = "" + (rolls + balloons); });
+Wd.on("play.balloonHits", function(value) { balloons = value == undefined ? 0 : value; self.counts.pRoll.roll.text = "" + (rolls + balloons); });
 
 // Where things go, in the board's own units: alone (under the lane, course top left), or the top or bottom of two (the
 // course beside the name pill in its corner, the drum and score centred on the lane with its note names).
