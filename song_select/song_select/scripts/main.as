@@ -1682,14 +1682,26 @@ function leaveForJoin(d) {
 
 // ---- the pointer (mouse, touch) -------------------------------------------------------------------------------------
 // A tap on a spoke brings it under the cursor and opens it (as DON there): a folder opens (or closes), a song goes
-// to its crests. A crest picks its course, a second tap plays it; 戻 goes back to the wheel. One player only: two choose their courses with their drums.
+// to its crests. A crest picks its course, a second tap plays it; 戻 goes back to the wheel. In the dojo a course's
+// question (danAsk) is answered by a tap on it or on the course again. One player only: two choose their courses with their drums.
 
 function pointerFree() {
     return !started && joining < 0 && !optOpen[0] && !optOpen[1] && mode != "confirm";
 }
 
 function tapRow(p) {
-    if (!pointerFree() || p.row == undefined || p.dying) {
+    if (p.row == undefined || p.dying) {
+        return;
+    }
+    // The dojo asking to confirm a course: that course again plays it, another one is a step back first.
+    if (mode == "confirm" && !started) {
+        if (p.row == Wd.get("selected.row")) {
+            startCourse();
+            return;
+        }
+        mode = "browse";
+    }
+    if (!pointerFree()) {
         return;
     }
     if (mode != "browse") {
@@ -1743,6 +1755,12 @@ function crestTap(i) {
 for (var i = 0; i < CRESTS; i++) {
     self["c" + i].onRelease = crestTap(i);
 }
+// The dojo's question: a tap on it plays the course.
+self.danAsk.onRelease = function() {
+    if (mode == "confirm" && !started) {
+        startCourse();
+    }
+};
 self.back.onRelease = function() {
     if (pointerFree() && mode == "course" && !two()) {
         mode = "browse";

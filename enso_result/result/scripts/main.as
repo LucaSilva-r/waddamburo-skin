@@ -42,6 +42,10 @@ var hitNow = false;
 
 Wd.on("drum.hit", function(side, part) { if (part == "don") hitNow = true; }, 1);
 Wd.on("drum.hit", function(side, part) { if (part == "don") hitNow = true; }, 2);
+// A click or tap anywhere is DON too.
+var pointer = new Object();
+pointer.onMouseUp = function() { hitNow = true; };
+Mouse.addListener(pointer);
 
 function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 function easeOut(v) { return 1 - Math.pow(1 - v, 3); }

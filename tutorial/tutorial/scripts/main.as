@@ -14,10 +14,15 @@ var frames = 0;
 this.line0.text = "HOW TO PLAY";
 this.line1.text = "RED NOTE: HIT THE DRUM'S FACE (DON)";
 this.line2.text = "BLUE NOTE: HIT THE DRUM'S RIM (KA)";
-this.line3.text = "HIT DON TO GO BACK";
+this.line3.text = "HIT DON OR TAP TO GO BACK";
+// A click or tap anywhere is DON too.
+var tapped = false;
+var pointer = new Object();
+pointer.onMouseUp = function() { tapped = frames > 60; };
+Mouse.addListener(pointer);
 this.onEnterFrame = function() {
     frames++;
-    if ((frames > 60 && (Key.isDown(KEYS[0]) || Key.isDown(KEYS[1]))) || frames > 1800) {
+    if ((frames > 60 && (tapped || Key.isDown(KEYS[0]) || Key.isDown(KEYS[1]))) || frames > 1800) {
         _global.isAllEnd = true;
     }
 };
