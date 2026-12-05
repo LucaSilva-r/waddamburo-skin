@@ -1681,8 +1681,8 @@ function leaveForJoin(d) {
 }
 
 // ---- the pointer (mouse, touch) -------------------------------------------------------------------------------------
-// A tap on a spoke brings it under the cursor and opens it (as DON there): a folder opens (or closes), a song goes
-// to its crests. A crest picks its course, a second tap plays it; 戻 goes back to the wheel. In the dojo a course's
+// A tap on a spoke brings it under the cursor; a folder also opens (or closes) at once, a song goes to its crests on a
+// second tap. A crest picks its course, a second tap plays it; 戻 goes back to the wheel. In the dojo a course's
 // question (danAsk) is answered by a tap on it or on the course again. One player only: two choose their courses with their drums.
 
 function pointerFree() {
@@ -1712,7 +1712,13 @@ function tapRow(p) {
     if (p.row == Wd.get("selected.row")) {
         decide();
     } else {
-        // No step sound: the open (or lock) sound plays in a moment.
+        // A folder opens at once (no step sound: the open sound plays in a moment). A song (a dojo course) is only
+        // brought under the cursor, so clicking around and scrolling keep browsing; a second click goes to its courses.
+        var tapped = Wd.get("row.kind", p.row);
+        if (tapped == "song" || tapped == "chart" || tapped == "course") {
+            show(p.row);
+            return;
+        }
         Wd.request("select.row", p.row);
         tapOpen = {row: p.row, until: frame + 10};
     }
