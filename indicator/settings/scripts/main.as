@@ -29,18 +29,36 @@ function clearAll() {
     made = 0;
 }
 
-// The pointer: a click or tap presses a row (an option steps on), a section's name goes to its first row; under the
-// pointer a row's words light up. The rows scroll with the cursor, so hovering does not move it.
-function pressable(clip, label, i, rest) {
-    clip.onRelease = function() { Wd.request("item.press", i); };
-    clip.onRollOver = function() { Wd.tint(label, "text"); };
-    clip.onRollOut = function() { Wd.tint(label, rest); };
+// The pointer: a click or tap presses a row, a section's name goes to its first row; under the pointer a row's words
+// light up. The rows scroll with the cursor, so hovering does not move it. An option is only selected by a click; its
+// ‹ › (stepper), shown under the pointer and while the option is being edited, step its value down or up.
+var hovered = undefined; // the row under the pointer: a redraw makes its clip again, still hovered
+function pressable(clip, label, i, rest, stepper) {
+    clip.onRelease = function() {
+        if (!stepper) {
+            Wd.request("item.press", i);
+            return;
+        }
+        var x = this._xmouse;
+        var less = this.less._x;
+        Wd.request("item.press", i, !this.less._visible ? 0 : x > 726 ? 1 : x > less - 24 && x < less + 24 ? -1 : 0);
+    };
+    clip.onRollOver = function() {
+        hovered = i;
+        Wd.tint(label, "text");
+        if (stepper) clip.less._visible = clip.more._visible = true;
+    };
+    clip.onRollOut = function() {
+        if (hovered == i) hovered = undefined;
+        Wd.tint(label, rest);
+        if (stepper) clip.less._visible = clip.more._visible = clip.editing;
+    };
 }
 
 function row(x, y, i, selected, editing) {
     var kind = Wd.get("item.kind", i);
     if (kind == "header") {
-        attach(self.page, "head", x, y).label.text = Wd.get("item.label", i);
+        attach(self.page, "head", x, y).label.text = ("" + Wd.get("item.label", i)).toUpperCase();
         return;
     }
     var clip = attach(self.page, "row", x, y);
@@ -48,15 +66,24 @@ function row(x, y, i, selected, editing) {
     clip.tick._visible = on;
     Wd.tint(clip.tick, editing && on ? "gold" : "red");
     Wd.tint(clip.line, "text", 0.07);
-    clip.label.text = Wd.get("item.label", i);
+    // The whole row takes the pointer, not only its words.
+    clip.hit._visible = false;
+    clip.hitArea = clip.hit;
+    clip.label.text = ("" + Wd.get("item.label", i)).toUpperCase();
     var rest = Wd.get("item.alert", i) == true ? "red" : kind == "info" || !on ? "muted" : "text";
     Wd.tint(clip.label, rest);
     if (kind != "info") {
-        pressable(clip, clip.label, i, rest);
+        pressable(clip, clip.label, i, rest, kind == "option");
     }
     var value = Wd.get("item.value", i);
     if (value == undefined) value = kind == "command" ? ">" : "";
-    clip.value.text = editing && on ? "<  " + value + "  >" : value;
+    clip.less.text = "‹";
+    clip.more.text = "›";
+    clip.editing = kind == "option" && on && editing;
+    clip.less._visible = clip.more._visible = clip.editing || kind == "option" && hovered == i;
+    if (hovered == i && kind != "info") Wd.tint(clip.label, "text");
+    clip.value.text = value;
+    clip.less._x = clip.value._x - clip.value.textWidth - 20; // just before the value
     Wd.tint(clip.value, editing && on || Wd.get("item.changed", i) == true ? "gold" : kind == "command" ? "muted" : "text");
 }
 
@@ -79,7 +106,7 @@ function drawAsk(count, selected) {
     for (var i = 0; i < count; i++) {
         var choice = attach(self.ask, "choice", side ? (i == 0 ? -120 : 120) : 0, side ? y : y + i * 52);
         var on = i == selected;
-        choice.label.text = Wd.get("item.label", i);
+        choice.label.text = ("" + Wd.get("item.label", i)).toUpperCase();
         choice._xscale = choice._yscale = on ? 120 : 92;
         Wd.tint(choice.label, on ? "text" : "muted");
         pressable(choice, choice.label, i, on ? "text" : "muted");
@@ -91,10 +118,12 @@ function drawAsk(count, selected) {
     attach(self.ask, "askNote", 0, y + 10).label.text = hint == undefined ? "" : hint;
 }
 
-// A section's name: the cursor goes to its first row (past the section's own header).
+// A section's name: the cursor goes to its first row the cursor can take (past headers and text-only rows).
 function sectionTap(at) {
     return function() {
-        Wd.request("item.point", Wd.get("item.kind", at) == "header" ? at + 1 : at);
+        var count = Wd.get("item.count");
+        while (at < count - 1 && (Wd.get("item.kind", at) == "header" || Wd.get("item.kind", at) == "info")) at++;
+        Wd.request("item.point", at);
     };
 }
 
@@ -127,7 +156,7 @@ function draw() {
     for (var r = 0; r < groups; r++) {
         var item = attach(self.groups, "section", 0, r * 44);
         var on = r == current;
-        item.label.text = Wd.get("group.label", r);
+        item.label.text = ("" + Wd.get("group.label", r)).toUpperCase();
         item.label._xscale = item.label._yscale = on ? 112 : 100;
         item.tick._visible = on;
         Wd.tint(item.tick, "red");
@@ -145,7 +174,7 @@ function draw() {
     }
     var x = sidebar ? 440 : 260;
     var head = attach(self.page, "pageHead", x, 72);
-    head.label.text = title;
+    head.label.text = ("" + title).toUpperCase();
     head.pos.text = current >= 0 ? (current + 1) + " / " + groups : "";
     Wd.tint(head.line, "text", 0.14);
     // The rows: each one's place, then the window around the cursor.
