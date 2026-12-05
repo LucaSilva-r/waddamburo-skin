@@ -56,7 +56,7 @@
         },
         {
           "character": "heading",
-          "name": "heading",
+          "fit": { "ui": true }, "name": "heading",
           "keys": [
             {
               "frame": 0,
@@ -67,7 +67,7 @@
         },
         {
           "character": "names",
-          "name": "names",
+          "fit": { "ui": true }, "name": "names",
           "keys": [
             {
               "frame": 0,

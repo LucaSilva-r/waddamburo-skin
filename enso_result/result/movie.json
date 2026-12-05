@@ -715,6 +715,7 @@
        "y": 48
       }
      ],
+     "fit": {"ui": true, "about": [0, 0]},
      "name": "header"
     },
     {
@@ -726,6 +727,7 @@
        "y": 214
       }
      ],
+     "fit": {"span": [720, 1240], "y": 214, "height": [214, 560], "minScale": 1, "ui": true, "pin": "left"},
      "name": "panel"
     },
     {
@@ -926,6 +928,7 @@
     },
     {
      "anchor": "stretch",
+     "fit": {"ui": true, "about": [640, 720]},
      "character": "bar",
      "keys": [
       {
@@ -946,6 +949,7 @@
        "y": 676
       }
      ],
+     "fit": {"ui": true, "about": [0, 720]},
      "name": "pill"
     },
     {
@@ -958,6 +962,7 @@
        "y": 694
       }
      ],
+     "fit": {"ui": true, "about": [0, 720]},
      "name": "tag"
     },
     {
@@ -970,6 +975,7 @@
        "y": 694
       }
      ],
+     "fit": {"ui": true, "about": [0, 720]},
      "name": "side"
     },
     {
@@ -982,6 +988,7 @@
        "y": 694
       }
      ],
+     "fit": {"ui": true, "about": [0, 720]},
      "name": "name"
     },
     {
@@ -996,6 +1003,7 @@
        "scaleY": 0.8461538461538461
       }
      ],
+     "fit": {"ui": true, "about": [1280, 720]},
      "name": "hintDon"
     },
     {
@@ -1008,6 +1016,7 @@
        "y": 694
       }
      ],
+     "fit": {"ui": true, "about": [1280, 720]},
      "name": "hint"
     },
     {

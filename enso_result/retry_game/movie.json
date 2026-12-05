@@ -78,7 +78,7 @@
         },
         {
           "character": "heading",
-          "name": "heading",
+          "fit": { "ui": true }, "name": "heading",
           "keys": [
             {
               "frame": 0,
@@ -89,7 +89,7 @@
         },
         {
           "character": "count",
-          "name": "count",
+          "fit": { "ui": true }, "name": "count",
           "keys": [
             {
               "frame": 0,
@@ -100,7 +100,7 @@
         },
         {
           "character": "time",
-          "name": "time",
+          "fit": { "ui": true }, "name": "time",
           "keys": [
             {
               "frame": 0,
@@ -111,7 +111,7 @@
         },
         {
           "character": "hint",
-          "name": "hint",
+          "fit": { "ui": true }, "name": "hint",
           "keys": [
             {
               "frame": 0,
