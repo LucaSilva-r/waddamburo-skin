@@ -420,10 +420,16 @@
           "scaleX": 0.9,
           "scaleY": 0.9
         },
+        "player_name": {
+          "x": 236,
+          "y": 20,
+          "ui": [0, 0]
+        },
         "player_name@1": {
           "x": 40,
           "y": 20,
-          "anchor": "left"
+          "anchor": "left",
+          "ui": [0, 0]
         },
         "player_name@2": {
           "x": 40,

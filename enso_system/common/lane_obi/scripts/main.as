@@ -33,6 +33,9 @@ function rgb(name) {
     var c = Wd.color(name);
     return [c >> 16 & 255, c >> 8 & 255, c & 255];
 }
+// A phone or a tablet: the pause button shows (a computer has Escape).
+var platform = Wd.get("app.platform");
+var touchScreen = platform == "android" || platform == "ios";
 var COURSE_RGB = { easy: rgb("course.easy"), normal: rgb("course.normal"), hard: rgb("course.hard"), oni: rgb("course.oni"), ura: rgb("course.ura") };
 // (Not named course: the timeline's text field has that name.)
 var shownCourse = undefined, stars = undefined;
@@ -42,14 +45,14 @@ function tint(clip, rgb) {
 }
 
 function showCourse() {
-    self.crest._visible = shownCourse != undefined;
+    self.top.crest._visible = shownCourse != undefined;
     if (shownCourse == undefined) {
-        self.course.text = "";
+        self.top.course.text = "";
         return;
     }
-    self.crest.glyph.text = COURSE_GLYPH[shownCourse];
-    tint(self.crest.disc, COURSE_RGB[shownCourse]);
-    self.course.text = COURSE_EN[shownCourse] + (stars != undefined ? "  ★" + stars : "");
+    self.top.crest.glyph.text = COURSE_GLYPH[shownCourse];
+    tint(self.top.crest.disc, COURSE_RGB[shownCourse]);
+    self.top.course.text = COURSE_EN[shownCourse] + (stars != undefined ? "  ★" + stars : "");
 }
 
 Wd.on("play.course", function(value) { shownCourse = value; showCourse(); });
@@ -75,9 +78,10 @@ function arrange() {
     var top = lane != 1;
     self.counts._visible = Wd.get("dan.rank") == undefined;
     self.counts._y = !two ? 199.7 : top ? -51.4 : 227.8;
-    self.crest._y = self.course._y = !two ? -172.6 : top ? -202.6 : 335.2; // level with the name pill
-    self.crest._x = two ? 337.4 : 20.8;
-    self.course._x = two ? 368.5 : 51.9;
+    // The top row (pause button on a phone, course crest, course): level with the name pill.
+    self.top._y = !two ? -172.6 : top ? -202.6 : 335.2;
+    self.top._x = two ? 317.4 : 0.8;
+    self.top.pause._visible = touchScreen && top;
     var down = two ? 14.3 : 0;
     for (var k = 0; k < DRUM.length; k++) {
         self[DRUM[k]]._y = drumY[k] + down;
@@ -94,3 +98,17 @@ showCourse();
 arrange();
 
 stop();
+
+// The pause button (a phone's: a computer has Escape): Escape (app.back), the pause menu. The row lays out without it
+// when hidden. A touch on it is the skin's, not a drum hit.
+var pause = self.top.pause;
+pause._visible = touchScreen;
+Wd.tint(pause.disc, "surface", 0.85);
+Wd.tint(pause.ring, "text", 0.35);
+Wd.tint(pause.icon, "text", 0.9);
+pause.onPress = function() { Wd.tint(pause.ring, "text", 0.9); };
+pause.onReleaseOutside = function() { Wd.tint(pause.ring, "text", 0.35); };
+pause.onRelease = function() {
+    Wd.tint(pause.ring, "text", 0.35);
+    Wd.request("app.back");
+};

@@ -11,12 +11,17 @@
     "ka_right": "textures/ka_right.svg",
     "ring": "textures/ring.svg",
     "disc": "textures/disc.svg",
+    "pause": "textures/pause.svg",
+    "pauseRing": "textures/pause_ring.svg",
     "track": "textures/track.svg",
     "fill": "textures/fill.svg",
     "clip": "textures/clip.svg",
     "drum": "textures/drum.svg"
   },
   "shapes": {
+    "pauseDisc": { "texture": "disc", "rect": [-20, -20, 40, 40] },
+    "pauseRing": { "texture": "pauseRing", "rect": [-20, -20, 40, 40] },
+    "pauseIcon": { "texture": "pause", "rect": [-12, -12, 24, 24] },
     "box": {
       "texture": "box",
       "rect": [
@@ -133,6 +138,18 @@
     }
   },
   "sprites": {
+    "pauseButton": { "frames": 1, "layers": [
+      { "character": "pauseDisc", "name": "disc", "keys": [{ "frame": 0 }] },
+      { "character": "pauseRing", "name": "ring", "keys": [{ "frame": 0 }] },
+      { "character": "pauseIcon", "name": "icon", "keys": [{ "frame": 0 }] }
+    ] },
+    "topRow": { "frames": 1,
+      "layout": { "direction": "row", "box": [0, -20, 600, 40], "align": "center", "gap": 11 },
+      "layers": [
+        { "character": "pauseButton", "name": "pause", "keys": [{ "frame": 0 }] },
+        { "character": "crest", "name": "crest", "keys": [{ "frame": 0 }] },
+        { "character": "course", "name": "course", "keys": [{ "frame": 0 }] }
+      ] },
     "main": {
       "frames": 61,
       "layers": [
@@ -276,26 +293,10 @@
           ]
         },
         {
-          "character": "crest",
-          "name": "crest",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 20.8,
-              "y": -172.6
-            }
-          ]
-        },
-        {
-          "character": "course",
-          "name": "course",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 51.9,
-              "y": -172.6
-            }
-          ]
+          "character": "topRow",
+          "name": "top",
+          "fit": { "ui": true, "about": [-45.9, -217] },
+          "keys": [{ "frame": 0, "x": 0.8, "y": -172.6 }]
         },
         {
           "character": "track",
