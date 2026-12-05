@@ -129,8 +129,14 @@ function draw() {
     var message = Wd.get("board.message");
     self.block.message.text = message == undefined ? "" : message;
     var count = message == undefined ? Wd.get("board.count") : 0;
-    var first = Math.max(0, Math.min(selected - Math.floor(VISIBLE / 2), count - VISIBLE));
-    for (var i = first; i < count && i < first + VISIBLE; i++)
+    // The block grows with the interface size from the top, as far as its 1080 fit across the stage: fewer rows
+    // fit above the footer.
+    var grown = Wd.get("ui.scale");
+    var stage = Wd.get("stage.width");
+    var k = Math.min(grown > 1 ? grown : 1, stage > 0 ? stage / 1080 : 1);
+    var visible = Math.max(3, Math.min(VISIBLE, Math.floor(((720 - 56) / Math.max(1, k) - 198) / ROW)));
+    var first = Math.max(0, Math.min(selected - Math.floor(visible / 2), count - visible));
+    for (var i = first; i < count && i < first + visible; i++)
         play(i, (i - first) * ROW, selected);
     self.keys.text = Wd.get("board.keys");
     var does = selected == CLOSE ? "close" : selected == TABS ? "next difficulty" : selected == KIND ? "next list"

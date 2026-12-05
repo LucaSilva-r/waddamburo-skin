@@ -157,6 +157,9 @@ function draw() {
     var sidebar = groups > 0;
     var centred = Wd.get("page.centred") == true;
     self.divider._visible = sidebar && !centred;
+    // Close (a touch screen has no Escape): back a page, or out of the menu at its first.
+    self.close.text = depth > 1 ? "BACK" : "CLOSE";
+    Wd.tint(self.close, "text", 0.85);
     self.kicker.text = sidebar && !centred ? ("" + Wd.get("page.title")).toUpperCase() : "";
     Wd.tint(self.kicker, "text", 0.75);
     self.railFoot.text = sidebar && !centred ? "Left / Right: sections    Shift+Esc: built-in settings" : "";
@@ -291,6 +294,8 @@ function flingTick() {
     fling *= 0.9;
     if (Math.abs(fling) < 1.5 || !self._visible) fling = 0;
 }
+
+self.close.onRelease = function() { Wd.request("app.back"); };
 
 var asked;
 this.onEnterFrame = function() {

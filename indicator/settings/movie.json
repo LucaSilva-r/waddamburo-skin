@@ -25,6 +25,7 @@
     "arrow": { "rect": [-20, -18, 40, 36], "font": "barlow", "size": 32, "align": "center", "fit": "shrink", "color": "#f3ebe8", "text": "" },
     "value": { "rect": [-300, -12, 300, 24], "font": "barlow", "size": 21, "align": "right", "fit": "shrink", "color": "#f3ebe8", "text": "" },
     "hint": { "rect": [0, -22, 760, 44], "font": "zen", "size": 14, "align": "left", "fit": "wrap", "maxLines": 2, "minSize": 12, "color": "#b3a5a6", "text": "" },
+    "closeText": { "rect": [-160, -11, 160, 22], "font": "barlow", "size": 18, "align": "right", "fit": "shrink", "color": "#f3ebe8", "text": "" },
     "legend": { "rect": [-600, -8, 600, 16], "font": "barlow", "size": 14, "align": "right", "fit": "shrink", "color": "#b3a5a6", "text": "" },
     "askKicker": { "rect": [-400, -11, 800, 22], "font": "barlow", "size": 18, "align": "center", "fit": "shrink", "color": "#f3ebe8", "text": "" },
     "askBody": { "rect": [-320, -26, 640, 52], "font": "zen", "size": 16, "align": "center", "fit": "wrap", "maxLines": 2, "minSize": 12, "color": "#b3a5a6", "text": "" },
@@ -71,6 +72,7 @@
       { "character": "railFoot", "name": "railFoot", "anchor": "left", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 72, "y": 690 }] },
       { "character": "holder", "name": "page", "fit": { "span": [40, 1240], "minScale": 0.6 }, "keys": [{ "frame": 0 }] },
       { "character": "legend", "name": "legend", "anchor": "right", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 1248, "y": 690 }] },
+      { "character": "closeText", "name": "close", "anchor": "right", "fit": { "ui": true, "about": [1280, 0] }, "keys": [{ "frame": 0, "x": 1232, "y": 40 }] },
       { "character": "holder", "name": "ask", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 640, "y": 360 }] }
     ], "scripts": { "0": "scripts/main.as" } }
   }
