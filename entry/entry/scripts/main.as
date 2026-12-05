@@ -349,6 +349,18 @@ for (var s = 0; s < 2; s++) {
 }
 var GLYPHS = { guest: "", code: "#", signIn: "+" };
 
+// The pointer on a seat: its ‹ and › (left and right of the disc) are that drum's rims, the disc its DON.
+function seatTap(d) {
+    return function() {
+        var x = this._xmouse;
+        var arrows = this.left._visible;
+        Wd.request("seat.press", d, arrows && x < -60 ? "left" : arrows && x > 60 ? "right" : "don");
+    };
+}
+for (var t = 0; t < 2; t++) {
+    SEATS[t].onRelease = seatTap(t + 1);
+}
+
 function seat(d) {
     var clip = SEATS[d - 1];
     var choice = Wd.get("seat.choice", d);
@@ -480,28 +492,46 @@ Wd.on("entry.back", function() {
 });
 
 // ---- the pointer (mouse, touch) -------------------------------------------------------------------------------------
-// The logo is the drum's DON (join, open the modes); a tap on a face or a mode chooses it at once. As the left drum,
-// or the right one when only it has joined.
+// The logo is the drum's DON (join, pick the face or mode in front, open the modes; in who's playing? the 1P seat's). A tap on a face or mode beside the
+// front one turns the dial to it, as the rims do; a tap on the front one is DON. As the left drum, or the right one
+// when only it has joined.
 
 function pointerDon() {
+    // Who's playing?: the logo readies the 1P seat (logs its player in).
+    if (setup && Wd.get("seat.open") == true) {
+        Wd.request("seat.press", 1, "don");
+        return;
+    }
     hit(joined[0] || !joined[1] ? 0 : 1, "left", "don");
 }
 
 function modeTap(i) {
     return function() {
-        if (choosing) {
-            mode = i;
-            pointerDon();
+        if (!choosing || done || leaving >= 0) {
+            return;
         }
+        if (i == mode) {
+            pointerDon();
+            return;
+        }
+        mode = i;
+        sound("ui.move");
+        refresh();
     };
 }
 
 function faceTap(i) {
     return function() {
-        if (picking && i < faceCount) {
-            face = i;
-            pointerDon();
+        if (!picking || i >= faceCount) {
+            return;
         }
+        if (i == face) {
+            pointerDon();
+            return;
+        }
+        face = i;
+        sound("ui.move");
+        refresh();
     };
 }
 
