@@ -76,7 +76,7 @@
       { "character": "hint", "name": "hint", "anchor": "right", "keys": [{ "frame": 0, "x": 1248, "y": 54 }] },
       { "character": "empty", "name": "empty", "anchor": "right", "keys": [{ "frame": 0, "x": 876, "y": 140 }] },
       { "character": "holder", "name": "list", "anchor": "right", "keys": [{ "frame": 0, "x": 876, "y": 92 }] },
-      { "character": "holder", "name": "toasts", "anchor": "right", "keys": [{ "frame": 0, "x": 896, "y": 20 }] }
+      { "character": "holder", "name": "toasts", "anchor": "right", "fit": { "ui": true, "about": [1280, 0] }, "keys": [{ "frame": 0, "x": 896, "y": 72 }] }
     ], "scripts": { "0": "scripts/main.as" } }
   }
 }

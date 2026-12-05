@@ -170,13 +170,18 @@ var spin = 0;                // degrees the mark has turned: the spokes' travel 
 var stageWidth = 1280;
 var narrow = 0;             // 0 at 16:9 and wider, 1 at 4:3
 var panelScale = 1;
+var ui = 1;                 // the interface size (ui.scale)
 var placedScale = -1;       // the panel scale the fixed panel parts were last placed for
 
 function readStage() {
     var width = Wd.get("stage.width");
     stageWidth = width == undefined ? 1280 : width;
     narrow = Math.max(0, Math.min(1, (1280 - stageWidth) / 320));
-    panelScale = 1 - 0.15 * narrow;
+    var grown = Wd.get("ui.scale");
+    ui = grown > 1 ? grown : 1;
+    // The panel grows with the interface size as far as it stays above the (grown) bottom bar: its parts from y 96
+    // to about 580 (the online ranks' last row).
+    panelScale = (1 - 0.15 * narrow) * Math.max(1, Math.min(ui, (720 - 52 * ui - 12 - 96) / (580 - 96)));
 }
 
 // Where the drum's centre goes: its place on a 16:9 screen, kept from the stage's left edge (movies are drawn in the
@@ -321,11 +326,12 @@ function levelsOf(r) {
 }
 
 // A spoke's share of the rim, as arc length.
+// Bigger with the interface size (the spokes grow about their rim point: fit ui in movie.json): fewer on the rim.
 function size(kind, selected) {
     if (kind == "folder" || kind == "back") {
-        return selected ? 60 : 44;
+        return (selected ? 60 : 44) * ui;
     }
-    return selected ? 116 : 40;
+    return (selected ? 116 : 40) * ui;
 }
 
 // ---- spokes ---------------------------------------------------------------------------------------------------------
@@ -579,12 +585,14 @@ function shift(op, count) {
 // ---- layout ---------------------------------------------------------------------------------------------------------
 
 // Each row's place along the rim (arc length from the cursor's row, which sits level with the drum's centre).
+// Spaced evenly (the cursor's row as any other): the room the cursor's row takes is opened by roomy(), by where a
+// row is, so dragging (which moves them all) never makes the rows jump when the cursor changes row.
 function targets(cur, count) {
     var t = {};
     var limit = seen() * arcR + 120;
     t[cur] = 0;
     var s = 0;
-    var h = size(Wd.get("row.kind", cur), true);
+    var h = size(Wd.get("row.kind", cur), false);
     for (var r = cur + 1; r < count && s < limit; r++) {
         var hr = size(Wd.get("row.kind", r), false);
         s += h / 2 + GAP + hr / 2;
@@ -592,7 +600,7 @@ function targets(cur, count) {
         h = hr;
     }
     s = 0;
-    h = size(Wd.get("row.kind", cur), true);
+    h = size(Wd.get("row.kind", cur), false);
     for (var q = cur - 1; q >= 0 && s > -limit; q--) {
         var hq = size(Wd.get("row.kind", q), false);
         s -= h / 2 + GAP + hq / 2;
@@ -600,6 +608,15 @@ function targets(cur, count) {
         h = hq;
     }
     return t;
+}
+
+// A place from targets() with the cursor's room opened: rows past the middle by more than half a small row are pushed
+// out by half the room the selected look needs; nearer the middle, by as much as they are past it (no jump).
+function roomy(p, cur) {
+    var kind = Wd.get("row.kind", cur);
+    var room = (size(kind, true) - size(kind, false)) / 2;
+    var near = 20 * ui;
+    return p + room * Math.max(-1, Math.min(1, p / near));
 }
 
 // Puts a spoke on the rim at arc length s, out pixels beyond it, standing along the radius.
@@ -650,7 +667,7 @@ function layout() {
             // The screen's first rows come out of the drum, the far ones last.
             bind(r, t[r] * 0.4, 0, -160 - Math.abs(t[r]) * 0.3, r == cur);
         } else {
-            bind(r, t[r] + lag, 1, 0, r == cur);
+            bind(r, roomy(t[r] + wheelShift, cur) + lag, 1, 0, r == cur);
         }
     }
     if (opened != undefined && frame > opened.until) {
@@ -678,7 +695,7 @@ function layout() {
             ts = q.row < cur ? -limit - 300 : limit + 300;  // off the window's ends: swings away
             ta = 0;
         } else {
-            ts = t[q.row];
+            ts = roomy(t[q.row] + wheelShift, cur);
             // Fainter away from the cursor; while the drum is on the crests the wheel steps back.
             var far = Math.min(1, Math.abs(ts) / limit);
             ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * ((mode == "course" || mode == "confirm") && !selected ? 0.4 : 1);
@@ -687,7 +704,7 @@ function layout() {
             }
         }
         var was = q.s;
-        q.s = ts + (q.s - ts) * EASE_S;
+        q.s = ts + (q.s - ts) * (wheelShift != 0 && !q.dying ? 0.35 : EASE_S); // close behind a dragging finger
         if (!q.dying && q.row == cur) {
             spin += (q.s - was) / RIM * 180 / Math.PI;  // the cursor's spoke turns the drum
         }
@@ -1830,17 +1847,28 @@ optClose.onMouseDown = function() {
 };
 Mouse.addListener(optClose);
 
-// Dragging the wheel turns it a row per DRAG_STEP pixels; let go moving, it runs on and slows (a fling). A drag is no
-// tap: the spoke under the release is not picked.
-var DRAG_STEP = 48;
-var drag = undefined;   // {y, moved, v}: the pointer held down on the wheel
-var fling = 0, flingAt = 0;
+// Dragging the wheel: it follows the finger (wheelShift, added to every row's place in layout()); as a row passes
+// the middle the cursor goes to it (the shift taken back by that row's distance, so nothing jumps). Let go moving, it
+// runs on and slows (a fling); then the shift eases back to 0: the wheel settles on the cursor's row. A drag is no tap:
+// the spoke under the release is not picked.
+var drag = undefined;   // {y, last, v}: the pointer held down on the wheel
 var dragged = false;
+var fling = 0;
+var wheelRaw = 0;       // how far the finger (or the fling) has moved the wheel, arc length
+var wheelTaken = 0;     // what the cursor's moves took back of it
+var wheelShift = 0;     // wheelRaw - wheelTaken while it moves, else 0
+var wheelMove = undefined; // {row, by}: a cursor move asked for, taken back once the engine has made it
 var dragger = new Object();
 dragger.onMouseDown = function() {
     fling = 0;
     dragged = false;
-    drag = pointerFree() && mode == "browse" && _root._xmouse < 760 ? {y: _root._ymouse, last: _root._ymouse, v: 0, moved: 0} : undefined;
+    // On the courses (one player) too: a drag backs out to the list first.
+    drag = pointerFree() && (mode == "browse" || mode == "course" && !two()) && _root._xmouse < 760
+        ? {y: _root._ymouse, last: _root._ymouse, v: 0} : undefined;
+    if (drag != undefined) {
+        wheelRaw = wheelShift;
+        wheelTaken = 0;
+    }
 };
 dragger.onMouseMove = function() {
     if (drag == undefined) return;
@@ -1848,29 +1876,79 @@ dragger.onMouseMove = function() {
     drag.v = drag.v * 0.5 + (y - drag.last) * 0.5;
     drag.last = y;
     if (!dragged && Math.abs(y - drag.y) < 12) return;
+    if (!dragged) drag.y = y; // no jump by the dead zone
     dragged = true;
-    while (y - drag.y >= DRAG_STEP) { drag.y += DRAG_STEP; hit(soloDrum(), "left", "ka"); }
-    while (drag.y - y >= DRAG_STEP) { drag.y -= DRAG_STEP; hit(soloDrum(), "right", "ka"); }
+    if (mode == "course") {
+        mode = "browse";
+        locked = [false, false];
+        sound("ui.back");
+    }
+    wheelRaw += y - drag.y;
+    drag.y = y;
 };
 dragger.onMouseUp = function() {
-    if (drag != undefined && dragged && Math.abs(drag.v) > 4) {
-        fling = drag.v;
-        flingAt = 0;
-    }
+    if (drag != undefined && dragged && Math.abs(drag.v) > 4) fling = drag.v;
     drag = undefined;
 };
 Mouse.addListener(dragger);
 
-// Each frame: a fling's rows, slowing down.
+// Each frame, before layout(): the fling moves on; the cursor follows the shift (one row a frame at most).
 function flingTick() {
-    if (fling == 0) return;
-    if (!pointerFree() || mode != "browse") { fling = 0; return; }
-    flingAt += fling;
-    while (flingAt >= DRAG_STEP) { flingAt -= DRAG_STEP; hit(soloDrum(), "left", "ka"); }
-    while (flingAt <= -DRAG_STEP) { flingAt += DRAG_STEP; hit(soloDrum(), "right", "ka"); }
-    fling *= 0.93;
-    if (Math.abs(fling) < 1.5) fling = 0;
+    if (!pointerFree() || mode != "browse") {
+        fling = 0;
+        drag = undefined;
+    }
+    if (fling != 0) {
+        wheelRaw += fling;
+        fling *= 0.93;
+        if (Math.abs(fling) < 1.5) fling = 0;
+    }
+    var moving = drag != undefined || fling != 0;
+    var cur = Wd.get("selected.row");
+    if (wheelMove != undefined) {
+        if (cur == wheelMove.row) {
+            wheelTaken -= wheelMove.by;
+            wheelMove = undefined;
+        } else if (frame > wheelMove.until) {
+            wheelMove = undefined;  // refused (an end of the list): nothing taken back
+        }
+    }
+    if (!moving) {
+        wheelRaw = wheelTaken = 0;
+        wheelShift = 0;
+        return;
+    }
+    var count = Wd.get("rows.count");
+    var pulled = wheelRaw - wheelTaken;
+    // Past the list's ends it pulls ever harder (a rubber band) and a fling stops; let go, it springs back.
+    var end = cur != undefined && count != undefined && (cur == 0 && pulled > 0 || cur == count - 1 && pulled < 0);
+    if (end) {
+        var most = 80 * ui;
+        wheelShift = (pulled > 0 ? 1 : -1) * most * (1 - Math.exp(-Math.abs(pulled) / (most * 1.5)));
+        fling = 0;
+    } else {
+        wheelShift = pulled;
+    }
+    if (wheelMove != undefined || cur == undefined || count == undefined || end) return;
+    var t = targets(cur, count);
+    // The finger up (shift < 0): the rows below come up, the next one past halfway takes the cursor.
+    if (cur + 1 < count && t[cur + 1] != undefined && wheelShift < -t[cur + 1] / 2) {
+        wheelMove = {row: cur + 1, by: t[cur + 1], until: frame + 10};
+        hit(soloDrum(), "right", "ka");
+    } else if (cur > 0 && t[cur - 1] != undefined && wheelShift > -t[cur - 1] / 2) {
+        wheelMove = {row: cur - 1, by: t[cur - 1], until: frame + 10};
+        hit(soloDrum(), "left", "ka");
+    }
 }
+
+// The pause button left of the search one: Escape (app.back), the screen's pause menu.
+var pauseButton = self.pauseButton;
+tint(pauseButton.disc, SURFACE);
+tint(pauseButton.ring, WHITE, 0.3);
+tint(pauseButton.icon, MUTED);
+pauseButton.onRelease = function() { Wd.request("app.back"); };
+pauseButton.onRollOver = function() { tint(pauseButton.ring, WHITE, 0.8); tint(pauseButton.icon, WHITE); };
+pauseButton.onRollOut = function() { tint(pauseButton.ring, WHITE, 0.3); tint(pauseButton.icon, MUTED); };
 
 // The search button beside the server's status (top right): the song search (search.open), as Tab.
 var searchButton = self.searchButton;

@@ -557,3 +557,12 @@ for (var f = 0; f < FACES.length; f++) {
 
 refresh();
 stop();
+
+// The pause button (top right): Escape (app.back), the screen's pause menu.
+var pauseButton = self.pauseButton;
+Wd.tint(pauseButton.disc, "surface");
+Wd.tint(pauseButton.ring, "text", 0.3);
+Wd.tint(pauseButton.icon, "muted");
+pauseButton.onRelease = function() { Wd.request("app.back"); };
+pauseButton.onRollOver = function() { Wd.tint(pauseButton.ring, "text", 0.8); Wd.tint(pauseButton.icon, "text"); };
+pauseButton.onRollOut = function() { Wd.tint(pauseButton.ring, "text", 0.3); Wd.tint(pauseButton.icon, "muted"); };
