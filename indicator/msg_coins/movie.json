@@ -20,11 +20,11 @@
     "main": {
       "frames": 1,
       "layers": [
-        { "character": "credits", "name": "credits", "keys": [{ "frame": 0, "x": 640, "y": 694 }] },
-        { "anchor": "left", "character": "don", "name": "leftDon", "keys": [{ "frame": 0, "x": 69, "y": 694 }] },
-        { "anchor": "left", "character": "left", "name": "left", "keys": [{ "frame": 0, "x": 86, "y": 694 }] },
-        { "anchor": "right", "character": "don", "name": "rightDon", "keys": [{ "frame": 0, "x": 1211, "y": 694 }] },
-        { "anchor": "right", "character": "right", "name": "right", "keys": [{ "frame": 0, "x": 1194, "y": 694 }] }
+        { "character": "credits", "name": "credits", "fit": { "ui": true, "about": [640, 720] }, "keys": [{ "frame": 0, "x": 640, "y": 694 }] },
+        { "anchor": "left", "character": "don", "name": "leftDon", "fit": { "ui": true, "about": [0, 720] }, "keys": [{ "frame": 0, "x": 69, "y": 694 }] },
+        { "anchor": "left", "character": "left", "name": "left", "fit": { "ui": true, "about": [0, 720] }, "keys": [{ "frame": 0, "x": 86, "y": 694 }] },
+        { "anchor": "right", "character": "don", "name": "rightDon", "fit": { "ui": true, "about": [1280, 720] }, "keys": [{ "frame": 0, "x": 1211, "y": 694 }] },
+        { "anchor": "right", "character": "right", "name": "right", "fit": { "ui": true, "about": [1280, 720] }, "keys": [{ "frame": 0, "x": 1194, "y": 694 }] }
       ],
       "scripts": { "0": "scripts/main.as" }
     }

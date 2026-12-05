@@ -17,6 +17,7 @@
         },
         {
           "movie": "indicator/player_name",
+          "ui": [32, 12],
           "role": "indicator-part",
           "x": 32,
           "y": 12,
@@ -25,6 +26,7 @@
         },
         {
           "movie": "indicator/player_name",
+          "ui": [32, 12],
           "role": "indicator-part",
           "x": 316,
           "y": 12,
@@ -44,6 +46,7 @@
         },
         {
           "movie": "indicator/player_name",
+          "ui": [32, 708],
           "role": "indicator-part",
           "x": 32,
           "y": 674,
@@ -52,6 +55,7 @@
         },
         {
           "movie": "indicator/player_name",
+          "ui": [1248, 708],
           "role": "indicator-part",
           "x": 976,
           "y": 674,
@@ -80,6 +84,7 @@
         },
         {
           "movie": "indicator/player_name",
+          "ui": [32, 708],
           "role": "dani-board-0",
           "x": 32,
           "y": 674,
@@ -88,6 +93,7 @@
         },
         {
           "movie": "indicator/player_name",
+          "ui": [1248, 708],
           "role": "dani-board-1",
           "x": 976,
           "y": 674,

@@ -522,10 +522,12 @@
               "alpha": 0.22
             }
           ],
+          "fit": {"shift": [0, -60]},
           "name": "glowDrum"
         },
         {
           "character": "ring170",
+          "fit": {"shift": [0, -60]},
           "name": "ring170",
           "keys": [
             {
@@ -537,6 +539,7 @@
         },
         {
           "character": "ring250",
+          "fit": {"shift": [0, -60]},
           "name": "ring250",
           "keys": [
             {
@@ -548,6 +551,7 @@
         },
         {
           "character": "ring360",
+          "fit": {"shift": [0, -60]},
           "name": "ring360",
           "keys": [
             {
@@ -559,6 +563,7 @@
         },
         {
           "character": "ring480",
+          "fit": {"shift": [0, -60]},
           "name": "ring480",
           "keys": [
             {
@@ -570,6 +575,7 @@
         },
         {
           "character": "ripple",
+          "fit": {"shift": [0, -60]},
           "name": "ripple0",
           "keys": [
             {
@@ -581,6 +587,7 @@
         },
         {
           "character": "ripple",
+          "fit": {"shift": [0, -60]},
           "name": "ripple1",
           "keys": [
             {
@@ -592,6 +599,7 @@
         },
         {
           "character": "logo",
+          "fit": {"shift": [0, -60]},
           "name": "logo",
           "keys": [
             {
@@ -603,6 +611,7 @@
         },
         {
           "character": "wordmark",
+          "fit": {"shift": [0, -60]},
           "name": "wordmark",
           "keys": [
             {
@@ -614,6 +623,7 @@
         },
         {
           "character": "orbit",
+          "fit": {"shift": [0, -60]},
           "name": "i0",
           "keys": [
             {
@@ -625,6 +635,7 @@
         },
         {
           "character": "orbit",
+          "fit": {"shift": [0, -60]},
           "name": "i1",
           "keys": [
             {
@@ -636,6 +647,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "guest",
           "keys": [
             {
@@ -647,6 +659,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct0",
           "keys": [
             {
@@ -658,6 +671,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct1",
           "keys": [
             {
@@ -669,6 +683,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct2",
           "keys": [
             {
@@ -680,6 +695,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct3",
           "keys": [
             {
@@ -691,6 +707,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct4",
           "keys": [
             {
@@ -702,6 +719,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct5",
           "keys": [
             {
@@ -713,6 +731,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct6",
           "keys": [
             {
@@ -724,6 +743,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct7",
           "keys": [
             {
@@ -735,6 +755,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct8",
           "keys": [
             {
@@ -746,6 +767,7 @@
         },
         {
           "character": "face",
+          "fit": {"shift": [0, -60]},
           "name": "acct9",
           "keys": [
             {
@@ -757,6 +779,7 @@
         },
         {
           "character": "name",
+          "fit": {"ui": true, "about": [640, 668]},
           "name": "label",
           "keys": [
             {
@@ -768,6 +791,7 @@
         },
         {
           "character": "desc",
+          "fit": {"ui": true, "about": [640, 668]},
           "name": "desc",
           "keys": [
             {
@@ -805,6 +829,7 @@
         },
         {
           "anchor": "stretch",
+          "fit": {"ui": true, "about": [640, 720]},
           "character": "bar",
           "keys": [
             {
@@ -817,6 +842,7 @@
         {
           "anchor": "left",
           "character": "disc",
+          "fit": {"ui": true, "about": [0, 720]},
           "name": "npDisc",
           "keys": [
             {
@@ -829,6 +855,7 @@
         {
           "anchor": "left",
           "character": "npTitle",
+          "fit": {"ui": true, "about": [0, 720]},
           "name": "npTitle",
           "keys": [
             {
@@ -841,6 +868,7 @@
         {
           "anchor": "left",
           "character": "npArtist",
+          "fit": {"ui": true, "about": [0, 720]},
           "name": "npArtist",
           "keys": [
             {
@@ -852,6 +880,7 @@
         },
         {
           "character": "ka",
+          "fit": {"ui": true, "about": [640, 720]},
           "name": "ka0",
           "keys": [
             {
@@ -863,6 +892,7 @@
         },
         {
           "character": "ka",
+          "fit": {"ui": true, "about": [640, 720]},
           "name": "ka1",
           "keys": [
             {
@@ -874,6 +904,7 @@
         },
         {
           "character": "hint",
+          "fit": {"ui": true, "about": [640, 720]},
           "name": "hintKa",
           "keys": [
             {
@@ -885,6 +916,7 @@
         },
         {
           "character": "don",
+          "fit": {"ui": true, "about": [640, 720]},
           "name": "donChip",
           "keys": [
             {
@@ -896,6 +928,7 @@
         },
         {
           "character": "hint",
+          "fit": {"ui": true, "about": [640, 720]},
           "name": "hintDon",
           "keys": [
             {

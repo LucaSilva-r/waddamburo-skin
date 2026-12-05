@@ -31,9 +31,9 @@
     "main": {
       "frames": 1,
       "layers": [
-        { "anchor": "left", "character": "status", "name": "atLeft", "keys": [{ "frame": 0, "x": 32, "y": 32 }] },
-        { "anchor": "right", "character": "status", "name": "atRight", "keys": [{ "frame": 0, "x": 1086, "y": 32 }] },
-        { "anchor": "right", "character": "clock", "name": "clock", "keys": [{ "frame": 0, "x": 1248, "y": 32 }] }
+        { "anchor": "left", "character": "status", "name": "atLeft", "fit": { "ui": true, "about": [0, 0] }, "keys": [{ "frame": 0, "x": 32, "y": 32 }] },
+        { "anchor": "right", "character": "status", "name": "atRight", "fit": { "ui": true, "about": [1280, 0] }, "keys": [{ "frame": 0, "x": 1086, "y": 32 }] },
+        { "anchor": "right", "character": "clock", "name": "clock", "fit": { "ui": true, "about": [1280, 0] }, "keys": [{ "frame": 0, "x": 1248, "y": 32 }] }
       ],
       "scripts": { "0": "scripts/main.as" }
     }

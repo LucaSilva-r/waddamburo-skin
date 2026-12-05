@@ -307,7 +307,7 @@
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "back", "anchor": "right"},
       {"character": "optCrest", "keys": [{"frame": 0, "x": 952, "y": 250}], "name": "tool", "anchor": "right"},
       {"character": "boardCrest", "keys": [{"frame": 0, "x": 1212, "y": 446}], "name": "board", "anchor": "right"},
-      {"character": "searchButton", "keys": [{"frame": 0, "x": 1052, "y": 32}], "name": "searchButton", "anchor": "right"},
+      {"character": "searchButton", "keys": [{"frame": 0, "x": 1052, "y": 32}], "name": "searchButton", "anchor": "right", "fit": {"ui": true, "about": [1280, 0]}},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "c0", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 952, "y": 250}], "name": "c1", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 1022, "y": 250}], "name": "c2", "anchor": "right"},
