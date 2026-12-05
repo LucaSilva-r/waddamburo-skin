@@ -50,22 +50,52 @@ function draw() {
     var history = Wd.get("search.historyCount");
     var clear = Wd.get("search.clearLabel");
     var lines = Wd.get("search.legendCount");
-    // The column's height, centred on the stage: heading, field, count, the last searches, clear, the keys.
-    var height = 30 + 70 + 40 + 40 + history * 52 + (clear != undefined ? 64 : 0) + 30 + lines * 24;
-    var y = Math.max(60, 360 - height / 2);
+    // The column's height, centred in the stage's height left by the interface size (the page grows from the top):
+    // heading, field, count, the last searches, clear, the keys. Too tall, the keys and filters go first, then the
+    // oldest searches (a phone's keyboard covers the lower half anyway).
+    var grown = Wd.get("ui.scale");
+    var room = 720 / (grown > 1 ? grown : 1) - 40;
+    var fixed = 30 + 70 + 40 + 40 + (clear != undefined ? 64 : 0);
+    if (fixed + history * 52 + 30 + lines * 24 > room) lines = 0;
+    while (history > 1 && fixed + history * 52 > room) history--;
+    var height = fixed + history * 52 + (lines > 0 ? 30 + lines * 24 : 0);
+    var y = Math.max(20, (room + 40) / 2 - height / 2);
+    // A phone's keyboard up (it covers all but the top third): the heading, the field and the count at the very top,
+    // nothing else (the last searches would be under it).
+    var keyboard = Wd.get("search.keyboard") == "up";
+    if (keyboard) {
+        // Centred above the keyboard when the phone says where it starts (stage units; the page grows from the
+        // top, so in its units that is keyboardTop / ui.scale); the block is ~100 tall (heading to count).
+        var keyboardTop = Wd.get("search.keyboardTop");
+        y = keyboardTop == undefined ? 10 : Math.max(4, (keyboardTop / (grown > 1 ? grown : 1) - 100) / 2);
+    }
     var head = attach("head", y);
     head.label.text = ("" + Wd.get("search.title")).toUpperCase();
     Wd.tint(head.label, "text", 0.7);
-    y += 30 + 40;
+    y += keyboard ? 40 : 30 + 40;
     var field = attach("fieldLine", y);
     field.label.text = Wd.get("search.field");
     Wd.tint(field.label, "text");
     Wd.tint(field.bar, "red", selected == 0 ? 1 : 0.5);
     pressable(field, 0, "text");
-    y += 52;
+    // A phone: the screen keyboard's button at the field's right end (hides it, or brings it back).
+    var screenKeyboard = Wd.get("search.keyboard");
+    if (screenKeyboard != undefined) {
+        var kb = attach("keyboardButton", y);
+        kb._x = 336;
+        kb.hit._visible = false;
+        kb.hitArea = kb.hit;
+        Wd.tint(kb.icon, "text", screenKeyboard == "up" ? 0.9 : 0.5);
+        kb.onRelease = function() { Wd.request("search.keyboardToggle"); };
+    }
+    y += keyboard ? 44 : 52;
     var count = attach("countLine", y);
     count.label.text = Wd.get("search.count");
     Wd.tint(count.label, "blue");
+    if (keyboard) {
+        self.close.text = Wd.get("search.closeLabel");
+        return;
+    }
     y += 48;
     var recent = attach("head", y);
     recent.label.text = ("" + Wd.get("search.recentLabel")).toUpperCase();
@@ -77,7 +107,7 @@ function draw() {
     }
     if (clear != undefined) {
         y += 12;
-        choice(y, ("" + clear).toUpperCase(), history + 1, selected);
+        choice(y, ("" + clear).toUpperCase(), Wd.get("search.historyCount") + 1, selected); // after every search, shown or not
         y += 52;
     }
     y += 30;

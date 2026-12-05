@@ -9,10 +9,12 @@
   "frameRate": 60,
   "root": "main",
   "textures": {
-    "px": "textures/px.svg"
+    "px": "textures/px.svg",
+    "keyboard": "textures/keyboard.svg"
   },
   "shapes": {
-    "px": { "texture": "px", "rect": [0, 0, 4, 4] }
+    "px": { "texture": "px", "rect": [0, 0, 4, 4] },
+    "keyboardIcon": { "texture": "keyboard", "rect": [-18, -12, 36, 24] }
   },
   "texts": {
     "kicker": { "rect": [-400, -11, 800, 22], "font": "barlow", "size": 18, "align": "center", "fit": "shrink", "color": "#f3ebe8", "text": "" },
@@ -31,6 +33,10 @@
       { "character": "field", "name": "label", "keys": [{ "frame": 0 }] },
       { "character": "px", "name": "bar", "keys": [{ "frame": 0, "x": -360, "y": 28, "scaleX": 180, "scaleY": 0.5 }] }
     ] },
+    "keyboardButton": { "frames": 1, "export": "keyboardButton", "layers": [
+      { "character": "px", "name": "hit", "keys": [{ "frame": 0, "x": -28, "y": -26, "scaleX": 14, "scaleY": 13 }] },
+      { "character": "keyboardIcon", "name": "icon", "keys": [{ "frame": 0 }] }
+    ] },
     "countLine": { "frames": 1, "export": "countLine", "layers": [
       { "character": "count", "name": "label", "keys": [{ "frame": 0 }] }
     ] },
@@ -45,8 +51,8 @@
     "holder": { "frames": 1, "layers": [] },
     "main": { "frames": 1, "layers": [
       { "character": "px", "name": "veil", "anchor": "stretch", "keys": [{ "frame": 0, "scaleX": 320, "scaleY": 180, "alpha": 0.6 }] },
-      { "character": "closeText", "name": "close", "anchor": "right", "keys": [{ "frame": 0, "x": 1232, "y": 40 }] },
-      { "character": "holder", "name": "page", "fit": { "span": [160, 1120], "minScale": 0.6 }, "keys": [{ "frame": 0, "x": 640, "y": 0 }] }
+      { "character": "closeText", "name": "close", "anchor": "right", "fit": { "ui": true, "about": [1280, 0] }, "keys": [{ "frame": 0, "x": 1232, "y": 40 }] },
+      { "character": "holder", "name": "page", "fit": { "span": [160, 1120], "minScale": 0.6, "ui": true, "y": 0 }, "keys": [{ "frame": 0, "x": 640, "y": 0 }] }
     ], "scripts": { "0": "scripts/main.as" } }
   }
 }
