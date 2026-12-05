@@ -536,6 +536,18 @@ function faceTap(i) {
 }
 
 self.logo.onRelease = pointerDon;
+// The wheel is a rim: in who's playing? the seat under the pointer's (else 1P's), else the dial's.
+var wheel = new Object();
+wheel.onMouseWheel = function(delta) {
+    if (delta == 0) return;
+    var side = delta > 0 ? "left" : "right";
+    if (setup && Wd.get("seat.open") == true) {
+        Wd.request("seat.press", SEATS[1].hitTest(_root._xmouse, _root._ymouse, false) ? 2 : 1, side);
+        return;
+    }
+    hit(joined[0] || !joined[1] ? 0 : 1, side, "ka");
+};
+Mouse.addListener(wheel);
 for (var i = 0; i < ITEMS.length; i++) {
     ITEMS[i].onRelease = modeTap(i);
 }

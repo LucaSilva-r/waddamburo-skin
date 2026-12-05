@@ -1761,6 +1761,14 @@ function crestTap(i) {
 for (var i = 0; i < CRESTS; i++) {
     self["c" + i].onRelease = crestTap(i);
 }
+// The wheel turns what the drum's rims turn (the list, the crests, an options panel): up is the left rim.
+var wheel = new Object();
+wheel.onMouseWheel = function(delta) {
+    if (delta != 0) {
+        hit(soloDrum(), delta > 0 ? "left" : "right", "ka");
+    }
+};
+Mouse.addListener(wheel);
 // The dojo's question: a tap on it plays the course.
 self.danAsk.onRelease = function() {
     if (mode == "confirm" && !started) {
