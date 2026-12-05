@@ -479,5 +479,39 @@ Wd.on("entry.back", function() {
     }
 });
 
+// ---- the pointer (mouse, touch) -------------------------------------------------------------------------------------
+// The logo is the drum's DON (join, open the modes); a tap on a face or a mode chooses it at once. As the left drum,
+// or the right one when only it has joined.
+
+function pointerDon() {
+    hit(joined[0] || !joined[1] ? 0 : 1, "left", "don");
+}
+
+function modeTap(i) {
+    return function() {
+        if (choosing) {
+            mode = i;
+            pointerDon();
+        }
+    };
+}
+
+function faceTap(i) {
+    return function() {
+        if (picking && i < faceCount) {
+            face = i;
+            pointerDon();
+        }
+    };
+}
+
+self.logo.onRelease = pointerDon;
+for (var i = 0; i < ITEMS.length; i++) {
+    ITEMS[i].onRelease = modeTap(i);
+}
+for (var f = 0; f < FACES.length; f++) {
+    FACES[f].onRelease = faceTap(f);
+}
+
 refresh();
 stop();

@@ -29,6 +29,14 @@ function clearAll() {
     made = 0;
 }
 
+// The pointer: a click or tap presses a row (an option steps on), a section's name goes to its first row; under the
+// pointer a row's words light up. The rows scroll with the cursor, so hovering does not move it.
+function pressable(clip, label, i, rest) {
+    clip.onRelease = function() { Wd.request("item.press", i); };
+    clip.onRollOver = function() { Wd.tint(label, "text"); };
+    clip.onRollOut = function() { Wd.tint(label, rest); };
+}
+
 function row(x, y, i, selected, editing) {
     var kind = Wd.get("item.kind", i);
     if (kind == "header") {
@@ -41,7 +49,11 @@ function row(x, y, i, selected, editing) {
     Wd.tint(clip.tick, editing && on ? "gold" : "red");
     Wd.tint(clip.line, "text", 0.07);
     clip.label.text = Wd.get("item.label", i);
-    Wd.tint(clip.label, Wd.get("item.alert", i) == true ? "red" : kind == "info" || !on ? "muted" : "text");
+    var rest = Wd.get("item.alert", i) == true ? "red" : kind == "info" || !on ? "muted" : "text";
+    Wd.tint(clip.label, rest);
+    if (kind != "info") {
+        pressable(clip, clip.label, i, rest);
+    }
     var value = Wd.get("item.value", i);
     if (value == undefined) value = kind == "command" ? ">" : "";
     clip.value.text = editing && on ? "<  " + value + "  >" : value;
@@ -70,12 +82,20 @@ function drawAsk(count, selected) {
         choice.label.text = Wd.get("item.label", i);
         choice._xscale = choice._yscale = on ? 120 : 92;
         Wd.tint(choice.label, on ? "text" : "muted");
+        pressable(choice, choice.label, i, on ? "text" : "muted");
         choice.mark._visible = on;
         Wd.tint(choice.mark, "red");
     }
     y += side ? 52 : count * 52;
     var hint = selected >= 0 ? Wd.get("item.hint", selected) : undefined;
     attach(self.ask, "askNote", 0, y + 10).label.text = hint == undefined ? "" : hint;
+}
+
+// A section's name: the cursor goes to its first row (past the section's own header).
+function sectionTap(at) {
+    return function() {
+        Wd.request("item.point", Wd.get("item.kind", at) == "header" ? at + 1 : at);
+    };
 }
 
 function draw() {
@@ -112,6 +132,8 @@ function draw() {
         item.tick._visible = on;
         Wd.tint(item.tick, "red");
         Wd.tint(item.label, on ? "text" : "muted");
+        pressable(item, item.label, -1, on ? "text" : "muted");
+        item.onRelease = sectionTap(Wd.get("group.item", r));
     }
     var first = 0, last = count;
     var title = Wd.get("page.title");
