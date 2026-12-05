@@ -36,6 +36,7 @@ function attach(holder, id, y) {
 // A task: a pill among the toasts, a title over a thin bar in the panel.
 function task(holder, open, i, y) {
     var clip = attach(holder, open ? "task" : "pill", y);
+    if (!open) clip.onRelease = function() { Wd.request("inbox.press", "open"); }; // as a toast
     var width = open ? 372 : 332;
     clip.title.text = Wd.get("task.title", i);
     var state = Wd.get("task.state", i);
@@ -56,6 +57,7 @@ function severity(list, i) {
 
 function toast(i, y) {
     var clip = attach(self.toasts, "toast", y);
+    clip.onRelease = function() { Wd.request("inbox.press", "open"); };
     clip.from.text = Wd.get("toast.from", i);
     clip.message.text = Wd.get("toast.text", i);
     var colour = severity("toast", i);
@@ -67,8 +69,16 @@ function toast(i, y) {
     return clip;
 }
 
+// The pointer: a hidden box over a whole row takes it (hitArea).
+function pressable(clip, what) {
+    clip.hit._visible = false;
+    clip.hitArea = clip.hit;
+    clip.onRelease = function() { Wd.request("inbox.press", what); };
+}
+
 function entry(i, y, selected) {
     var clip = attach(self.list, "entry", y);
+    pressable(clip, i);
     clip.from.text = Wd.get("inbox.from", i);
     clip.message.text = Wd.get("inbox.text", i);
     Wd.tint(clip.dot, severity("inbox", i));
@@ -95,6 +105,7 @@ function draw() {
         if (count > 0) {
             y += GAP;
             var clear = attach(holder, "clearRow", y);
+            pressable(clear, "clear");
             clear.label.text = Wd.get("inbox.clearAll");
             clear.tick._visible = selected == -1;
             Wd.tint(clear.tick, "red");
@@ -118,6 +129,12 @@ function draw() {
         }
     }
 }
+
+// Open, the inbox closes on a press beside the panel (the dim takes the whole stage, the panel holds its own).
+self.away._visible = false;
+self.dim.hitArea = self.away;
+self.dim.onRelease = function() { Wd.request("inbox.press", "close"); };
+self.panel.onRelease = function() {};
 
 var sweep = 0;
 this.onEnterFrame = function() {

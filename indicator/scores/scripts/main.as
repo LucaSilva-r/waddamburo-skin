@@ -42,8 +42,16 @@ function thousands(n) {
     return s + out;
 }
 
+// The pointer: a hidden box over a whole row or tab takes it (hitArea), not only the words.
+function pressable(clip, part, index) {
+    clip.hit._visible = false;
+    clip.hitArea = clip.hit;
+    clip.onRelease = function() { Wd.request("board.press", part, index); };
+}
+
 function play(i, y, selected) {
     var clip = attach(self.block.list, "play", 0, y);
+    pressable(clip, "play", i);
     var on = i == selected;
     clip.tick._visible = on;
     Wd.tint(clip.tick, "red");
@@ -108,6 +116,7 @@ function draw() {
     var tab = Wd.get("board.tab");
     for (var t = 0; t < tabs; t++) {
         var clip = attach(self.block.tabs, "tab", t * TAB, 0);
+        pressable(clip, "tab", t);
         var level = Wd.get("board.tabLevel", t);
         clip.label.text = Wd.get("board.tabName", t) + (level == undefined ? "" : "  ★" + level);
         var colour = "course." + Wd.get("board.tabCourse", t);
@@ -128,6 +137,15 @@ function draw() {
         : Wd.get("board.replays") == true && count > 0 ? "watch the replay" : "";
     self.legend.text = "Rims: move" + (does == "" ? "" : "    Centre: " + does) + "    Esc: close";
 }
+
+// The list's kind and close are pressed by their words; the wheel moves the cursor (a play again watches it).
+self.block.kind.onRelease = function() { Wd.request("board.press", "kind"); };
+self.block.close.onRelease = function() { Wd.request("board.press", "close"); };
+var wheel = new Object();
+wheel.onMouseWheel = function(delta) {
+    if (delta != 0) Wd.request("board.press", "move", delta > 0 ? -1 : 1);
+};
+Mouse.addListener(wheel);
 
 this.onEnterFrame = function() {
     var revision = Wd.get("board.revision");

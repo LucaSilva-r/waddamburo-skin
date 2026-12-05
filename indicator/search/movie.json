@@ -1,0 +1,52 @@
+// search: Song Select's song search (Drumhead look), as the pause menu: centred over the frosted song select, a small
+// heading, what is typed big on a red rule, how many songs match, then the last searches as the menu's choices (the
+// cursor's bigger, a red mark under it) and Clear history; the keys and filters at the bottom, Close at the top
+// right. The engine keeps the field, the cursor and the typing (scope search); the script only draws, answers each
+// search.revision with search.drawn, and turns clicks into search.press / search.close. Unanswered, the game shows its
+// built-in search.
+{
+  "format": 2,
+  "frameRate": 60,
+  "root": "main",
+  "textures": {
+    "px": "textures/px.svg"
+  },
+  "shapes": {
+    "px": { "texture": "px", "rect": [0, 0, 4, 4] }
+  },
+  "texts": {
+    "kicker": { "rect": [-400, -11, 800, 22], "font": "barlow", "size": 18, "align": "center", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "closeText": { "rect": [-120, -11, 120, 22], "font": "barlow", "size": 18, "align": "right", "fit": "shrink", "color": "#f3ebe8", "text": "" },
+    "field": { "rect": [-360, -22, 720, 44], "font": "zen-bold", "size": 34, "align": "center", "fit": "shrink", "minSize": 16, "color": "#f3ebe8", "text": "" },
+    "count": { "rect": [-360, -10, 720, 20], "font": "zen", "size": 16, "align": "center", "fit": "shrink", "color": "#42a9cf", "text": "" },
+    "choiceText": { "rect": [-300, -14, 600, 28], "font": "zen-bold", "size": 23, "align": "center", "fit": "shrink", "minSize": 13, "color": "#f3ebe8", "text": "" },
+    "legend": { "rect": [-480, -9, 960, 18], "font": "zen", "size": 14, "align": "center", "fit": "shrink", "color": "#b3a5a6", "text": "" }
+  },
+  "sprites": {
+    "head": { "frames": 1, "export": "head", "layers": [
+      { "character": "kicker", "name": "label", "keys": [{ "frame": 0 }] }
+    ] },
+    "fieldLine": { "frames": 1, "export": "fieldLine", "layers": [
+      { "character": "px", "name": "hit", "keys": [{ "frame": 0, "x": -360, "y": -30, "scaleX": 180, "scaleY": 15 }] },
+      { "character": "field", "name": "label", "keys": [{ "frame": 0 }] },
+      { "character": "px", "name": "bar", "keys": [{ "frame": 0, "x": -360, "y": 28, "scaleX": 180, "scaleY": 0.5 }] }
+    ] },
+    "countLine": { "frames": 1, "export": "countLine", "layers": [
+      { "character": "count", "name": "label", "keys": [{ "frame": 0 }] }
+    ] },
+    "choice": { "frames": 1, "export": "choice", "layers": [
+      { "character": "px", "name": "hit", "keys": [{ "frame": 0, "x": -300, "y": -22, "scaleX": 150, "scaleY": 11 }] },
+      { "character": "choiceText", "name": "label", "keys": [{ "frame": 0 }] },
+      { "character": "px", "name": "mark", "keys": [{ "frame": 0, "x": -12, "y": 22, "scaleX": 6, "scaleY": 0.5 }] }
+    ] },
+    "legendLine": { "frames": 1, "export": "legendLine", "layers": [
+      { "character": "legend", "name": "label", "keys": [{ "frame": 0 }] }
+    ] },
+    "holder": { "frames": 1, "layers": [] },
+    "main": { "frames": 1, "layers": [
+      { "character": "px", "name": "veil", "anchor": "stretch", "keys": [{ "frame": 0, "scaleX": 320, "scaleY": 180, "alpha": 0.6 }] },
+      { "character": "closeText", "name": "close", "anchor": "right", "keys": [{ "frame": 0, "x": 1232, "y": 40 }] },
+      { "character": "holder", "name": "page", "fit": { "span": [160, 1120], "minScale": 0.6 }, "keys": [{ "frame": 0, "x": 640, "y": 0 }] }
+    ], "scripts": { "0": "scripts/main.as" } }
+  }
+}

@@ -52,6 +52,7 @@
       { "character": "px", "name": "fill", "keys": [{ "frame": 0, "y": 22, "scaleX": 0, "scaleY": 0.75 }] }
     ] },
     "entry": { "frames": 1, "export": "entry", "layers": [
+      { "character": "px", "name": "hit", "keys": [{ "frame": 0, "x": -16, "scaleX": 97, "scaleY": 21 }] },
       { "character": "px", "name": "tick", "keys": [{ "frame": 0, "x": -16, "y": 14, "scaleX": 0.75, "scaleY": 5 }] },
       { "character": "dotShape", "name": "dot", "keys": [{ "frame": 0, "x": 5, "y": 22, "scaleX": 0.3125, "scaleY": 0.3125 }] },
       { "character": "from", "name": "from", "keys": [{ "frame": 0, "x": 22, "y": 22 }] },
@@ -59,6 +60,7 @@
       { "character": "px", "name": "line", "keys": [{ "frame": 0, "y": 83, "scaleX": 93, "scaleY": 0.25, "alpha": 0.07 }] }
     ] },
     "clearRow": { "frames": 1, "export": "clearRow", "layers": [
+      { "character": "px", "name": "hit", "keys": [{ "frame": 0, "x": -16, "scaleX": 97, "scaleY": 11 }] },
       { "character": "px", "name": "top", "keys": [{ "frame": 0, "scaleX": 93, "scaleY": 0.25, "alpha": 0.14 }] },
       { "character": "px", "name": "tick", "keys": [{ "frame": 0, "x": -16, "y": 12, "scaleX": 0.75, "scaleY": 5 }] },
       { "character": "clearLabel", "name": "label", "keys": [{ "frame": 0, "x": 372, "y": 22 }] },
@@ -66,6 +68,7 @@
     ] },
     "holder": { "frames": 1, "layers": [] },
     "main": { "frames": 1, "layers": [
+      { "character": "px", "name": "away", "anchor": "stretch", "keys": [{ "frame": 0, "scaleX": 320, "scaleY": 180 }] },
       { "character": "shade", "name": "dim", "anchor": "right", "keys": [{ "frame": 0, "x": 640, "scaleX": 3.125, "scaleY": 90 }] },
       { "character": "px", "name": "panel", "anchor": "right", "keys": [{ "frame": 0, "x": 840, "scaleX": 110, "scaleY": 180, "alpha": 0.94 }] },
       { "character": "px", "name": "edge", "anchor": "right", "keys": [{ "frame": 0, "x": 840, "scaleX": 0.25, "scaleY": 180, "alpha": 0.1 }] },

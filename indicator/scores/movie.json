@@ -394,6 +394,7 @@
    "frames": 1,
    "export": "tab",
    "layers": [
+    { "character": "px", "name": "hit", "keys": [{ "frame": 0, "y": -18, "scaleX": 40, "scaleY": 9 }] },
     {
      "character": "dot",
      "name": "dot",
@@ -434,6 +435,7 @@
    "frames": 1,
    "export": "play",
    "layers": [
+    { "character": "px", "name": "hit", "keys": [{ "frame": 0, "scaleX": 260, "scaleY": 11.5 }] },
     {
      "character": "px",
      "name": "tick",

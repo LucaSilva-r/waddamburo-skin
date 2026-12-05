@@ -31,7 +31,8 @@
     "optbox": "textures/optbox.svg",
     "optpill": "textures/optpill.svg",
     "wrench": "textures/wrench.svg",
-    "board": "textures/board.svg"
+    "board": "textures/board.svg",
+    "search": "textures/search.svg"
   },
   "shapes": {
     "background": {"texture": "bg", "rect": [0, 0, 1280, 720]},
@@ -76,7 +77,10 @@
     "optBox": {"texture": "optbox", "rect": [-24, -24, 48, 48], "slice": [20, 20, 20, 20]},
     "optPill": {"texture": "optpill", "rect": [-24, -18, 48, 36], "slice": [18, 0, 18, 0]},
     "optWrench": {"texture": "wrench", "rect": [-17, -17, 34, 34]},
-    "boardIcon": {"texture": "board", "rect": [-16, -16, 32, 32]}
+    "boardIcon": {"texture": "board", "rect": [-16, -16, 32, 32]},
+    "searchIcon": {"texture": "search", "rect": [-10, -10, 20, 20]},
+    "searchDisc": {"texture": "disc", "rect": [-17, -17, 34, 34]},
+    "searchRing": {"texture": "ring", "rect": [-17, -17, 34, 34]}
   },
   "texts": {
     "badgeGlyph": {"rect": [-20, -13, 40, 26], "font": "zen-bold", "size": 20, "align": "center", "color": "#ffffff", "text": "演"},
@@ -253,6 +257,11 @@
       {"character": "crestRing", "keys": [{"frame": 0}], "name": "ring"},
       {"character": "boardIcon", "keys": [{"frame": 0}], "name": "icon"}
     ] },
+    "searchButton": { "frames": 1, "layers": [
+      {"character": "searchDisc", "keys": [{"frame": 0}], "name": "disc"},
+      {"character": "searchRing", "keys": [{"frame": 0}], "name": "ring"},
+      {"character": "searchIcon", "keys": [{"frame": 0}], "name": "icon"}
+    ] },
     "optRow": { "frames": 1, "export": "optRow", "layers": [
       {"character": "optPill", "keys": [{"frame": 0, "scaleX": 5.25}], "name": "hi"},
       {"character": "o_label", "keys": [{"frame": 0}], "name": "label"},
@@ -297,6 +306,7 @@
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "back", "anchor": "right"},
       {"character": "optCrest", "keys": [{"frame": 0, "x": 952, "y": 250}], "name": "tool", "anchor": "right"},
       {"character": "boardCrest", "keys": [{"frame": 0, "x": 1212, "y": 446}], "name": "board", "anchor": "right"},
+      {"character": "searchButton", "keys": [{"frame": 0, "x": 1052, "y": 32}], "name": "searchButton", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "c0", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 952, "y": 250}], "name": "c1", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 1022, "y": 250}], "name": "c2", "anchor": "right"},

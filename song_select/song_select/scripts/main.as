@@ -1779,6 +1779,27 @@ wheel.onMouseWheel = function(delta) {
     }
 };
 Mouse.addListener(wheel);
+// The search button beside the server's status (top right): the song search (search.open), as Tab.
+var searchButton = self.searchButton;
+tint(searchButton.disc, SURFACE);
+tint(searchButton.ring, WHITE, 0.3);
+tint(searchButton.icon, MUTED);
+searchButton.onRelease = function() {
+    if (!started && joining < 0) {
+        sound(Wd.request("search.open") ? "ui.confirm" : "ui.error");
+    }
+};
+searchButton.onRollOver = function() { tint(searchButton.ring, WHITE, 0.8); tint(searchButton.icon, WHITE); };
+searchButton.onRollOut = function() { tint(searchButton.ring, WHITE, 0.3); tint(searchButton.icon, MUTED); };
+searchButton._visible = !DAN;
+
+// The leaderboard crest beside the online ranks (one player, in the course choice).
+self.board.onRelease = function() {
+    if (pointerFree() && mode == "course" && !two() && !DAN) {
+        choice = BOARD;
+        sound(Wd.request("scores.show") ? "ui.confirm" : "ui.error");
+    }
+};
 // The dojo's question: a tap on it plays the course.
 self.danAsk.onRelease = function() {
     if (mode == "confirm" && !started) {
