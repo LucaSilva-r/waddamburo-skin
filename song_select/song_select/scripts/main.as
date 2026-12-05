@@ -340,6 +340,7 @@ function take() {
     var clip = list.attachMovie("row", "p" + made, made);
     made++;
     var p = {clip: clip, row: undefined, s: 0, out: 0, alpha: 0, dying: false, sel: undefined, look: -1};
+    clip.onRelease = function() { tapRow(p); };
     panels.push(p);
     return p;
 }
@@ -1679,6 +1680,76 @@ function leaveForJoin(d) {
     sound("ui.confirm");
 }
 
+// ---- the pointer (mouse, touch) -------------------------------------------------------------------------------------
+// A tap on a spoke brings it under the cursor and opens it (as DON there): a folder opens (or closes), a song goes
+// to its crests. A crest picks its course, a second tap plays it; 戻 goes back to the wheel. One player only: two choose their courses with their drums.
+
+function pointerFree() {
+    return !started && joining < 0 && !optOpen[0] && !optOpen[1] && mode != "confirm";
+}
+
+function tapRow(p) {
+    if (!pointerFree() || p.row == undefined || p.dying) {
+        return;
+    }
+    if (mode != "browse") {
+        mode = "browse";
+        locked = [false, false];
+    }
+    // The engine moves the cursor by the next frame: DON once it is there (onEnterFrame).
+    if (p.row == Wd.get("selected.row")) {
+        decide();
+    } else {
+        // No step sound: the open (or lock) sound plays in a moment.
+        Wd.request("select.row", p.row);
+        tapOpen = {row: p.row, until: frame + 10};
+    }
+}
+
+var tapOpen = undefined; // a tapped row to open once the cursor reaches it (given up after 10 frames)
+
+function tapOpened() {
+    if (tapOpen == undefined) {
+        return;
+    }
+    if (Wd.get("selected.row") == tapOpen.row && mode == "browse") {
+        tapOpen = undefined;
+        decide();
+    } else if (frame > tapOpen.until) {
+        tapOpen = undefined;
+    }
+}
+
+function tapCrest(i) {
+    var j = crestFirst + i;
+    if (!pointerFree() || two() || Wd.get("selected.kind") != "song" || i >= crestShown || j >= chartCount()) {
+        return;
+    }
+    if (mode == "course" && choice == j) {
+        playChoice();
+        return;
+    }
+    sound(mode == "course" ? "ui.move" : "course.lock");
+    mode = "course";
+    choice = j;
+    picks = [j, j];
+    showChart(j);
+}
+
+function crestTap(i) {
+    return function() { tapCrest(i); };
+}
+
+for (var i = 0; i < CRESTS; i++) {
+    self["c" + i].onRelease = crestTap(i);
+}
+self.back.onRelease = function() {
+    if (pointerFree() && mode == "course" && !two()) {
+        mode = "browse";
+        sound("ui.back");
+    }
+};
+
 self.hintRow.gap._alpha = 0;
 self.danInfo._visible = self.danAsk._visible = false;
 if (DAN) {
@@ -1688,6 +1759,7 @@ if (DAN) {
 
 this.onEnterFrame = function() {
     frame++;
+    tapOpened();
     if (joining >= 0) {
         introAt = Math.max(0, introAt - LEAVE_STEP);
         if (introAt == 0 && !joinAsked) {
