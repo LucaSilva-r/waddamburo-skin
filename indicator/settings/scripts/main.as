@@ -6,7 +6,7 @@
 
 var self = this;
 var TOP = 126, BOTTOM = 600, ROW = 50, HEAD = 56, WIDTH = 760;
-var drawn = -1;
+var drawn = -1, drawnScale = 1;
 var made = 0;
 
 Wd.tint(self.veil, "background", 0.6);
@@ -35,13 +35,15 @@ function clearAll() {
 var hovered = undefined; // the row under the pointer: a redraw makes its clip again, still hovered
 function pressable(clip, label, i, rest, stepper) {
     clip.onRelease = function() {
+        if (dragged) return; // the end of a drag, not a tap
         if (!stepper) {
             Wd.request("item.press", i);
             return;
         }
         var x = this._xmouse;
         var less = this.less._x;
-        Wd.request("item.press", i, !this.less._visible ? 0 : x > 726 ? 1 : x > less - 24 && x < less + 24 ? -1 : 0);
+        var k = scale(); // the arrows grow with the interface size about their middles
+        Wd.request("item.press", i, !this.less._visible ? 0 : x > 746 - 20 * k ? 1 : x > less - 24 * k && x < less + 24 * k ? -1 : 0);
     };
     clip.onRollOver = function() {
         hovered = i;
@@ -58,11 +60,20 @@ function pressable(clip, label, i, rest, stepper) {
 function row(x, y, i, selected, editing) {
     var kind = Wd.get("item.kind", i);
     if (kind == "header") {
-        attach(self.page, "head", x, y).label.text = ("" + Wd.get("item.label", i)).toUpperCase();
+        var header = attach(self.page, "head", x, y);
+        header.label.text = ("" + Wd.get("item.label", i)).toUpperCase();
+        header.label._y = 30 * scale();
         return;
     }
     var clip = attach(self.page, "row", x, y);
     var on = i == selected;
+    // Taller with the interface size: its words grow in place (fit ui in movie.json), the row around them.
+    var k = scale();
+    clip.hit._yscale = 1250 * k;
+    clip.tick._y = 15 * k;
+    clip.label._y = clip.value._y = 25 * k;
+    clip.less._y = clip.more._y = 23 * k;
+    clip.line._y = 49 * k;
     clip.tick._visible = on;
     Wd.tint(clip.tick, editing && on ? "gold" : "red");
     Wd.tint(clip.line, "text", 0.07);
@@ -83,7 +94,7 @@ function row(x, y, i, selected, editing) {
     clip.less._visible = clip.more._visible = clip.editing || kind == "option" && hovered == i;
     if (hovered == i && kind != "info") Wd.tint(clip.label, "text");
     clip.value.text = value;
-    clip.less._x = clip.value._x - clip.value.textWidth - 20; // just before the value
+    clip.less._x = clip.value._x - (clip.value.textWidth + 20) * k; // just before the value
     Wd.tint(clip.value, editing && on || Wd.get("item.changed", i) == true ? "gold" : kind == "command" ? "muted" : "text");
 }
 
@@ -127,6 +138,12 @@ function sectionTap(at) {
     };
 }
 
+// The interface size (ui.scale, 1 when the engine has none).
+function scale() {
+    var s = Wd.get("ui.scale");
+    return s > 1 ? s : 1;
+}
+
 function draw() {
     clearAll();
     var depth = Wd.get("page.depth");
@@ -154,7 +171,9 @@ function draw() {
     for (var g = 0; g < groups; g++)
         if (Wd.get("group.item", g) <= selected) current = g;
     for (var r = 0; r < groups; r++) {
-        var item = attach(self.groups, "section", 0, r * 44);
+        // Further apart as the interface grows, as far as every section stays above the footer.
+        var item = attach(self.groups, "section", 0, r * Math.min(44 * scale(), 500 / groups));
+        item.tick._y = -10 * scale();
         var on = r == current;
         item.label.text = ("" + Wd.get("group.label", r)).toUpperCase();
         item.label._xscale = item.label._yscale = on ? 112 : 100;
@@ -173,7 +192,12 @@ function draw() {
         if (Wd.get("item.kind", first) == "header") first++;
     }
     var x = sidebar ? 440 : 260;
+    var k = scale();
     var head = attach(self.page, "pageHead", x, 72);
+    head.label._y = 18 * k;
+    head.pos._y = 24 * k;
+    head.line._y = 52 * k;
+    var top = 72 + 54 * k;
     head.label.text = ("" + title).toUpperCase();
     head.pos.text = current >= 0 ? (current + 1) + " / " + groups : "";
     Wd.tint(head.line, "text", 0.14);
@@ -183,31 +207,102 @@ function draw() {
     for (var i = first; i < last; i++) {
         at.push(y);
         if (i == selected) cursorAt = y;
-        y += Wd.get("item.kind", i) == "header" ? HEAD : ROW;
+        y += (Wd.get("item.kind", i) == "header" ? HEAD : ROW) * k;
     }
-    var window = BOTTOM - TOP;
-    var scroll = Math.max(0, Math.min(cursorAt + ROW / 2 - window / 2, y - window));
-    var bottom = TOP;
+    // Taller rows with the interface size: fewer fit, the rest scroll.
+    var window = BOTTOM - top;
+    var scroll = Math.max(0, Math.min(cursorAt + ROW * k / 2 - window / 2, y - window));
+    // From a row's top: a row cut by the window's top would be left out, a gap above the first one shown. The next
+    // row's top (the last row still fits), never past the cursor's.
+    for (var j = 0; j < at.length; j++)
+        if (at[j] >= scroll - 4) {
+            scroll = Math.min(at[j], cursorAt);
+            break;
+        }
+    rowsFirst = first;
+    rowsLast = last;
+    rowsLeft = x - 20;
+    rowStep = ROW * k;
+    var bottom = top;
     for (var n = first; n < last; n++) {
-        var top = TOP + at[n - first] - scroll;
-        if (top < TOP - 4 || top + ROW > BOTTOM + 4) continue;
-        row(x, top, n, selected, editing);
-        bottom = top + ROW;
+        var at_ = top + at[n - first] - scroll;
+        if (at_ < top - 4 || at_ + ROW * k > BOTTOM + 4) continue;
+        row(x, at_, n, selected, editing);
+        bottom = at_ + ROW * k;
     }
     // The cursor's hint under the rows.
     var hint = selected >= 0 ? Wd.get("item.hint", selected) : undefined;
     attach(self.page, "hintLine", x, bottom + 18).label.text = hint == undefined ? "" : hint;
 }
 
+// Dragging the rows (a touch screen has no wheel): the cursor moves a row per row height, the rows with it; let go
+// moving, it runs on and slows (a fling). Headers and text-only rows are skipped, as the rims skip them.
+var rowsFirst = 0, rowsLast = 0, rowsLeft = 0, rowStep = ROW;
+var drag = undefined, dragged = false, fling = 0, flingAt = 0;
+
+function stepCursor(n) {
+    var at = Wd.get("item.selected");
+    for (; n != 0; n += n > 0 ? -1 : 1) {
+        var next = at;
+        do next += n > 0 ? 1 : -1;
+        while (next >= rowsFirst && next < rowsLast && (Wd.get("item.kind", next) == "header" || Wd.get("item.kind", next) == "info"));
+        if (next < rowsFirst || next >= rowsLast) break;
+        at = next;
+    }
+    if (at != Wd.get("item.selected")) Wd.request("item.point", at);
+}
+
+var dragger = new Object();
+dragger.onMouseDown = function() {
+    fling = 0;
+    dragged = false;
+    var page = self.page;
+    drag = self._visible && Wd.get("page.centred") != true && page._xmouse > rowsLeft && !(Wd.get("item.editing") == true)
+        ? {at: page._ymouse, last: page._ymouse, v: 0} : undefined;
+};
+dragger.onMouseMove = function() {
+    if (drag == undefined) return;
+    var y = self.page._ymouse;
+    drag.v = drag.v * 0.5 + (y - drag.last) * 0.5;
+    drag.last = y;
+    if (!dragged && Math.abs(y - drag.at) < 12) return;
+    dragged = true;
+    var n = (drag.at - y) / rowStep; // the finger up: the rows up, the cursor down
+    n = n > 0 ? Math.floor(n) : Math.ceil(n);
+    drag.at -= n * rowStep;
+    stepCursor(n);
+};
+dragger.onMouseUp = function() {
+    if (drag != undefined && dragged && Math.abs(drag.v) > 4) {
+        fling = -drag.v;
+        flingAt = 0;
+    }
+    drag = undefined;
+};
+Mouse.addListener(dragger);
+
+function flingTick() {
+    if (fling == 0) return;
+    flingAt += fling;
+    var n = flingAt / rowStep;
+    n = n > 0 ? Math.floor(n) : Math.ceil(n);
+    flingAt -= n * rowStep;
+    stepCursor(n);
+    fling *= 0.9;
+    if (Math.abs(fling) < 1.5 || !self._visible) fling = 0;
+}
+
 var asked;
 this.onEnterFrame = function() {
+    flingTick();
     var wanted = Wd.setting("settingsLayout") == "pages" ? "pages" : "sidebar";
     if (wanted != asked) {
         asked = wanted;
         Wd.request("page.useLayout", wanted);
     }
     var revision = Wd.get("page.revision");
-    if (revision != drawn) {
+    if (revision != drawn || scale() != drawnScale) {
+        drawnScale = scale();
         draw();
         drawn = revision;
         Wd.request("page.drawn", revision);

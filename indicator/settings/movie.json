@@ -33,24 +33,24 @@
   },
   "sprites": {
     "section": { "frames": 1, "export": "section", "layers": [
-      { "character": "px", "name": "tick", "keys": [{ "frame": 0, "y": -10, "scaleX": 0.75, "scaleY": 5 }] },
-      { "character": "sectionText", "name": "label", "keys": [{ "frame": 0, "x": 20 }] }
+      { "character": "px", "name": "tick", "fit": { "ui": true }, "keys": [{ "frame": 0, "y": -10, "scaleX": 0.75, "scaleY": 5 }] },
+      { "character": "sectionText", "name": "label", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 20 }] }
     ] },
     "row": { "frames": 1, "export": "row", "layers": [
       { "character": "px", "name": "hit", "keys": [{ "frame": 0, "y": 0, "scaleX": 190, "scaleY": 12.5 }] },
-      { "character": "px", "name": "tick", "keys": [{ "frame": 0, "y": 15, "scaleX": 0.75, "scaleY": 5 }] },
-      { "character": "label", "name": "label", "keys": [{ "frame": 0, "x": 20, "y": 25 }] },
-      { "character": "value", "name": "value", "keys": [{ "frame": 0, "x": 728, "y": 25 }] },
-      { "character": "arrow", "name": "less", "keys": [{ "frame": 0, "x": 404, "y": 23 }] },
-      { "character": "arrow", "name": "more", "keys": [{ "frame": 0, "x": 746, "y": 23 }] },
+      { "character": "px", "name": "tick", "fit": { "ui": true }, "keys": [{ "frame": 0, "y": 15, "scaleX": 0.75, "scaleY": 5 }] },
+      { "character": "label", "name": "label", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 20, "y": 25 }] },
+      { "character": "value", "name": "value", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 728, "y": 25 }] },
+      { "character": "arrow", "name": "less", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 404, "y": 23 }] },
+      { "character": "arrow", "name": "more", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 746, "y": 23 }] },
       { "character": "px", "name": "line", "keys": [{ "frame": 0, "y": 49, "scaleX": 190, "scaleY": 0.25, "alpha": 0.07 }] }
     ] },
     "head": { "frames": 1, "export": "head", "layers": [
-      { "character": "headText", "name": "label", "keys": [{ "frame": 0, "x": 20, "y": 30 }] }
+      { "character": "headText", "name": "label", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 20, "y": 30 }] }
     ] },
     "pageHead": { "frames": 1, "export": "pageHead", "layers": [
-      { "character": "title", "name": "label", "keys": [{ "frame": 0, "y": 18 }] },
-      { "character": "pos", "name": "pos", "keys": [{ "frame": 0, "x": 760, "y": 24 }] },
+      { "character": "title", "name": "label", "fit": { "ui": true }, "keys": [{ "frame": 0, "y": 18 }] },
+      { "character": "pos", "name": "pos", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 760, "y": 24 }] },
       { "character": "px", "name": "line", "keys": [{ "frame": 0, "y": 52, "scaleX": 190, "scaleY": 0.25, "alpha": 0.14 }] }
     ] },
     "hintLine": { "frames": 1, "export": "hintLine", "layers": [{ "character": "hint", "name": "label", "keys": [{ "frame": 0, "y": 22 }] }] },
@@ -68,10 +68,10 @@
       { "character": "px", "name": "divider", "fit": { "span": [40, 1240], "minScale": 0.6 }, "keys": [{ "frame": 0, "x": 380, "y": 72, "scaleX": 0.25, "scaleY": 140, "alpha": 0.1 }] },
       { "character": "kicker", "name": "kicker", "fit": { "span": [40, 1240], "minScale": 0.6 }, "keys": [{ "frame": 0, "x": 72, "y": 84 }] },
       { "character": "holder", "name": "groups", "fit": { "span": [40, 1240], "minScale": 0.6 }, "keys": [{ "frame": 0, "x": 72, "y": 136 }] },
-      { "character": "railFoot", "name": "railFoot", "anchor": "left", "keys": [{ "frame": 0, "x": 72, "y": 690 }] },
+      { "character": "railFoot", "name": "railFoot", "anchor": "left", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 72, "y": 690 }] },
       { "character": "holder", "name": "page", "fit": { "span": [40, 1240], "minScale": 0.6 }, "keys": [{ "frame": 0 }] },
-      { "character": "legend", "name": "legend", "anchor": "right", "keys": [{ "frame": 0, "x": 1248, "y": 690 }] },
-      { "character": "holder", "name": "ask", "keys": [{ "frame": 0, "x": 640, "y": 360 }] }
+      { "character": "legend", "name": "legend", "anchor": "right", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 1248, "y": 690 }] },
+      { "character": "holder", "name": "ask", "fit": { "ui": true }, "keys": [{ "frame": 0, "x": 640, "y": 360 }] }
     ], "scripts": { "0": "scripts/main.as" } }
   }
 }
