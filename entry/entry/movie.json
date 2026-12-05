@@ -25,12 +25,16 @@
     "disc": "textures/disc.svg",
     "btn_disc": "textures/btn_disc.svg",
     "btn_ring": "textures/btn_ring.svg",
-    "pause": "textures/pause.svg"
+    "pause": "textures/pause.svg",
+    "bell": "textures/bell.svg",
+    "btn_dot": "textures/btn_dot.svg"
   },
   "shapes": {
     "btnDisc": { "texture": "btn_disc", "rect": [-17, -17, 34, 34] },
     "btnRing": { "texture": "btn_ring", "rect": [-17, -17, 34, 34] },
     "pauseIcon": { "texture": "pause", "rect": [-10, -10, 20, 20] },
+    "bellIcon": { "texture": "bell", "rect": [-10, -10, 20, 20] },
+    "bellBadge": { "texture": "btn_dot", "rect": [-4.5, -4.5, 9, 9] },
     "bg": {
       "texture": "bg",
       "rect": [
@@ -448,6 +452,12 @@
         }
       ]
     },
+    "bellButton": { "frames": 1, "layers": [
+      { "character": "btnDisc", "name": "disc", "keys": [{ "frame": 0 }] },
+      { "character": "btnRing", "name": "ring", "keys": [{ "frame": 0 }] },
+      { "character": "bellIcon", "name": "icon", "keys": [{ "frame": 0 }] },
+      { "character": "bellBadge", "name": "badge", "keys": [{ "frame": 0, "x": 11, "y": -11 }] }
+    ] },
     "pauseButton": { "frames": 1, "layers": [
       { "character": "btnDisc", "name": "disc", "keys": [{ "frame": 0 }] },
       { "character": "btnRing", "name": "ring", "keys": [{ "frame": 0 }] },
@@ -949,7 +959,8 @@
             }
           ]
         },
-        { "character": "pauseButton", "name": "pauseButton", "anchor": "right", "fit": { "ui": true, "about": [1280, 0] }, "keys": [{ "frame": 0, "x": 1052, "y": 32 }] }
+        { "character": "pauseButton", "name": "pauseButton", "anchor": "right", "fit": { "ui": true, "about": [1280, 0] }, "keys": [{ "frame": 0, "x": 1052, "y": 32 }] },
+        { "character": "bellButton", "name": "bellButton", "anchor": "right", "fit": { "ui": true, "about": [1280, 0] }, "keys": [{ "frame": 0, "x": 1006, "y": 32 }] }
       ],
       "scripts": {
         "0": "scripts/main.as"

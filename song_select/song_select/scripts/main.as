@@ -1941,6 +1941,18 @@ function flingTick() {
     }
 }
 
+// The bell left of the pause button: the notices panel (notices.open); a red dot while there are notices.
+var bellButton = self.bellButton;
+tint(bellButton.disc, SURFACE);
+tint(bellButton.ring, WHITE, 0.3);
+tint(bellButton.icon, MUTED);
+tint(bellButton.badge, rgb("red"));
+bellButton.onRelease = function() { Wd.request("notices.open"); };
+bellButton.onRollOver = function() { tint(bellButton.ring, WHITE, 0.8); tint(bellButton.icon, WHITE); };
+bellButton.onRollOut = function() { tint(bellButton.ring, WHITE, 0.3); tint(bellButton.icon, MUTED); };
+Wd.on("notices.count", function(count) { bellButton.badge._visible = count > 0; });
+bellButton.badge._visible = Wd.get("notices.count") > 0;
+
 // The pause button left of the search one: Escape (app.back), the screen's pause menu.
 var pauseButton = self.pauseButton;
 tint(pauseButton.disc, SURFACE);

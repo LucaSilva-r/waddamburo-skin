@@ -115,7 +115,10 @@ function draw() {
             y += CLEAR;
         }
         self.empty._y = 92 + y + 30;
-        for (var n = 0; n < count && 92 + y + ENTRY <= BOTTOM; n++) {
+        // The panel grows with the interface size from the top: fewer notices fit above the bottom.
+        var grown = Wd.get("ui.scale");
+        var room = BOTTOM / (grown > 1 ? grown : 1);
+        for (var n = 0; n < count && 92 + y + ENTRY <= room; n++) {
             entry(n, y, selected);
             y += ENTRY;
         }

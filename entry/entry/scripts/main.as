@@ -566,3 +566,15 @@ Wd.tint(pauseButton.icon, "muted");
 pauseButton.onRelease = function() { Wd.request("app.back"); };
 pauseButton.onRollOver = function() { Wd.tint(pauseButton.ring, "text", 0.8); Wd.tint(pauseButton.icon, "text"); };
 pauseButton.onRollOut = function() { Wd.tint(pauseButton.ring, "text", 0.3); Wd.tint(pauseButton.icon, "muted"); };
+
+// The bell left of the pause button: the notices panel (notices.open); a red dot while there are notices.
+var bellButton = self.bellButton;
+Wd.tint(bellButton.disc, "surface");
+Wd.tint(bellButton.ring, "text", 0.3);
+Wd.tint(bellButton.icon, "muted");
+Wd.tint(bellButton.badge, "red");
+bellButton.onRelease = function() { Wd.request("notices.open"); };
+bellButton.onRollOver = function() { Wd.tint(bellButton.ring, "text", 0.8); Wd.tint(bellButton.icon, "text"); };
+bellButton.onRollOut = function() { Wd.tint(bellButton.ring, "text", 0.3); Wd.tint(bellButton.icon, "muted"); };
+Wd.on("notices.count", function(count) { bellButton.badge._visible = count > 0; });
+bellButton.badge._visible = Wd.get("notices.count") > 0;
