@@ -126,8 +126,6 @@ var byRow = {};             // row -> panel
 var made = 0;
 var started = false;
 var frame = 0;
-var stepIn = undefined;     // the cursor's step into a folder just opened
-var STEP_IN = 14;           // frames after the open
 var pending = undefined;    // an open or a close waiting for rows.count to change
 var opened = undefined;     // {row, from, to, until}: nodes that slide out of their parent
 var windowFirst = -1;
@@ -494,6 +492,16 @@ function fade(clip, f) {
     clip._alpha = f * (clip.tintA == undefined ? 100 : clip.tintA * 100);
 }
 
+// The depth in colour: the cursor's, or the rows of the folder it is on once that is open.
+function colourLevel(cur) {
+    return Wd.get("row.depth", cur) + (Wd.get("row.opened", cur) == true ? 1 : 0);
+}
+
+// The folder whose rows are in colour (it keeps its own): the cursor's row once open, else the folder it is in.
+function colourHolder(cur) {
+    return Wd.get("row.opened", cur) == true ? cur : Wd.get("selected.parent");
+}
+
 // Radians either side of the cursor that are on screen: SEEN on the rim, less on a deeper ring (it is bigger: the same
 // angle reaches past the screen's top and bottom, spokes nobody sees).
 function seen() {
@@ -506,7 +514,8 @@ function bind(r, s, alpha, out, selected) {
     p.s = s;
     p.alpha = alpha;
     p.out = out;
-    p.grey = Wd.get("row.depth", r) != Wd.get("row.depth", Wd.get("selected.row")); // not dressed twice
+    var cur = Wd.get("selected.row");
+    p.grey = r != colourHolder(cur) && Wd.get("row.depth", r) != colourLevel(cur); // not dressed twice
     byRow[r] = p;
     dress(p, selected);
     return p;
@@ -613,8 +622,9 @@ function layout() {
     var t = targets(cur, count);
     var limit = seen() * arcR;
     // Only the cursor's level is in colour (one folder open at a time: the rows that deep are its folder's), the rest
-    // goes grey.
-    var level = Wd.get("row.depth", cur);
+    // goes grey. On an open folder the cursor stays put: its rows are that level. The folder holding them keeps its colour.
+    var level = colourLevel(cur);
+    var holder = colourHolder(cur);
 
     // How far behind their places the settled spokes are: one that comes in joins them where they are.
     var lag = 0;
@@ -653,7 +663,7 @@ function layout() {
         }
         var selected = q.row == cur;
         // Dressed again when its row's title changes too (a regrouped list: its rows told a frame later).
-        var grey = !q.dying && Wd.get("row.depth", q.row) != level;
+        var grey = !q.dying && q.row != holder && Wd.get("row.depth", q.row) != level;
         if (!q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row) || q.grey != grey)) {
             q.grey = grey;
             dress(q, selected);
@@ -1813,11 +1823,6 @@ this.onEnterFrame = function() {
     var count = Wd.get("rows.count");
     if (pending != undefined && count != undefined && count != pending.count) {
         shift(pending, count);
-        // A folder that opened: the cursor steps in onto its first row once the rows have come out (a step the eye
-        // follows), unless it has moved by then.
-        if (pending.open) {
-            stepIn = {from: pending.row, at: frame + STEP_IN};
-        }
         var then = pending.then;
         pending = undefined;
         if (then != undefined) {
@@ -1828,12 +1833,6 @@ this.onEnterFrame = function() {
         }
     } else if (pending != undefined && frame > pending.until) {
         pending = undefined;     // refused (a choice folder takes over, or nothing to open)
-    }
-    if (stepIn != undefined && frame >= stepIn.at) {
-        if (Wd.get("selected.row") == stepIn.from && Wd.get("row.opened", stepIn.from) == true) {
-            show(stepIn.from + 1);
-        }
-        stepIn = undefined;
     }
     var cur = Wd.get("selected.row");
     if (cur != undefined) {
