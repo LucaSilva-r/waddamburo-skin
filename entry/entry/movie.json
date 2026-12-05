@@ -824,6 +824,7 @@
         },
         {
           "character": "seat",
+          "fit": {"ui": true},
           "name": "seat1",
           "anchor": "left",
           "keys": [
@@ -837,6 +838,7 @@
         },
         {
           "character": "seat",
+          "fit": {"ui": true},
           "name": "seat2",
           "anchor": "right",
           "keys": [

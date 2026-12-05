@@ -170,6 +170,8 @@ function orbit(item, off, step, out) {
 
 this.onEnterFrame = function() {
     frame++;
+    // A big interface size: the line under the title goes (no room between the dial and the bar on a phone).
+    self.desc._visible = !(Wd.get("ui.scale") >= 1.3);
     if (leaving >= 0) {
         calm = Math.max(0, 1 - (frame - leaving) / LEAVE);
         var words = calm * 100;

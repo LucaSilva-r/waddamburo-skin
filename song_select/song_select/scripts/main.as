@@ -171,6 +171,7 @@ var stageWidth = 1280;
 var narrow = 0;             // 0 at 16:9 and wider, 1 at 4:3
 var panelScale = 1;
 var ui = 1;                 // the interface size (ui.scale)
+var compactPanel = false;   // the online ranks left out so the panel can grow (a big interface size)
 var placedScale = -1;       // the panel scale the fixed panel parts were last placed for
 
 function readStage() {
@@ -180,14 +181,20 @@ function readStage() {
     var grown = Wd.get("ui.scale");
     ui = grown > 1 ? grown : 1;
     // The panel grows with the interface size as far as it stays above the (grown) bottom bar: its parts from y 96
-    // to about 580 (the online ranks' last row).
-    panelScale = (1 - 0.15 * narrow) * Math.max(1, Math.min(ui, (720 - 52 * ui - 12 - 96) / (580 - 96)));
+    // to about 580 (the online ranks' last row). When that would hold it back, the online ranks go (the leaderboard
+    // behind the board crest has them) and it ends at the best score's row, about y 410. The dojo keeps its parts.
+    var room = 720 - 52 * ui - 12 - 96;
+    compactPanel = !DAN && ui > 1 && room / (580 - 96) < 1 + (ui - 1) / 2;
+    // Half as much as the rest: grown fully, its crests crowd the wheel's titles.
+    var panelGrown = 1 + (ui - 1) / 2;
+    panelScale = (1 - 0.15 * narrow) * Math.max(1, Math.min(panelGrown, room / ((compactPanel ? 410 : 580) - 96)));
 }
 
 // Where the drum's centre goes: its place on a 16:9 screen, kept from the stage's left edge (movies are drawn in the
 // middle of the stage, so a wider one has its left edge left of 0).
 function homeX() {
-    return CX - (stageWidth - 1280) / 2 - 70 * narrow;  // 4:3 keeps its place (it was -60 - 150)
+    // A bigger interface size takes it further left: the grown titles get room before the panel.
+    return CX - (stageWidth - 1280) / 2 - 70 * narrow - 150 * (ui - 1);  // 4:3 keeps its place (it was -60 - 150)
 }
 
 // The panel is drawn smaller about its top right corner on a narrow stage.
@@ -619,10 +626,21 @@ function roomy(p, cur) {
     return p + room * Math.max(-1, Math.min(1, p / near));
 }
 
+// The cursor's big title ends before the panel (both grow with the interface size): its box narrows, a long title
+// wraps or shrinks in it (_width: the box, not the text). The panel's left edge, in this movie's units, holds the
+// stage's right edge (anchored); the title starts 34 into the spoke, which draws at its scale times ui.scale.
+function fitBigTitle(c) {
+    var panelLeft = sx(848) + (stageWidth - 1280) / 2;
+    var scale = c._xscale / 100 * ui;
+    var start = c._x + 34 * scale;
+    c.big.btitle._width = Math.max(140, Math.min(370, (panelLeft - 24 - start) / scale));
+}
+
 // Puts a spoke on the rim at arc length s, out pixels beyond it, standing along the radius.
 function place(c, s, out) {
     var a = s / arcR;
-    var radius = rimR + out;
+    // Grown spokes stand further out, so their level badges (left of the rim point) stay off the drumhead.
+    var radius = rimR + out + 50 * (ui - 1);
     c._x = drumX + radius * Math.cos(a);
     c._y = drumY + radius * Math.sin(a);
     c._rotation = a * 180 / Math.PI;
@@ -712,6 +730,7 @@ function layout() {
         q.alpha = ta + (q.alpha - ta) * EASE_FADE;
         var c = q.clip;
         place(c, q.s, q.out);
+        if (q.row == cur && !q.dying) fitBigTitle(c);
         if (!q.dying) {
             blend(q);
         }
@@ -1025,12 +1044,13 @@ function details() {
     // The online top three for the shown course.
     var ranks = Wd.get("scores.count");
     self.sRule._alpha = shownIn * 100;
+    self.sRule._visible = self.sLabel._visible = !compactPanel;
     setText(self.sLabel, !scored ? "" : ranks == undefined || ranks == 0
         ? "No online scores for " + COURSE_EN[course] + " yet" : "TaikOnline · " + COURSE_EN[course]);
     self.sLabel._alpha = shownIn * 100;
     for (var rk = 0; rk < 3; rk++) {
         var row = self["r" + rk];
-        var has = scored && ranks != undefined && rk < ranks;
+        var has = scored && ranks != undefined && rk < ranks && !compactPanel;
         row._visible = has;
         row._alpha = shownIn * 100;
         if (has) {
@@ -1617,7 +1637,8 @@ function drawOptions(shownIn) {
     tint(board.icon, boardLit ? WHITE : MUTED);
     var boardSize = boardLit ? 80 : 62;
     board.size = board.size == undefined ? boardSize : board.size + (boardSize - board.size) * 0.3;
-    panelPart(board, 1212, 446, board.size);
+    // Without the online ranks (a big interface size) it ends the course's row, right of the level pips.
+    panelPart(board, 1212, compactPanel ? 346 : 446, board.size);
     board._alpha += ((mode == "course" && !two() && !DAN ? 100 : 0) - board._alpha) * 0.3;
     var both = two();
     for (var d = 0; d < 2; d++) {
@@ -1691,6 +1712,9 @@ function drawEmpty(shownIn) {
 
 function hints() {
     var kind = Wd.get("selected.kind");
+    // Too cramped (a narrow stage for the interface size): the grown name boards at the bar's ends would cover them,
+    // and they are the drum's keys (a touch screen taps).
+    self.hintRow._visible = stageWidth / ui >= 1100;
     if (empty()) {
         setText(self.hintRow.kaText, "Ka · back");
         setText(self.hintRow.donText, "Don · settings");
@@ -2022,6 +2046,9 @@ this.onEnterFrame = function() {
     }
     readStage();
     placePanel();
+    // The breadcrumb's folder names end before the bell (at x 960 from the right edge; both grow with the interface
+    // size, the breadcrumb from the left edge): its box narrows, long names end in "…" (_width: the box, not the text).
+    self.crumb.genre._width = Math.min(560, Math.max(120, stageWidth / ui - 388 - self.crumb.genre._x));
     if (!courseTold) {
         courseTold = DAN || Wd.request("select.course", COURSES[course]);
     }
