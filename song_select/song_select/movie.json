@@ -263,6 +263,7 @@
       {"character": "searchIcon", "keys": [{"frame": 0}], "name": "icon"}
     ] },
     "optRow": { "frames": 1, "export": "optRow", "layers": [
+      {"character": "optPill", "keys": [{"frame": 0, "scaleX": 5.25}], "name": "hit"},
       {"character": "optPill", "keys": [{"frame": 0, "scaleX": 5.25}], "name": "hi"},
       {"character": "o_label", "keys": [{"frame": 0}], "name": "label"},
       {"character": "o_value", "keys": [{"frame": 0}], "name": "value"}

@@ -154,6 +154,7 @@ var OPT_LABELS = ["Speed", "Vanish", "Inverse", "Random", "Shin-uchi"];
 var OPT_RANDOM = ["Off", "Whimsical", "Haphazard"];
 var OPT_ROWS = OPT_KEYS.length + 1; // and Done
 var optOpen = [false, false], optRow = [0, 0], optEditing = [false, false];
+var optHover = [-1, -1]; // the row under the pointer (its ‹ › show)
 
 // One player: the drum that is playing (either drum drives the cursor; the options are that player's).
 function soloDrum() {
@@ -1510,9 +1511,41 @@ function openOptions(d) {
     var panel = self["opt" + (d + 1)];
     for (var i = 0; i < OPT_ROWS; i++)
         if (panel.list["r" + i] == undefined)
-            panel.list.attachMovie("optRow", "r" + i, i)._y = -76 + i * 38 + (i == OPT_ROWS - 1 ? 8 : 0);
+            optPressable(panel.list.attachMovie("optRow", "r" + i, i), d, i);
+    for (var j = 0; j < OPT_ROWS; j++)
+        panel.list["r" + j]._y = -76 + j * 38 + (j == OPT_ROWS - 1 ? 8 : 0);
+    optHover[d] = -1;
     panel._alpha = 0;
     sound("ui.confirm");
+}
+
+// A row the pointer presses (its whole pill: hitArea): on its ‹ or › the value steps, elsewhere the row is picked
+// (Done closes). The ‹ › show under the pointer and while the drum edits the row.
+function optPressable(r, d, i) {
+    r.hit._visible = false;
+    r.hitArea = r.hit;
+    r.onRollOver = function() { optHover[d] = i; };
+    r.onRollOut = function() { if (optHover[d] == i) optHover[d] = -1; };
+    r.onRelease = function() {
+        if (!optOpen[d]) return;
+        if (i >= OPT_KEYS.length) {
+            optOpen[d] = false;
+            sound("ui.back");
+            return;
+        }
+        // The value is right-aligned to x 116: › its last 22 px, ‹ the first 22 px of what it shows.
+        var x = r._xmouse;
+        var left = 116 - r.value.textWidth;
+        var step = x > 94 ? 1 : x > left - 10 && x < left + 22 ? -1 : 0;
+        if (step != 0) {
+            Wd.request("options.step", OPT_KEYS[i], step, d + 1);
+            sound("ui.move");
+        } else if (optRow[d] != i) {
+            sound("ui.move");
+        }
+        optRow[d] = i;
+        optEditing[d] = false;
+    };
 }
 
 function optionsHit(d, side, part) {
@@ -1589,7 +1622,7 @@ function drawOptions(shownIn) {
             if (i < OPT_KEYS.length) {
                 setText(r.label, OPT_LABELS[i]);
                 var shown = optText(OPT_KEYS[i], d);
-                setText(r.value, editing ? "‹  " + shown + "  ›" : shown);
+                setText(r.value, editing || optHover[d] == i ? "‹  " + shown + "  ›" : shown);
                 tint(r.value, optDefault(OPT_KEYS[i], d) || editing ? WHITE : GOLD_RGB);
             } else {
                 setText(r.label, "Done");
@@ -1700,7 +1733,7 @@ function pointerFree() {
 }
 
 function tapRow(p) {
-    if (p.row == undefined || p.dying) {
+    if (p.row == undefined || p.dying || dragged) {
         return;
     }
     // The dojo asking to confirm a course: that course again plays it, another one is a step back first.
@@ -1779,6 +1812,66 @@ wheel.onMouseWheel = function(delta) {
     }
 };
 Mouse.addListener(wheel);
+// The wrench crest: the play options (one player; two open theirs with their drums). A press beside an open panel
+// closes it.
+self.tool.onRelease = function() {
+    if (mode == "course" && !two() && !started && !optOpen[0] && !optOpen[1]) {
+        choice = TOOL;
+        openOptions(soloDrum());
+    }
+};
+var optClose = new Object();
+optClose.onMouseDown = function() {
+    for (var d = 0; d < 2; d++)
+        if (optOpen[d] && !self["opt" + (d + 1)].box.hitTest(_root._xmouse, _root._ymouse, true)) {
+            optOpen[d] = false;
+            sound("ui.back");
+        }
+};
+Mouse.addListener(optClose);
+
+// Dragging the wheel turns it a row per DRAG_STEP pixels; let go moving, it runs on and slows (a fling). A drag is no
+// tap: the spoke under the release is not picked.
+var DRAG_STEP = 48;
+var drag = undefined;   // {y, moved, v}: the pointer held down on the wheel
+var fling = 0, flingAt = 0;
+var dragged = false;
+var dragger = new Object();
+dragger.onMouseDown = function() {
+    fling = 0;
+    dragged = false;
+    drag = pointerFree() && mode == "browse" && _root._xmouse < 760 ? {y: _root._ymouse, last: _root._ymouse, v: 0, moved: 0} : undefined;
+};
+dragger.onMouseMove = function() {
+    if (drag == undefined) return;
+    var y = _root._ymouse;
+    drag.v = drag.v * 0.5 + (y - drag.last) * 0.5;
+    drag.last = y;
+    if (!dragged && Math.abs(y - drag.y) < 12) return;
+    dragged = true;
+    while (y - drag.y >= DRAG_STEP) { drag.y += DRAG_STEP; hit(soloDrum(), "left", "ka"); }
+    while (drag.y - y >= DRAG_STEP) { drag.y -= DRAG_STEP; hit(soloDrum(), "right", "ka"); }
+};
+dragger.onMouseUp = function() {
+    if (drag != undefined && dragged && Math.abs(drag.v) > 4) {
+        fling = drag.v;
+        flingAt = 0;
+    }
+    drag = undefined;
+};
+Mouse.addListener(dragger);
+
+// Each frame: a fling's rows, slowing down.
+function flingTick() {
+    if (fling == 0) return;
+    if (!pointerFree() || mode != "browse") { fling = 0; return; }
+    flingAt += fling;
+    while (flingAt >= DRAG_STEP) { flingAt -= DRAG_STEP; hit(soloDrum(), "left", "ka"); }
+    while (flingAt <= -DRAG_STEP) { flingAt += DRAG_STEP; hit(soloDrum(), "right", "ka"); }
+    fling *= 0.93;
+    if (Math.abs(fling) < 1.5) fling = 0;
+}
+
 // The search button beside the server's status (top right): the song search (search.open), as Tab.
 var searchButton = self.searchButton;
 tint(searchButton.disc, SURFACE);
@@ -1823,6 +1916,7 @@ if (DAN) {
 this.onEnterFrame = function() {
     frame++;
     tapOpened();
+    flingTick();
     if (joining >= 0) {
         introAt = Math.max(0, introAt - LEAVE_STEP);
         if (introAt == 0 && !joinAsked) {
