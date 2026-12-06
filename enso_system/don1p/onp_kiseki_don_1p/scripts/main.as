@@ -12,6 +12,12 @@ var BEND_X = 640, BEND_Y = -260;        // the curve's pull (mirrored for the bo
 var next = 0;
 
 function step() {
+    // Gone the tick after it lands: the landing tick is drawn (removed on it, the flight stopped a step short of the
+    // gauge's end, about where the bar ends).
+    if (this.t >= FRAMES) {
+        this.removeMovieClip();
+        return;
+    }
     var t = ++this.t / FRAMES;
     var u = 1 - t;
     var below = Wd.get("play.lane") == 1;
@@ -20,9 +26,6 @@ function step() {
     this._x = u * u * FROM_X + 2 * u * t * BEND_X + t * t * TO_X;
     this._y = u * u * FROM_Y + 2 * u * t * bendY + t * t * toY;
     this._xscale = this._yscale = this.size * (1 - 0.4 * t);
-    if (this.t >= FRAMES) {
-        this.removeMovieClip();
-    }
 }
 
 function fly(look, big) {
