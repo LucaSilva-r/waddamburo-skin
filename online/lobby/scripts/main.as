@@ -49,6 +49,28 @@ function nextChoice(c) { return c == "host" ? "guest" : c == "guest" ? "turns" :
 function joinRoom(k) { return function() { ask("room.join", k); }; }
 function playChart(k) { return function() { ask("pick.play", k); }; }
 
+// The play options, as rows: DON on one starts changing it (rims step it), DON again is done. The engine keeps them
+// for the song (options.step; player.speed and the others follow).
+var RANDOM = ["Off", "A little", "A lot"];
+var editing = -1;   // the row being changed, -1 none
+function onOff(v) { return v == true ? "On" : "Off"; }
+function option(label, key, value) {
+    var o = row(label, null);
+    o.value = value;
+    o.step = function(dir) { Wd.request("options.step", key, dir, 1); };
+    return o;
+}
+function optionRows(r) {
+    var speed = Wd.get("player.speed");
+    r.push(option("Speed", "speed", "×" + (speed == undefined ? "1.0" : (Math.round(speed * 10) / 10 + (speed == Math.floor(speed) ? ".0" : "")))));
+    r.push(option("Hidden", "doron", onOff(Wd.get("player.doron"))));
+    r.push(option("Mirror", "abekobe", onOff(Wd.get("player.abekobe"))));
+    var random = Wd.get("player.random");
+    r.push(option("Random", "random", RANDOM[random == undefined ? 0 : random]));
+    r.push(option("Shinuchi", "shinuchi", onOff(Wd.get("player.shinuchi"))));
+}
+
+
 // The first letter or digit of a name ("[LAWN] Red" gives L).
 function initial(text) {
     if (text == undefined) return "";
@@ -120,14 +142,24 @@ function build(p) {
         crumb = "ONLINE  ·  " + partnerCaps() + "'S PICK";
         // No words under the title: the charts get the room (the status line says who picked it).
         var charts = Wd.get("pick.count");
+        var theirs = Wd.get("pick.course");
         for (var ch = 0; ch < charts; ch++) {
             var chart = row(Wd.get("pick.chartName", ch), playChart(ch));
             chart.course = Wd.get("pick.chartCourse", ch);
             var stars = Wd.get("pick.chartStars", ch);
-            if (stars != undefined) chart.right = "★ " + stars;
+            chart.right = (stars != undefined ? "★ " + stars : "");
+            // The other player's course for it.
+            if (chart.course == theirs) chart.right = partnerCaps() + "  " + chart.right;
             if (chart.label == undefined) chart.label = NAMES[chart.course];
             r.push(chart);
         }
+        optionRows(r);
+        r.push(row("Leave room", function() { ask("room.leave"); }));
+    } else if (p == "room" && Wd.get("match.waiting") == true) {
+        // This player's pick, waiting for the other's course.
+        heading = Wd.get("match.song");
+        crumb = "ONLINE  ·  YOUR PICK  ·  " + (NAMES[Wd.get("match.course")] != undefined ? NAMES[Wd.get("match.course")] : "").toUpperCase();
+        r.push(row("Cancel pick", function() { ask("pick.cancel"); }));
         r.push(row("Leave room", function() { ask("room.leave"); }));
     } else if (p == "room") {
         heading = Wd.get("room.name") != undefined ? Wd.get("room.name") : "In the room";
@@ -166,7 +198,14 @@ function startCursor() {
 }
 
 function pick() {
-    if (cursor < rows.length) rows[cursor].act();
+    if (cursor >= rows.length) return;
+    var r = rows[cursor];
+    if (r.step != undefined) {
+        editing = editing == cursor ? -1 : cursor;
+        Wd.request("sound.play", "ui.confirm");
+        return;
+    }
+    r.act();
 }
 
 // The stage: both drums, the link, whose pick it is, the other player's cursor.
@@ -200,6 +239,7 @@ function showStage(p) {
     var turn = Wd.get("match.turn");
     var choosing = Wd.get("pick.title") != undefined;
     stage.turn.text = !inRoom || !partner ? "" : choosing ? "PICK YOUR COURSE"
+        : Wd.get("match.waiting") == true ? partnerCaps() + " IS PICKING A COURSE"
         : turn == "mine" ? "YOUR PICK" : turn == "theirs" ? partnerCaps() + " IS PICKING" : "";
     var beat = 70 + 30 * Math.sin(frame / 12);
     stage.me.rim._alpha = turn == "mine" || choosing ? beat : 100;
@@ -230,6 +270,11 @@ function hit(side, part) {
         pick();
         return;
     }
+    if (editing >= 0 && editing < rows.length) {
+        rows[editing].step(side == "left" ? -1 : 1);
+        Wd.request("sound.play", "ui.move");
+        return;
+    }
     cursor = (cursor + (side == "left" ? -1 : 1) + rows.length) % rows.length;
     Wd.request("sound.play", "ui.move");
 }
@@ -242,6 +287,10 @@ Wd.on("drum.hit", hit, 2);
 var wheel = {};
 wheel.onMouseWheel = function(delta) {
     if (rows.length == 0 || delta == 0) return;
+    if (editing >= 0 && editing < rows.length) {
+        rows[editing].step(delta > 0 ? 1 : -1);
+        return;
+    }
     cursor = Math.max(0, Math.min(rows.length - 1, cursor + (delta > 0 ? -1 : 1)));
 };
 Mouse.addListener(wheel);
@@ -260,6 +309,7 @@ self.onEnterFrame = function() {
     var key = p + "|" + Wd.get("pick.title");
     if (key != shownPage) {
         shownPage = key;
+        editing = -1;
         cursor = startCursor();
     }
     if (cursor >= rows.length) cursor = rows.length - 1;
@@ -279,9 +329,12 @@ self.onEnterFrame = function() {
         if (c.dot._visible) Wd.tint(c.dot, "course." + r.course);
         c.label._x = c.dot._visible ? 48 : 28;
         c.label.text = r.label;
-        c.right.text = r.right == undefined ? "" : r.right;
+        c.right.text = r.value != undefined ? (at == editing ? "‹  " + r.value + "  ›" : r.value) : r.right == undefined ? "" : r.right;
+        if (at == editing) Wd.tint(c.bg, "line");
     }
     self.ka0._visible = self.don0._visible = self.hintKa._visible = self.hintDon._visible = rows.length > 0;
+    self.hintKa.text = editing >= 0 ? "Ka · change" : "Ka · move";
+    self.hintDon.text = editing >= 0 ? "Don · done" : "Don · select";
     showStage(p);
 };
 
