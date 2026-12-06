@@ -667,6 +667,18 @@
           ]
         },
         {
+          "character": "orbit",
+          "fit": {"shift": [0, -60]},
+          "name": "i2",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 515,
+              "y": 492
+            }
+          ]
+        },
+        {
           "character": "face",
           "fit": {"shift": [0, -60]},
           "name": "guest",

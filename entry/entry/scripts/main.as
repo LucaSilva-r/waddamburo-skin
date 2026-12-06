@@ -8,9 +8,10 @@
 // ponytail: only the modes session.start knows; settings, replays and the rest need engine verbs first.
 var MODES = [
     { glyph: "演", name: "Play", desc: "Browse songs and start a game", mode: "normal" },
-    { glyph: "段", name: "Dan Dojo", desc: "Course exams, songs back to back", mode: "dan" }
+    { glyph: "段", name: "Dan Dojo", desc: "Course exams, songs back to back", mode: "dan" },
+    { glyph: "対", name: "Online", desc: "Play together with someone far away", mode: "online" }
 ];
-var ITEMS = [this.i0, this.i1];
+var ITEMS = [this.i0, this.i1, this.i2];
 // Guest, then account 0, 1, ... (the engine fills acct<i>/avatar). ponytail: ten accounts shown at most.
 var FACES = [this.guest, this.acct0, this.acct1, this.acct2, this.acct3, this.acct4, this.acct5, this.acct6, this.acct7,
     this.acct8, this.acct9];
@@ -80,9 +81,14 @@ function offset(i, chosen, n) {
     return off;
 }
 
-// Dan Dojo is one player only: greyed out while both drums are in (the engine refuses it too).
+// Dan Dojo and Online are one player only: greyed out while both drums are in (the engine refuses them too). Online
+// also needs the engine's say (lobby.available: an account and a server, or the local test mode).
 function locked(i) {
-    return MODES[i].mode == "dan" && joined[0] && joined[1];
+    var m = MODES[i].mode;
+    return (m == "dan" || m == "online") && joined[0] && joined[1] || m == "online" && Wd.get("lobby.available") != true;
+}
+function lockedWhy(i) {
+    return joined[0] && joined[1] ? "One player only" : "Needs a TaikOnline account";
 }
 
 function faceName(i) {
@@ -105,7 +111,7 @@ function refresh() {
         place(690);
     } else if (choosing) {
         self.label.text = MODES[mode].name;
-        self.desc.text = locked(mode) ? "One player only" : MODES[mode].desc;
+        self.desc.text = locked(mode) ? lockedWhy(mode) : MODES[mode].desc;
         self.hintKa.text = "Ka · turn";
         self.hintDon.text = "Don · select";
         place(690);

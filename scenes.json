@@ -38,6 +38,23 @@
         "song-select"
       ]
     },
+    "online": {
+      "layers": [
+        {
+          "movie": "online/lobby",
+          "role": "online-lobby"
+        },
+        {
+          "movie": "indicator/player_name",
+          "ui": [0, 0],
+          "role": "indicator-part",
+          "x": 32,
+          "y": 12,
+          "side": 0,
+          "anchor": "left"
+        }
+      ]
+    },
     "song-select": {
       "layers": [
         {

@@ -1,0 +1,154 @@
+// Drumhead online lobby. Left: the lobby's page (heading, how things stand, its choices as pill rows). Right: the
+// stage, two drumheads facing each other, this player (red) and the other (blue), the link between them; under them
+// whose pick it is and, while the other player picks, what their cursor is on. The prompt (a room's name, password or
+// code) is a modal. Places and sizes live here; scripts/main.as says what shows.
+{
+  "format": 2,
+  "frameRate": 60,
+  "root": "main",
+  "textures": {
+    "bg": "textures/bg.svg",
+    "ring360": "textures/ring360.svg",
+    "ring480": "textures/ring480.svg",
+    "head": "textures/head.svg",
+    "rim": "textures/rim.svg",
+    "disc": "textures/disc.svg",
+    "pill": "textures/pill.svg",
+    "pill_line": "textures/pill_line.svg",
+    "card": "textures/card.svg",
+    "line": "textures/line.svg",
+    "ka": "textures/ka.svg",
+    "don": "textures/don.svg"
+  },
+  "shapes": {
+    "bg": {"texture": "bg", "rect": [0, 0, 1280, 720]},
+    "ring360": {"texture": "ring360", "rect": [-364, -364, 728, 728]},
+    "ring480": {"texture": "ring480", "rect": [-484, -484, 968, 968]},
+    "head": {"texture": "head", "rect": [-100, -100, 200, 200]},
+    "rim": {"texture": "rim", "rect": [-100, -100, 200, 200]},
+    "dot": {"texture": "disc", "rect": [-6, -6, 12, 12]},
+    "pill": {"texture": "pill", "rect": [0, 0, 52, 52], "slice": [26, 0, 26, 0]},
+    "pillLine": {"texture": "pill_line", "rect": [0, 0, 52, 52], "slice": [26, 0, 26, 0]},
+    "card": {"texture": "card", "rect": [0, 0, 48, 48], "slice": [20, 20, 20, 20]},
+    "line": {"texture": "line", "rect": [0, -1, 16, 2]},
+    "ka": {"texture": "ka", "rect": [-11, -11, 22, 22]},
+    "avatar": {"rect": [-74, -74, 148, 148]},
+    "don": {"texture": "don", "rect": [-11, -11, 22, 22]}
+  },
+  "texts": {
+    "crumb": {"rect": [0, -11, 520, 22], "font": "barlow", "size": 18, "color": "#b3a5a6", "fit": "ellipsis"},
+    "heading": {"rect": [0, 0, 520, 52], "font": "zen-bold", "size": 40, "color": "#f3ebe8", "fit": "shrink"},
+    "status": {"rect": [0, 0, 520, 26], "font": "zen", "size": 18, "color": "#b3a5a6", "fit": "ellipsis", "bind": "lobby.status"},
+    "body": {"rect": [0, 0, 500, 160], "font": "zen", "size": 18, "color": "#f3ebe8", "fit": "wrap", "maxLines": 7},
+    "rowLabel": {"rect": [0, -14, 360, 28], "font": "zen-bold", "size": 21, "color": "#f3ebe8", "fit": "ellipsis"},
+    "rowRight": {"rect": [-120, -13, 120, 26], "font": "barlow", "size": 22, "align": "right", "color": "#b3a5a6"},
+    "glyph": {"rect": [-80, -48, 160, 96], "font": "zen-bold", "size": 76, "align": "center", "color": "#f3ebe8", "fit": "shrink"},
+    "drumName": {"rect": [-150, -16, 300, 32], "font": "zen-bold", "size": 24, "align": "center", "color": "#f3ebe8", "fit": "shrink"},
+    "drumTitle": {"rect": [-150, -11, 300, 22], "font": "zen", "size": 15, "align": "center", "color": "#f2c14e", "fit": "ellipsis"},
+    "partnerName": {"rect": [-150, -16, 300, 32], "font": "zen-bold", "size": 24, "align": "center", "color": "#f3ebe8", "fit": "shrink", "bind": "partner.name", "empty": "Waiting…"},
+    "partnerTitle": {"rect": [-150, -11, 300, 22], "font": "zen", "size": 15, "align": "center", "color": "#f2c14e", "fit": "ellipsis", "bind": "partner.title", "empty": ""},
+    "link": {"rect": [-120, -10, 240, 20], "font": "barlow", "size": 16, "align": "center", "color": "#b3a5a6", "fit": "shrink"},
+    "code": {"rect": [-300, -14, 600, 28], "font": "barlow", "size": 24, "align": "center", "color": "#f2c14e", "bind": "room.code", "format": "ROOM CODE   {}", "empty": ""},
+    "turn": {"rect": [-300, -12, 600, 24], "font": "barlow", "size": 20, "align": "center", "color": "#f3ebe8", "fit": "shrink"},
+    "pvPath": {"rect": [0, -10, 520, 20], "font": "barlow", "size": 16, "color": "#b3a5a6", "fit": "ellipsis", "bind": "preview.path", "empty": ""},
+    "pvTitle": {"rect": [0, -17, 520, 34], "font": "zen-bold", "size": 28, "color": "#f3ebe8", "fit": "shrink", "bind": "preview.title", "empty": ""},
+    "pvSub": {"rect": [0, -11, 520, 22], "font": "zen", "size": 16, "color": "#b3a5a6", "fit": "ellipsis", "bind": "preview.subtitle", "empty": ""},
+    "levelNum": {"rect": [0, -12, 40, 24], "font": "barlow", "size": 22, "color": "#f3ebe8"},
+    "hint": {"rect": [0, -10, 200, 20], "font": "zen", "size": 13, "color": "#b3a5a6"},
+    "modalTitle": {"rect": [-260, -20, 520, 40], "font": "zen-bold", "size": 32, "align": "center", "color": "#f3ebe8", "fit": "shrink", "bind": "lobby.field"},
+    "modalHint": {"rect": [-260, -12, 520, 24], "font": "zen", "size": 17, "align": "center", "color": "#b3a5a6", "fit": "shrink", "bind": "lobby.fieldHint"},
+    "modalOption": {"rect": [-90, -13, 180, 26], "font": "zen-bold", "size": 20, "align": "center", "color": "#f3ebe8"}
+  },
+  "sprites": {
+    "holder": {"frames": 1, "layers": []},
+
+    // One choice of the page (the script attaches nine and fills them): a pill, its focus ring, a course's colour dot.
+    "row": {"frames": 1, "export": "row", "layers": [
+      {"name": "bg", "character": "pill", "tint": "surface", "keys": [{"frame": 0, "scaleX": 9.231}]},
+      {"name": "focus", "character": "pillLine", "tint": "red", "keys": [{"frame": 0, "scaleX": 9.231}]},
+      {"name": "dot", "character": "dot", "keys": [{"frame": 0, "x": 30, "y": 26}]},
+      {"name": "label", "character": "rowLabel", "keys": [{"frame": 0, "x": 28, "y": 26}]},
+      {"name": "right", "character": "rowRight", "keys": [{"frame": 0, "x": 452, "y": 26}]}
+    ]},
+
+    // A player's drumhead: the head, the rim in their colour, their initial.
+    "drum": {"frames": 1, "layers": [
+      {"name": "rim", "character": "rim", "keys": [{"frame": 0}]},
+      {"name": "head", "character": "head", "keys": [{"frame": 0, "scaleX": 0.94, "scaleY": 0.94}]},
+      {"name": "glyph", "character": "glyph", "keys": [{"frame": 0}]},
+      // The engine fills it with the player's account picture (me/avatar, them/avatar).
+      {"name": "avatar", "character": "avatar", "keys": [{"frame": 0}]}
+    ]},
+
+    // One course's level under the preview: its colour dot and the stars.
+    "level": {"frames": 1, "layers": [
+      {"name": "dot", "character": "dot", "keys": [{"frame": 0, "x": 6, "y": 0}]},
+      {"name": "n", "character": "levelNum", "keys": [{"frame": 0, "x": 18, "y": 0}]}
+    ]},
+
+    // What the other player's Song Select cursor is on.
+    "preview": {"frames": 1, "layers": [
+      {"name": "bg", "character": "card", "tint": "surface", "keys": [{"frame": 0, "scaleX": 11.667, "scaleY": 2.917}]},
+      {"name": "path", "character": "pvPath", "keys": [{"frame": 0, "x": 24, "y": 24}]},
+      {"name": "title", "character": "pvTitle", "keys": [{"frame": 0, "x": 24, "y": 54}]},
+      {"name": "sub", "character": "pvSub", "keys": [{"frame": 0, "x": 24, "y": 84}]},
+      {"name": "lv0", "character": "level", "keys": [{"frame": 0, "x": 24, "y": 114}]},
+      {"name": "lv1", "character": "level", "keys": [{"frame": 0, "x": 84, "y": 114}]},
+      {"name": "lv2", "character": "level", "keys": [{"frame": 0, "x": 144, "y": 114}]},
+      {"name": "lv3", "character": "level", "keys": [{"frame": 0, "x": 204, "y": 114}]},
+      {"name": "lv4", "character": "level", "keys": [{"frame": 0, "x": 264, "y": 114}]}
+    ]},
+
+    // The lobby's page: where it is, what it asks, its choices.
+    "menu": {"frames": 1, "layers": [
+      {"name": "crumb", "character": "crumb", "keys": [{"frame": 0, "x": 0, "y": 0}]},
+      {"name": "heading", "character": "heading", "keys": [{"frame": 0, "x": 0, "y": 22}]},
+      {"name": "status", "character": "status", "keys": [{"frame": 0, "x": 0, "y": 80}]},
+      {"name": "body", "character": "body", "keys": [{"frame": 0, "x": 0, "y": 122}]},
+      {"name": "list", "character": "holder", "keys": [{"frame": 0, "x": 0, "y": 122}]}
+    ]},
+
+    // The two drums facing each other, the link between them, whose pick it is, their cursor.
+    "stage": {"frames": 1, "layers": [
+      {"name": "code", "character": "code", "keys": [{"frame": 0, "x": 940, "y": 104}]},
+      {"name": "wire", "character": "line", "tint": "line", "keys": [{"frame": 0, "x": 890, "y": 280, "scaleX": 6.25}]},
+      {"name": "link", "character": "link", "keys": [{"frame": 0, "x": 940, "y": 258}]},
+      {"name": "me", "character": "drum", "keys": [{"frame": 0, "x": 790, "y": 280}]},
+      {"name": "them", "character": "drum", "keys": [{"frame": 0, "x": 1090, "y": 280}]},
+      {"name": "meName", "character": "drumName", "keys": [{"frame": 0, "x": 790, "y": 406}]},
+      {"name": "meTitle", "character": "drumTitle", "keys": [{"frame": 0, "x": 790, "y": 434}]},
+      {"name": "themName", "character": "partnerName", "keys": [{"frame": 0, "x": 1090, "y": 406}]},
+      {"name": "themTitle", "character": "partnerTitle", "keys": [{"frame": 0, "x": 1090, "y": 434}]},
+      {"name": "turn", "character": "turn", "keys": [{"frame": 0, "x": 940, "y": 486}]},
+      {"name": "preview", "character": "preview", "keys": [{"frame": 0, "x": 660, "y": 512}]}
+    ]},
+
+    "modal": {"frames": 1, "layers": [
+      {"name": "bg", "character": "card", "tint": "surfaceHigh", "keys": [{"frame": 0, "x": -300, "y": -120, "scaleX": 12.5, "scaleY": 5}]},
+      {"name": "field", "character": "modalTitle", "keys": [{"frame": 0, "x": 0, "y": -62}]},
+      {"name": "hint", "character": "modalHint", "keys": [{"frame": 0, "x": 0, "y": -18}]},
+      {"name": "ok", "character": "button", "keys": [{"frame": 0, "x": -200, "y": 40}]},
+      {"name": "cancel", "character": "button", "keys": [{"frame": 0, "x": 20, "y": 40}]}
+    ]},
+
+    // A clickable choice of the modal: a pill (tinted by the script) and its word.
+    "button": {"frames": 1, "layers": [
+      {"name": "bg", "character": "pill", "keys": [{"frame": 0, "scaleX": 3.462}]},
+      {"name": "label", "character": "modalOption", "keys": [{"frame": 0, "x": 90, "y": 26}]}
+    ]},
+
+    "main": {"frames": 1, "scripts": {"0": "scripts/main.as"}, "layers": [
+      {"name": "bg", "character": "bg", "anchor": "stretch", "keys": [{"frame": 0}]},
+      {"name": "ringOuter", "character": "ring480", "fit": {"ui": true, "about": [940, 280]}, "keys": [{"frame": 0, "x": 940, "y": 280}]},
+      {"name": "ringInner", "character": "ring360", "fit": {"ui": true, "about": [940, 280]}, "keys": [{"frame": 0, "x": 940, "y": 280}]},
+      {"name": "menu", "character": "menu", "fit": {"ui": true, "about": [64, 360]}, "keys": [{"frame": 0, "x": 64, "y": 76}]},
+      {"name": "stage", "character": "stage", "fit": {"ui": true, "about": [940, 360]}, "keys": [{"frame": 0}]},
+      {"name": "ka0", "character": "ka", "fit": {"ui": true, "about": [640, 720]}, "keys": [{"frame": 0, "x": 552, "y": 694}]},
+      {"name": "hintKa", "character": "hint", "fit": {"ui": true, "about": [640, 720]}, "keys": [{"frame": 0, "x": 570, "y": 694}]},
+      {"name": "don0", "character": "don", "fit": {"ui": true, "about": [640, 720]}, "keys": [{"frame": 0, "x": 662, "y": 694}]},
+      {"name": "hintDon", "character": "hint", "fit": {"ui": true, "about": [640, 720]}, "keys": [{"frame": 0, "x": 680, "y": 694}]},
+      {"name": "veil", "character": "bg", "anchor": "stretch", "show": "lobby.field", "keys": [{"frame": 0, "alpha": 0.75}]},
+      {"name": "prompt", "character": "modal", "show": "lobby.field", "fit": {"ui": true}, "keys": [{"frame": 0, "x": 640, "y": 360}]}
+    ]}
+  }
+}

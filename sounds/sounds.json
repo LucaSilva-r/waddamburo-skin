@@ -22,6 +22,7 @@
     "course.lock": { "file": "course.lock.ogg" },
     "enter.songs": { "file": "enter.songs.ogg" },
     "enter.dan": { "file": "enter.dan.ogg" },
+    "enter.online": { "file": "enter.songs.ogg" },
     "result.gauge-fill": { "file": "result.gauge-fill.ogg" },
     "result.perfect": { "file": "result.perfect.ogg" },
     "result.full-gauge": { "file": "result.full-gauge.ogg" },
