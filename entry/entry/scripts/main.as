@@ -80,6 +80,11 @@ function offset(i, chosen, n) {
     return off;
 }
 
+// Dan Dojo is one player only: greyed out while both drums are in (the engine refuses it too).
+function locked(i) {
+    return MODES[i].mode == "dan" && joined[0] && joined[1];
+}
+
 function faceName(i) {
     return i == 0 ? "Guest" : names[i - 1] == undefined ? "" : names[i - 1];
 }
@@ -100,7 +105,7 @@ function refresh() {
         place(690);
     } else if (choosing) {
         self.label.text = MODES[mode].name;
-        self.desc.text = MODES[mode].desc;
+        self.desc.text = locked(mode) ? "One player only" : MODES[mode].desc;
         self.hintKa.text = "Ka · turn";
         self.hintDon.text = "Don · select";
         place(690);
@@ -225,6 +230,9 @@ this.onEnterFrame = function() {
     }
     for (var i = 0; i < ITEMS.length; i++) {
         orbit(ITEMS[i], offset(i, mode, MODES.length), STEP, shown);
+        if (locked(i)) {
+            ITEMS[i]._alpha *= 0.35;
+        }
     }
     if (self.seatFrame != undefined) {
         self.seatFrame();
@@ -423,7 +431,7 @@ this.seatFrame = function() {
 };
 Wd.on("entry.timeLeft", function(left) {
     if (left == 0 && (joined[0] || joined[1])) {
-        choose(choosing ? MODES[mode].mode : "normal");
+        choose(choosing && !locked(mode) ? MODES[mode].mode : "normal");
     }
 });
 
@@ -461,7 +469,11 @@ function hit(d, side, part) {
                 sound(Wd.request("player.join", d + 1) ? "ui.confirm" : "ui.error");
             }
         } else if (joined[d]) {
-            choose(MODES[mode].mode);
+            if (locked(mode)) {
+                sound("ui.error");
+            } else {
+                choose(MODES[mode].mode);
+            }
         } else {
             // The other drum joins while the modes are up (two players): its DON does not choose for them.
             sound(Wd.request("player.join", d + 1) ? "ui.confirm" : "ui.error");
