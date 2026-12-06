@@ -484,6 +484,10 @@ function blend(p) {
     var c = p.clip;
     var small = 1 - f;
     fade(c.halo, f);
+    // The close row grows at the centre too (its bead and "× CLOSE"), the text kept clear of the bigger bead.
+    var g = p.kind == "back" ? 1 + 0.6 * f : 1;
+    c.bring._xscale = c.bring._yscale = c.htext._xscale = c.htext._yscale = 100 * g;
+    c.htext._x = 24 + 8 * (g - 1);
     if (p.kind == "folder" || p.kind == "back") {
         return;
     }
@@ -1951,6 +1955,14 @@ function flingTick() {
         wheelShift = (pulled > 0 ? 1 : -1) * most * (1 - Math.exp(-Math.abs(pulled) / (most * 1.5)));
         fling = 0;
     } else {
+        // The cursor moves a row per engine round trip: a faster finger or fling would carry the rows off the screen
+        // (nothing left when it stops). The shift stays within a row and a half of it; the rest is dropped.
+        // ponytail: caps fling speed at a row per round trip; jump several rows per select.row if that feels slow
+        var lead = 1.5 * (44 * ui + GAP);
+        if (Math.abs(pulled) > lead) {
+            pulled = pulled > 0 ? lead : -lead;
+            wheelRaw = wheelTaken + pulled;
+        }
         wheelShift = pulled;
     }
     if (wheelMove != undefined || cur == undefined || count == undefined || end) return;
