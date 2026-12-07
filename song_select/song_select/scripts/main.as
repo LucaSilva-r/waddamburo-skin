@@ -461,9 +461,10 @@ function dress(p, selected) {
         tint(c.blfill, ringRgb);
         tint(c.blnum, chart ? WHITE : DARK);
         // The title and artist centred on the row (bigText's layout): the title up to two lines, then cut.
-        setText(c.big.btitle, title);
-        setText(c.big.bsub, isCourse ? (medal == "gold" ? "金合格" : medal == "red" ? "合格"
-            : Wd.get("row.playable", r) == false ? "Songs missing" : "") : sub);
+        // Written when the big look first shows (blend()): every text is a new texture, and most spokes pass by small.
+        p.btitle = title;
+        p.bsub = isCourse ? (medal == "gold" ? "金合格" : medal == "red" ? "合格"
+            : Wd.get("row.playable", r) == false ? "Songs missing" : "") : sub;
     }
     c._visible = true;
     p.blend = -1;
@@ -477,6 +478,12 @@ function dress(p, selected) {
 // How big a spoke draws: fully at the wheel's centre, fading out over half a spoke's gap either side of it.
 function blend(p) {
     var f = Math.max(0, Math.min(1, 1 - Math.abs(p.s) / 50));
+    // Scrolling fast, rows pass the centre small: the big look (its texts new textures each row) eases in once the
+    // cursor rests (or at once on a row it was drawn for).
+    var resting = frame - detailMovedAt >= DETAIL_REST || p.bigFor == p.btitle + "|" + p.bsub;
+    var grow = p.grow == undefined ? 1 : p.grow + ((resting ? 1 : 0) - p.grow) * 0.35;
+    p.grow = Math.abs(grow - (resting ? 1 : 0)) < 0.01 ? (resting ? 1 : 0) : grow;
+    f *= p.grow;
     if (f == p.blend) {
         return;
     }
@@ -502,6 +509,11 @@ function blend(p) {
     fade(c.blring, f);
     fade(c.blfill, f);
     fade(c.blnum, f);
+    if (f > 0) {
+        setText(c.big.btitle, p.btitle);
+        setText(c.big.bsub, p.bsub);
+        p.bigFor = p.btitle + "|" + p.bsub;
+    }
     fade(c.big, f);
 }
 
@@ -596,7 +608,7 @@ function shift(op, count) {
 // ---- layout ---------------------------------------------------------------------------------------------------------
 
 // Each row's place along the rim (arc length from the cursor's row, which sits level with the drum's centre).
-// Spaced evenly (the cursor's row as any other): the room the cursor's row takes is opened by roomy(), by where a
+// Spaced evenly (the cursor's row as any other): the room the cursor's row takes is opened by roomed(), by where a
 // row is, so dragging (which moves them all) never makes the rows jump when the cursor changes row.
 function targets(cur, count) {
     var t = {};
@@ -623,11 +635,8 @@ function targets(cur, count) {
 
 // A place from targets() with the cursor's room opened: rows past the middle by more than half a small row are pushed
 // out by half the room the selected look needs; nearer the middle, by as much as they are past it (no jump).
-function roomy(p, cur) {
-    var kind = Wd.get("row.kind", cur);
-    var room = (size(kind, true) - size(kind, false)) / 2;
-    var near = 20 * ui;
-    return p + room * Math.max(-1, Math.min(1, p / near));
+function roomed(p, room) {
+    return p + room * Math.max(-1, Math.min(1, p / (20 * ui)));
 }
 
 // The cursor's big title ends before the panel (both grow with the interface size): its box narrows, a long title
@@ -653,18 +662,33 @@ function place(c, s, out) {
     c._yscale = k * 100;
 }
 
+var layoutKey = "";
+var layoutT, layoutLevel, layoutHolder, layoutRoom;
+
 function layout() {
     var count = Wd.get("rows.count");
     var cur = Wd.get("selected.row");
     if (count == undefined || cur == undefined || Wd.get("row.kind", cur) == undefined) {
         return;
     }
-    var t = targets(cur, count);
+    // The rows' places, which spokes to bind and how each is dressed change only with the cursor, the rows (anything
+    // the engine tells: Wd.changes()) or the look; in between only the easing below runs (a scroll's frames).
+    var key = cur + "|" + count + "|" + Wd.changes() + "|" + look + "|" + ui + "|" + arcR + "|" + (opened != undefined);
+    var fresh = key != layoutKey;
+    if (fresh) {
+        layoutKey = key;
+        layoutT = targets(cur, count);
+        layoutLevel = colourLevel(cur);
+        layoutHolder = colourHolder(cur);
+        var curKind = Wd.get("row.kind", cur);
+        layoutRoom = (size(curKind, true) - size(curKind, false)) / 2;
+    }
+    var t = layoutT;
     var limit = seen() * arcR;
     // Only the cursor's level is in colour (one folder open at a time: the rows that deep are its folder's), the rest
     // goes grey. On an open folder the cursor stays put: its rows are that level. The folder holding them keeps its colour.
-    var level = colourLevel(cur);
-    var holder = colourHolder(cur);
+    var level = layoutLevel;
+    var holder = layoutHolder;
 
     // How far behind their places the settled spokes are: one that comes in joins them where they are.
     var lag = 0;
@@ -679,7 +703,7 @@ function layout() {
     lag = lagged > 0 ? lag / lagged : 0;
     var first = panels.length == 0;
 
-    for (var r = Math.max(0, cur - WINDOW); r < Math.min(count, cur + WINDOW); r++) {
+    for (var r = Math.max(0, cur - WINDOW); fresh && r < Math.min(count, cur + WINDOW); r++) {
         if (t[r] == undefined || Math.abs(t[r]) > limit || panelOf(r) != undefined || Wd.get("row.kind", r) == undefined) {
             continue;
         }
@@ -689,7 +713,7 @@ function layout() {
             // The screen's first rows come out of the drum, the far ones last.
             bind(r, t[r] * 0.4, 0, -160 - Math.abs(t[r]) * 0.3, r == cur);
         } else {
-            bind(r, roomy(t[r] + wheelShift, cur) + lag, 1, 0, r == cur);
+            bind(r, roomed(t[r] + wheelShift, layoutRoom) + lag, 1, 0, r == cur);
         }
     }
     if (opened != undefined && frame > opened.until) {
@@ -703,8 +727,8 @@ function layout() {
         }
         var selected = q.row == cur;
         // Dressed again when its row's title changes too (a regrouped list: its rows told a frame later).
-        var grey = !q.dying && q.row != holder && Wd.get("row.depth", q.row) != level;
-        if (!q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row) || q.grey != grey)) {
+        var grey = fresh ? !q.dying && q.row != holder && Wd.get("row.depth", q.row) != level : q.grey;
+        if (fresh && !q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row) || q.grey != grey)) {
             q.grey = grey;
             dress(q, selected);
         }
@@ -717,7 +741,7 @@ function layout() {
             ts = q.row < cur ? -limit - 300 : limit + 300;  // off the window's ends: swings away
             ta = 0;
         } else {
-            ts = roomy(t[q.row] + wheelShift, cur);
+            ts = roomed(t[q.row] + wheelShift, layoutRoom);
             // Fainter away from the cursor; while the drum is on the crests the wheel steps back.
             var far = Math.min(1, Math.abs(ts) / limit);
             ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * ((mode == "course" || mode == "confirm") && !selected ? 0.4 : 1);
@@ -880,6 +904,12 @@ var detailAlpha = 0;
 var detailX = 888;
 var levels = undefined;     // the cursor's song's levels
 
+var CREST_EASE = 40;         // frames the crests take to settle (they ease by 0.3 a frame)
+var detailsCKey = "", detailsDKey = "", detailsBusyUntil = 0;
+
+var DETAIL_REST = 6;         // frames the cursor rests on a row before the panel shows it
+var detailCur, detailMovedAt = 0;
+
 function details() {
     var cur = Wd.get("selected.row");
     var title = Wd.get("selected.title");
@@ -887,8 +917,17 @@ function details() {
     if (title != undefined) {
         // Again whenever anything shown changes (the rows arrive a frame after the cursor moves).
         var key = cur + "|" + title + "|" + course + "|" + Wd.get("selected.bpm") + "|" + Wd.get("row.levels", cur) + "|" + genreOf(cur);
-        if (key != shownKey) {
-            var moved = shownKey.indexOf(cur + "|" + title + "|") != 0;
+        if (cur != detailCur) {
+            // The first row shown shows at once; a move from one row to another waits for the cursor to rest.
+            detailMovedAt = detailCur == undefined ? -DETAIL_REST : frame;
+            detailCur = cur;
+        }
+        var moved = shownKey.indexOf(cur + "|" + title + "|") != 0;
+        if (key != shownKey && moved && frame - detailMovedAt < DETAIL_REST) {
+            // Scrolling: the panel stays hidden, its texts (each a new texture) wait until the cursor rests.
+            detailAlpha = 0;
+            detailX = 868;
+        } else if (key != shownKey) {
             shownKey = key;
             var kind = Wd.get("selected.kind");
             var genre = genreOf(cur);
@@ -934,6 +973,23 @@ function details() {
     detail._alpha = detailAlpha * shownIn * 100;
     panelPart(detail, detailX + 40 * (1 - shownIn), 96, 100);
     self.crumb.genre._alpha = shownIn * 100;
+
+    // The rest (crests, levels, scores, the options) is redrawn when what it shows changes, and for CREST_EASE frames
+    // after the crests' state does (they grow and slide); a cursor moving through the list changes only its texts.
+    var ckey = mode + "|" + choice + "|" + picks[0] + "|" + picks[1] + "|" + locked[0] + "|" + locked[1] + "|" + lastPick
+        + "|" + compactPanel + "|" + ui + "|" + stageWidth + "|" + shownIn + "|" + optOpen[0] + "|" + optOpen[1];
+    if (ckey != detailsCKey) {
+        detailsCKey = ckey;
+        detailsBusyUntil = frame + CREST_EASE;
+    }
+    var dkey = ckey + "|" + Wd.changes() + "|" + wakes + "|" + course + "|" + shownKey;
+    if (dkey == detailsDKey && frame > detailsBusyUntil) {
+        if (DAN) {
+            danDetails(shownIn);
+        }
+        return;
+    }
+    detailsDKey = dkey;
 
     // The crests: each course's level; the shown course filled. In course mode the drum's crest has a stronger halo in
     // its colour and they make room for the back crest.
@@ -1369,6 +1425,7 @@ function pickForThePlayer() {
 }
 
 function hit(d, side, part) {
+    wake();
     if (started || joining >= 0) {
         return;
     }
@@ -1477,6 +1534,7 @@ function closeParent() {
 // The back button (Backspace, a controller's B): out of the course choice, else out of the folder; at the top back to
 // title.
 Wd.on("select.back", function() {
+    wake();
     if (started || joining >= 0) {
         return;
     }
@@ -1497,6 +1555,7 @@ Wd.on("select.back", function() {
 
 // The list was built again (an osu! Group or Sort choice): every row index changed, so the spokes let go of theirs.
 Wd.on("rows.rebuilt", function() {
+    wake();
     for (var i = 0; i < panels.length; i++) {
         release(panels[i]);
     }
@@ -1568,6 +1627,7 @@ function optPressable(r, d, i) {
     r.onRollOver = function() { optHover[d] = i; };
     r.onRollOut = function() { if (optHover[d] == i) optHover[d] = -1; };
     r.onRelease = function() {
+        wake();
         if (!optOpen[d]) return;
         if (i >= OPT_KEYS.length) {
             optOpen[d] = false;
@@ -1778,6 +1838,7 @@ function pointerFree() {
 }
 
 function tapRow(p) {
+    wake();
     if (p.row == undefined || p.dying || dragged) {
         return;
     }
@@ -1827,6 +1888,7 @@ function tapOpened() {
 }
 
 function tapCrest(i) {
+    wake();
     var j = crestFirst + i;
     if (!pointerFree() || two() || Wd.get("selected.kind") != "song" || i >= crestShown || j >= chartCount()) {
         return;
@@ -1852,6 +1914,7 @@ for (var i = 0; i < CRESTS; i++) {
 // The wheel turns what the drum's rims turn (the list, the crests, an options panel): up is the left rim.
 var wheel = new Object();
 wheel.onMouseWheel = function(delta) {
+    wake();
     if (delta != 0) {
         hit(soloDrum(), delta > 0 ? "left" : "right", "ka");
     }
@@ -1860,6 +1923,7 @@ Mouse.addListener(wheel);
 // The wrench crest: the play options (one player; two open theirs with their drums). A press beside an open panel
 // closes it.
 self.tool.onRelease = function() {
+    wake();
     if (mode == "course" && !two() && !started && !optOpen[0] && !optOpen[1]) {
         choice = TOOL;
         openOptions(soloDrum());
@@ -1867,6 +1931,7 @@ self.tool.onRelease = function() {
 };
 var optClose = new Object();
 optClose.onMouseDown = function() {
+    wake();
     for (var d = 0; d < 2; d++)
         if (optOpen[d] && !self["opt" + (d + 1)].box.hitTest(_root._xmouse, _root._ymouse, true)) {
             optOpen[d] = false;
@@ -1888,6 +1953,7 @@ var wheelShift = 0;     // wheelRaw - wheelTaken while it moves, else 0
 var wheelMove = undefined; // {row, by}: a cursor move asked for, taken back once the engine has made it
 var dragger = new Object();
 dragger.onMouseDown = function() {
+    wake();
     fling = 0;
     dragged = false;
     // On the courses (one player) too: a drag backs out to the list first.
@@ -1900,6 +1966,7 @@ dragger.onMouseDown = function() {
 };
 dragger.onMouseMove = function() {
     if (drag == undefined) return;
+    wake();
     var y = _root._ymouse;
     drag.v = drag.v * 0.5 + (y - drag.last) * 0.5;
     drag.last = y;
@@ -1915,6 +1982,7 @@ dragger.onMouseMove = function() {
     drag.y = y;
 };
 dragger.onMouseUp = function() {
+    wake();
     if (drag != undefined && dragged && Math.abs(drag.v) > 4) fling = drag.v;
     drag = undefined;
 };
@@ -2014,6 +2082,7 @@ searchButton._visible = !DAN;
 
 // The leaderboard crest beside the online ranks (one player, in the course choice).
 self.board.onRelease = function() {
+    wake();
     if (pointerFree() && mode == "course" && !two() && !DAN) {
         choice = BOARD;
         sound(Wd.request("scores.show") ? "ui.confirm" : "ui.error");
@@ -2021,11 +2090,13 @@ self.board.onRelease = function() {
 };
 // The dojo's question: a tap on it plays the course.
 self.danAsk.onRelease = function() {
+    wake();
     if (mode == "confirm" && !started) {
         startCourse();
     }
 };
 self.back.onRelease = function() {
+    wake();
     if (pointerFree() && mode == "course" && !two()) {
         mode = "browse";
         sound("ui.back");
@@ -2038,6 +2109,27 @@ if (DAN) {
     setText(self.crumb.heading, "Dan dojo");
     setText(self.crumb.mark.badgeGlyph, "段");
 } // only room between the ka and the don hints (the row lays it out)
+
+// The wheel and the panel are redrawn only while something changes: anything the engine tells this movie
+// (Wd.changes()), the screen's own state, an input (wake()), then SETTLE frames more for their eases to come to rest.
+// Still, they cost nothing (a song select tick was mostly these two, every frame).
+var SETTLE = 90;
+var awakeUntil = SETTLE;
+var lastSig = "";
+
+var wakes = 0;               // inputs so far: details() redraws after each
+
+function wake() {
+    awakeUntil = frame + SETTLE;
+    wakes++;
+}
+
+function stateSig() {
+    return Wd.changes() + "|" + mode + "|" + choice + "|" + picks[0] + "|" + picks[1] + "|" + locked[0] + "|" + locked[1]
+        + "|" + lastPick + "|" + course + "|" + optOpen[0] + "|" + optOpen[1] + "|" + wheelShift + "|" + joining + "|" + started
+        + "|" + look + "|" + stageWidth + "|" + ui + "|" + inward + "|" + Math.min(introAt, INTRO * 2)
+        + "|" + (opened != undefined) + "|" + (pending != undefined);
+}
 
 this.onEnterFrame = function() {
     frame++;
@@ -2093,8 +2185,15 @@ this.onEnterFrame = function() {
         pickForThePlayer();
     }
     drum();
-    layout();
-    details();
+    var sig = stateSig();
+    if (sig != lastSig) {
+        lastSig = sig;
+        wake();
+    }
+    if (frame <= awakeUntil) {
+        layout();
+        details();
+    }
     hints();
     var left = Wd.get("select.timeLeft");
     setText(self.timer, left == undefined ? "" : "" + left);
