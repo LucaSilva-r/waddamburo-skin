@@ -314,7 +314,7 @@
       {"character": "head", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "head"},
       {"character": "mark", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "mark"},
       {"character": "logo", "keys": [{"frame": 0, "x": 640, "y": 280}], "name": "logo"},
-      {"character": "holder", "keys": [{"frame": 0}], "name": "list"},
+      {"character": "holder", "keys": [{"frame": 0}], "name": "list", "wheel": {"path": "arc", "radius": 480, "ease": 0.8, "fade": 0.78, "out": 0.84, "focus": 50}},
       {"character": "crumb", "keys": [{"frame": 0, "x": 32, "y": 32}], "name": "crumb", "anchor": "left", "fit": {"ui": true, "about": [0, 0]}},
       {"character": "picker", "keys": [{"frame": 0, "x": 952, "y": 300}], "name": "pick1", "anchor": "right"},
       {"character": "picker", "keys": [{"frame": 0, "x": 952, "y": 300}], "name": "pick2", "anchor": "right"},

@@ -27,8 +27,8 @@ var INTRO = 42;             // frames the drum takes from the entry's place to i
 var BEAT = 47;              // frames per pulse, as the entry
 var FRONT_TO = 980, FRONT_FRAMES = 36; // the beat's front: how far it goes and in how many frames
 var GAP = 6;                // arc length between spokes
-var EASE_S = 0.80;          // what is left of the distance after one tick
-var EASE_FADE = 0.78;
+// The spokes' easing (what is left of the distance after one tick) is the list's "wheel" in movie.json: the engine
+// moves them, this script only says where each goes when something changes.
 var WINDOW = 24;            // rows asked for on each side of the cursor
 // Every level on the rim: a folder opens in place, its rows in the list after it (one folder open at a time: opening
 // another closes the rest, LibraryRows.Single).
@@ -351,8 +351,12 @@ function take() {
     }
     var clip = list.attachMovie("row", "p" + made, made);
     made++;
-    var p = {clip: clip, row: undefined, s: 0, out: 0, alpha: 0, dying: false, sel: undefined, look: -1};
+    var p = {clip: clip, row: undefined, goal: 0, f: 0, dying: false, sel: undefined, look: -1};
     clip.onRelease = function() { tapRow(p); };
+    // The engine's wheel: faded out (folded into its parent, or off the window's ends) it is free again; near the
+    // centre it says how near (blend() grows the big look).
+    clip.onGone = function() { release(p); };
+    clip.onFocus = function(f) { p.f = f; };
     panels.push(p);
     return p;
 }
@@ -477,7 +481,7 @@ function dress(p, selected) {
 
 // How big a spoke draws: fully at the wheel's centre, fading out over half a spoke's gap either side of it.
 function blend(p) {
-    var f = Math.max(0, Math.min(1, 1 - Math.abs(p.s) / 50));
+    var f = p.f;
     // Scrolling fast, rows pass the centre small: the big look (its texts new textures each row) eases in once the
     // cursor rests (or at once on a row it was drawn for).
     var resting = frame - detailMovedAt >= DETAIL_REST || p.bigFor == p.btitle + "|" + p.bsub;
@@ -541,9 +545,8 @@ function seen() {
 function bind(r, s, alpha, out, selected) {
     var p = take();
     p.row = r;
-    p.s = s;
-    p.alpha = alpha;
-    p.out = out;
+    p.goal = s;
+    p.clip.wheelSet(s, alpha, out);
     var cur = Wd.get("selected.row");
     p.grey = r != colourHolder(cur) && Wd.get("row.depth", r) != colourLevel(cur); // not dressed twice
     byRow[r] = p;
@@ -649,21 +652,10 @@ function fitBigTitle(c) {
     c.big.btitle._width = Math.max(140, Math.min(370, (panelLeft - 24 - start) / scale));
 }
 
-// Puts a spoke on the rim at arc length s, out pixels beyond it, standing along the radius.
-function place(c, s, out) {
-    var a = s / arcR;
-    // Grown spokes stand further out, so their level badges (left of the rim point) stay off the drumhead.
-    var radius = rimR + out + 50 * (ui - 1);
-    c._x = drumX + radius * Math.cos(a);
-    c._y = drumY + radius * Math.sin(a);
-    c._rotation = a * 180 / Math.PI;
-    var k = (0.55 + 0.45 * inward) * (1 - 0.2 * narrow);
-    c._xscale = k * 100;
-    c._yscale = k * 100;
-}
-
 var layoutKey = "";
 var layoutT, layoutLevel, layoutHolder, layoutRoom;
+var wheelKey = "";
+var spinClip, spinAt = 0;   // the cursor's spoke and where it was: its travel turns the drum
 
 function layout() {
     var count = Wd.get("rows.count");
@@ -673,16 +665,52 @@ function layout() {
     }
     // The rows' places, which spokes to bind and how each is dressed change only with the cursor, the rows (anything
     // the engine tells: Wd.changes()) or the look; in between only the easing below runs (a scroll's frames).
-    var key = cur + "|" + count + "|" + Wd.changes() + "|" + look + "|" + ui + "|" + arcR + "|" + (opened != undefined);
-    var fresh = key != layoutKey;
-    if (fresh) {
-        layoutKey = key;
-        layoutT = targets(cur, count);
-        layoutLevel = colourLevel(cur);
-        layoutHolder = colourHolder(cur);
-        var curKind = Wd.get("row.kind", cur);
-        layoutRoom = (size(curKind, true) - size(curKind, false)) / 2;
+    // The path follows the drum (it grows out of the entry's place); the spokes' size with it.
+    var k = (0.55 + 0.45 * inward) * (1 - 0.2 * narrow);
+    var wk = drumX + "|" + drumY + "|" + rimR + "|" + ui + "|" + k;
+    if (wk != wheelKey) {
+        wheelKey = wk;
+        list.wheel({x: drumX, y: drumY, radius: rimR + 50 * (ui - 1), spacing: arcR, scale: k});
+        list._alpha = 100 * Math.min(1, inward * 1.6);
     }
+    // Where each spoke goes, which to bind and how each is dressed change only with the cursor, the rows (anything
+    // the engine tells: Wd.changes()), the look or a drag; the engine eases them there (the list's "wheel").
+    var key = cur + "|" + count + "|" + Wd.changes() + "|" + look + "|" + ui + "|" + arcR + "|" + (opened != undefined)
+        + "|" + wheelShift + "|" + mode;
+    if (key != layoutKey) {
+        layoutKey = key;
+        aim(cur, count);
+    }
+    // Each frame only the cursor's spoke (it turns the drum, its title fits the panel) and the ones near the centre.
+    var cp = panelOf(cur);
+    if (cp != undefined) {
+        var at = cp.clip.wheelAt();
+        if (cp.clip == spinClip) {
+            spin += (at - spinAt) / RIM * 180 / Math.PI;
+        }
+        spinClip = cp.clip;
+        spinAt = at;
+        fitBigTitle(cp.clip);
+    }
+    for (var i = 0; i < panels.length; i++) {
+        var p = panels[i];
+        if (p.row != undefined && !p.dying && (p.f > 0 || p.blend != 0)) {   // near the centre, or just dressed
+            blend(p);
+        }
+    }
+    if (opened != undefined && frame > opened.until) {
+        opened = undefined;
+        layoutKey = "";
+    }
+}
+
+// The rows' places from the cursor: spokes bound to rows coming into view, each one's place and alpha given.
+function aim(cur, count) {
+    layoutT = targets(cur, count);
+    layoutLevel = colourLevel(cur);
+    layoutHolder = colourHolder(cur);
+    var curKind = Wd.get("row.kind", cur);
+    layoutRoom = (size(curKind, true) - size(curKind, false)) / 2;
     var t = layoutT;
     var limit = seen() * arcR;
     // Only the cursor's level is in colour (one folder open at a time: the rows that deep are its folder's), the rest
@@ -696,28 +724,25 @@ function layout() {
     for (var i = 0; i < panels.length; i++) {
         var p = panels[i];
         if (p.row != undefined && t[p.row] != undefined) {
-            lag += p.s - t[p.row];
+            lag += p.clip.wheelAt() - t[p.row];
             lagged++;
         }
     }
     lag = lagged > 0 ? lag / lagged : 0;
     var first = panels.length == 0;
 
-    for (var r = Math.max(0, cur - WINDOW); fresh && r < Math.min(count, cur + WINDOW); r++) {
+    for (var r = Math.max(0, cur - WINDOW); r < Math.min(count, cur + WINDOW); r++) {
         if (t[r] == undefined || Math.abs(t[r]) > limit || panelOf(r) != undefined || Wd.get("row.kind", r) == undefined) {
             continue;
         }
         if (opened != undefined && r >= opened.from && r <= opened.to && panelOf(opened.row) != undefined) {
-            bind(r, panelOf(opened.row).s, 0, 0, r == cur);
+            bind(r, panelOf(opened.row).clip.wheelAt(), 0, 0, r == cur);
         } else if (first) {
             // The screen's first rows come out of the drum, the far ones last.
             bind(r, t[r] * 0.4, 0, -160 - Math.abs(t[r]) * 0.3, r == cur);
         } else {
             bind(r, roomed(t[r] + wheelShift, layoutRoom) + lag, 1, 0, r == cur);
         }
-    }
-    if (opened != undefined && frame > opened.until) {
-        opened = undefined;
     }
 
     for (var k = 0; k < panels.length; k++) {
@@ -727,15 +752,16 @@ function layout() {
         }
         var selected = q.row == cur;
         // Dressed again when its row's title changes too (a regrouped list: its rows told a frame later).
-        var grey = fresh ? !q.dying && q.row != holder && Wd.get("row.depth", q.row) != level : q.grey;
-        if (fresh && !q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row) || q.grey != grey)) {
+        var grey = !q.dying && q.row != holder && Wd.get("row.depth", q.row) != level;
+        if (!q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row) || q.grey != grey)) {
             q.grey = grey;
             dress(q, selected);
         }
         var ts;
         var ta;
         if (q.dying) {
-            ts = q.into != undefined && q.into.row != undefined ? q.into.s : q.s;
+            // Folds into its parent, fading (then the engine says it is gone: onGone).
+            ts = q.into != undefined && q.into.row != undefined ? q.into.goal : q.goal;
             ta = 0;
         } else if (t[q.row] == undefined) {
             ts = q.row < cur ? -limit - 300 : limit + 300;  // off the window's ends: swings away
@@ -744,32 +770,19 @@ function layout() {
             ts = roomed(t[q.row] + wheelShift, layoutRoom);
             // Fainter away from the cursor; while the drum is on the crests the wheel steps back.
             var far = Math.min(1, Math.abs(ts) / limit);
-            ta = (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * ((mode == "course" || mode == "confirm") && !selected ? 0.4 : 1);
+            ta = Math.abs(ts) > limit + 200 ? 0
+                : (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * ((mode == "course" || mode == "confirm") && !selected ? 0.4 : 1);
             if (grey) {
                 ta *= 0.6;
             }
         }
-        var was = q.s;
-        q.s = ts + (q.s - ts) * (wheelShift != 0 && !q.dying ? 0.35 : EASE_S); // close behind a dragging finger
-        if (!q.dying && q.row == cur) {
-            spin += (q.s - was) / RIM * 180 / Math.PI;  // the cursor's spoke turns the drum
-        }
-        q.out = q.out * 0.84;
-        q.alpha = ta + (q.alpha - ta) * EASE_FADE;
-        var c = q.clip;
-        place(c, q.s, q.out);
-        if (q.row == cur && !q.dying) fitBigTitle(c);
-        if (!q.dying) {
-            blend(q);
-        }
-        c._alpha = q.alpha * 100 * Math.min(1, inward * 1.6);
-        if (q.dying && q.alpha < 0.02) {
-            release(q);
-        } else if (!q.dying && Math.abs(q.s) > limit + 200 && (t[q.row] == undefined || Math.abs(t[q.row]) > limit + 200)) {
-            release(q);
+        q.goal = ts;
+        if (wheelShift != 0 && !q.dying) {
+            q.clip.wheelTo(ts, ta, 0.35);   // close behind a dragging finger
+        } else {
+            q.clip.wheelTo(ts, ta);
         }
     }
-
 }
 
 // ---- the drum -------------------------------------------------------------------------------------------------------
