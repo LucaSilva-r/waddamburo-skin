@@ -242,7 +242,6 @@ function setText(field, text) {
 // A clip keeps the tint it was last given: most are the same frame after frame, and each new one is an object.
 // This run of the script: a skin save swaps the movie in place, keeping the clips' variables (a tint cached on them)
 // but not their colours, so a cache from an earlier run does not count.
-var RUN = Math.random();
 var greying = false; // dress() of a spoke on the side the cursor is not on: every colour its grey
 function tint(clip, rgb, alpha) {
     var a = alpha == undefined ? 1 : alpha;
@@ -250,15 +249,8 @@ function tint(clip, rgb, alpha) {
         var l = (rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11) * 0.8;
         rgb = [l, l, l];
     }
-    if (clip.tintRun == RUN && clip.tintR == rgb[0] && clip.tintG == rgb[1] && clip.tintB == rgb[2] && clip.tintA == a) {
-        return;
-    }
-    clip.tintRun = RUN;
-    clip.tintR = rgb[0];
-    clip.tintG = rgb[1];
-    clip.tintB = rgb[2];
-    clip.tintA = a;
-    clip.transform.colorTransform = new flash.geom.ColorTransform(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, a, 0, 0, 0, 0);
+    clip.tintA = a; // fade() multiplies it
+    Wd.tint(clip, rgb, a);
 }
 
 // a toward b by k; b itself once within half a level (the drum's colour then stops changing).
@@ -378,6 +370,7 @@ function dress(p, selected) {
     var rgb = genreRgb(genre);
     var title = Wd.get("row.title", r);
     p.title = title;
+    p.depth = Wd.get("row.depth", r); // a row's node keeps its depth (its index moves when a folder opens above it)
     var sub = Wd.get("row.subtitle", r);
     title = title == undefined ? "" : title;
     sub = sub == undefined ? "" : sub;
@@ -613,22 +606,28 @@ function shift(op, count) {
 // Each row's place along the rim (arc length from the cursor's row, which sits level with the drum's centre).
 // Spaced evenly (the cursor's row as any other): the room the cursor's row takes is opened by roomed(), by where a
 // row is, so dragging (which moves them all) never makes the rows jump when the cursor changes row.
+// size(kind, false) inlined: this runs for ~50 rows on every step of a scroll.
 function targets(cur, count) {
     var t = {};
     var limit = seen() * arcR + 120;
+    var folderH = 44 * ui, songH = 40 * ui;
     t[cur] = 0;
     var s = 0;
-    var h = size(Wd.get("row.kind", cur), false);
+    var k = Wd.get("row.kind", cur);
+    var hc = k == "folder" || k == "back" ? folderH : songH;
+    var h = hc;
     for (var r = cur + 1; r < count && s < limit; r++) {
-        var hr = size(Wd.get("row.kind", r), false);
+        k = Wd.get("row.kind", r);
+        var hr = k == "folder" || k == "back" ? folderH : songH;
         s += h / 2 + GAP + hr / 2;
         t[r] = s;
         h = hr;
     }
     s = 0;
-    h = size(Wd.get("row.kind", cur), false);
+    h = hc;
     for (var q = cur - 1; q >= 0 && s > -limit; q--) {
-        var hq = size(Wd.get("row.kind", q), false);
+        k = Wd.get("row.kind", q);
+        var hq = k == "folder" || k == "back" ? folderH : songH;
         s -= h / 2 + GAP + hq / 2;
         t[q] = s;
         h = hq;
@@ -718,21 +717,26 @@ function aim(cur, count) {
     var level = layoutLevel;
     var holder = layoutHolder;
 
-    // How far behind their places the settled spokes are: one that comes in joins them where they are.
+    // How far behind their places the settled spokes are (they move together: one tells): one that comes in joins
+    // them where it is.
     var lag = 0;
-    var lagged = 0;
     for (var i = 0; i < panels.length; i++) {
         var p = panels[i];
-        if (p.row != undefined && t[p.row] != undefined) {
-            lag += p.clip.wheelAt() - t[p.row];
-            lagged++;
+        if (p.row != undefined && !p.dying && t[p.row] != undefined) {
+            lag = p.clip.wheelAt() - t[p.row];
+            break;
         }
     }
-    lag = lagged > 0 ? lag / lagged : 0;
     var first = panels.length == 0;
 
-    for (var r = Math.max(0, cur - WINDOW); r < Math.min(count, cur + WINDOW); r++) {
-        if (t[r] == undefined || Math.abs(t[r]) > limit || panelOf(r) != undefined || Wd.get("row.kind", r) == undefined) {
+    var end = Math.min(count, cur + WINDOW);
+    for (var r = Math.max(0, cur - WINDOW); r < end; r++) {
+        var tr = t[r];
+        if (tr == undefined || tr > limit || tr < -limit) {
+            continue;
+        }
+        var bound = byRow[r];
+        if (bound != undefined && bound.row == r || Wd.get("row.kind", r) == undefined) {
             continue;
         }
         if (opened != undefined && r >= opened.from && r <= opened.to && panelOf(opened.row) != undefined) {
@@ -745,6 +749,8 @@ function aim(cur, count) {
         }
     }
 
+    var roomSpan = 20 * ui;
+    var stepBack = mode == "course" || mode == "confirm";
     for (var k = 0; k < panels.length; k++) {
         var q = panels[k];
         if (q.row == undefined && !q.dying) {
@@ -752,7 +758,7 @@ function aim(cur, count) {
         }
         var selected = q.row == cur;
         // Dressed again when its row's title changes too (a regrouped list: its rows told a frame later).
-        var grey = !q.dying && q.row != holder && Wd.get("row.depth", q.row) != level;
+        var grey = !q.dying && q.row != holder && q.depth != level;
         if (!q.dying && (q.sel != selected || q.look != look || q.title != Wd.get("row.title", q.row) || q.grey != grey)) {
             q.grey = grey;
             dress(q, selected);
@@ -767,11 +773,14 @@ function aim(cur, count) {
             ts = q.row < cur ? -limit - 300 : limit + 300;  // off the window's ends: swings away
             ta = 0;
         } else {
-            ts = roomed(t[q.row] + wheelShift, layoutRoom);
+            var base = t[q.row] + wheelShift;
+            var pushed = base / roomSpan;  // roomed(), inlined
+            ts = base + layoutRoom * (pushed > 1 ? 1 : pushed < -1 ? -1 : pushed);
             // Fainter away from the cursor; while the drum is on the crests the wheel steps back.
-            var far = Math.min(1, Math.abs(ts) / limit);
-            ta = Math.abs(ts) > limit + 200 ? 0
-                : (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * ((mode == "course" || mode == "confirm") && !selected ? 0.4 : 1);
+            var away = ts < 0 ? -ts : ts;
+            var far = away > limit ? 1 : away / limit;
+            ta = away > limit + 200 ? 0
+                : (q.playable ? 1 : 0.45) * (selected ? 1 : 0.85 - 0.65 * far) * (stepBack && !selected ? 0.4 : 1);
             if (grey) {
                 ta *= 0.6;
             }
@@ -927,6 +936,7 @@ function details() {
     var cur = Wd.get("selected.row");
     var title = Wd.get("selected.title");
     var shownIn = Math.max(0, Math.min(1, (introAt - INTRO * 0.5) / (INTRO * 0.6)));
+    var scrolling = false;
     if (title != undefined) {
         // Again whenever anything shown changes (the rows arrive a frame after the cursor moves).
         var key = cur + "|" + title + "|" + course + "|" + Wd.get("selected.bpm") + "|" + Wd.get("row.levels", cur) + "|" + genreOf(cur);
@@ -940,6 +950,7 @@ function details() {
             // Scrolling: the panel stays hidden, its texts (each a new texture) wait until the cursor rests.
             detailAlpha = 0;
             detailX = 868;
+            scrolling = true;
         } else if (key != shownKey) {
             shownKey = key;
             var kind = Wd.get("selected.kind");
@@ -996,7 +1007,8 @@ function details() {
         detailsBusyUntil = frame + CREST_EASE;
     }
     var dkey = ckey + "|" + Wd.changes() + "|" + wakes + "|" + course + "|" + shownKey;
-    if (dkey == detailsDKey && frame > detailsBusyUntil) {
+    // Scrolling, the crests keep the song they show (the panel waits for the cursor to rest): nothing to redraw.
+    if ((dkey == detailsDKey || scrolling) && frame > detailsBusyUntil) {
         if (DAN) {
             danDetails(shownIn);
         }
