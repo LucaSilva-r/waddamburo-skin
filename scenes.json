@@ -188,6 +188,7 @@
       ]
     },
     "gameplay": {
+      "narrow": "center",
       "layers": [],
       "places": {
         "dani_enso": {
@@ -448,6 +449,7 @@
         "player_name": {
           "x": 236,
           "y": 20,
+          "anchor": "left-when-narrow",
           "ui": [0, 0]
         },
         "player_name@1": {

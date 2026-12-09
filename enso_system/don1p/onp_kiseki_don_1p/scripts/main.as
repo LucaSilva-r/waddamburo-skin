@@ -1,3 +1,5 @@
+// Off in the skin's settings ("flights"): none shown.
+this._visible = Wd.setting("flights") != false;
 // A note that was hit flies from the target to the gauge: the hits are heard from the provider, each one gets a
 // flight of its own (the sprite exported as "flight", a still per note look), moved here along a curve and removed
 // when it lands. The lane below the other (play.lane 1, two players) has its gauge under it: its notes curve down.

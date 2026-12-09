@@ -1,4 +1,4 @@
-// action_gogotime: the Go-Go Time sign, read from the provider (Wd).
+// action_gogotime: no Go-Go Time sign (the lane's tint shows Go-Go).
 {
   "format": 2,
   "frameRate": 60,
@@ -24,38 +24,10 @@
         "splash": 0,
         "wait": 10
       },
-      "layers": [
-        {
-          "character": "word",
-          "name": "word",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 1240,
-              "y": 140
-            }
-          ],
-          "show": "play.goGo"
-        }
-      ],
+      "layers": [],
       "scripts": {
         "19": "scripts/stop.as"
       }
-    }
-  },
-  "texts": {
-    "word": {
-      "rect": [
-        -200,
-        -14,
-        200,
-        28
-      ],
-      "size": 20,
-      "align": "right",
-      "color": "#f08a2a",
-      "font": "zen-bold",
-      "text": "ゴーゴータイム"
     }
   }
 }

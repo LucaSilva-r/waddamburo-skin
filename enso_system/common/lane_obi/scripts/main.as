@@ -1,6 +1,8 @@
 // The board: score, combo, the drum, the course, the progress and this play's counts. With two players each lane
 // arranges itself (play.lane, play.lanes): its course and counts on the outer side, its score towards the other lane.
 var self = this;
+// Skin settings (off: the counts hidden, the drum stays dark).
+var showCounts = Wd.setting("counts") != false, drumHits = Wd.setting("drumHit") != false;
 // 1234567 as "1,234,567".
 function grouped(n) {
     var s = "" + n;
@@ -18,7 +20,7 @@ Wd.on("play.score", function(score) {
 // The drum lights up where it was struck: side is left or right, part is don (the face) or ka (the rim).
 Wd.on("drum.hit", function(side, part) {
     // Frames count from 1 in a script: 2 is the first lit frame (1 is the rest, which stops).
-    self[part + "_" + side].gotoAndPlay(2);
+    if (drumHits) self[part + "_" + side].gotoAndPlay(2);
 });
 Wd.on("play.combo", function(combo) {
     // (undefined >= 10 is true in ActionScript 2: asked for outright.)
@@ -69,26 +71,42 @@ var drumY = [];
 for (var i = 0; i < DRUM.length; i++) {
     drumY.push(self[DRUM[i]]._y);
 }
+var scoreX = self.score._x, labelX = self.scoreLabel._x, progressX = self.progress._x, progressY = self.progress._y;
 function arrange() {
     var lanes = Wd.get("play.lanes"), lane = Wd.get("play.lane");
     var two = lanes == 2;
     var top = lane != 1;
-    self.counts._visible = Wd.get("dan.rank") == undefined;
+    // A stage narrower than 1280 (4:3; scenes.json "narrow": "center"): gameplay stays centred, so the 1280 box's left
+    // is cut by this much (board units). The top row moves in by as much; the score goes under the drum (one player),
+    // or above the top lane's drum and under the bottom one's (two), the drum where it was.
+    var width = Wd.get("stage.width");
+    var cut = width != undefined && width < 1280 ? (1280 - width) / 2 / 0.9 : 0;
+    self.counts._visible = showCounts && Wd.get("dan.rank") == undefined;
     self.counts._y = !two ? 199.7 : top ? -51.4 : 227.8;
     // The top row (pause button on a phone, course crest, course): level with the name pill.
     self.top._y = !two ? -172.6 : top ? -202.6 : 335.2;
-    self.top._x = two ? 317.4 : 0.8;
+    self.top._x = (two ? 317.4 : 0.8) + cut;
     self.top.pause._visible = top;
     var down = two ? 14.3 : 0;
     for (var k = 0; k < DRUM.length; k++) {
         self[DRUM[k]]._y = drumY[k] + down;
     }
-    // One progress bar for both (under the song's title, song_info).
+    // Stacked: the score's right edge at the drum's (300).
+    var stacked = cut > 0;
+    var scoreY = !stacked ? 3 + down : !two ? 123 : top ? -104 : 133;
+    self.score._x = stacked ? -30 : scoreX;
+    self.scoreLabel._x = stacked ? -30 : labelX;
+    self.score._y = scoreY;
+    self.scoreLabel._y = scoreY - 3;
+    // One progress bar for both (under the song's title, song_info); stacked, under the score from the drum's left.
     self.progressTrack._visible = self.progress._visible = !two;
+    self.progressTrack._x = self.progressClip._x = self.progress._x = stacked ? 160 : progressX;
+    self.progressTrack._y = self.progressClip._y = self.progress._y = stacked ? 262 : progressY;
 }
 Wd.on("play.lanes", arrange);
 Wd.on("play.lane", arrange);
 Wd.on("dan.rank", arrange);
+Wd.on("stage.width", arrange);
 
 self.progress._xscale = 0;
 showCourse();

@@ -1,8 +1,10 @@
 // The hit target and the lane's tints. Go-Go, the route, strokes and judgements are read from the provider.
 var self = this;
+// The skin's "judgement" setting: past "glow and word" the target neither flashes nor rings.
+self.effect._visible = self.hit_effect._visible = Wd.setting("judgement") == undefined || Wd.setting("judgement") == "glow and word";
 
 Wd.on("play.goGo", function(on) {
-    self.gogo._visible = on == true;
+    self.gogo._visible = on == true && Wd.setting("goGo") != false;
 });
 // No value on a chart without routes: the plain lane.
 Wd.on("play.branch", function(route) {

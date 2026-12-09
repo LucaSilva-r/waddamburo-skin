@@ -1,3 +1,5 @@
+// Off in the skin's settings ("gauge"): not shown.
+this._visible = Wd.setting("gauge") != false;
 // The soul gauge, read from the provider: red up to the clear line, gold past it, the soul crest lit when full.
 var self = this;
 var WIDTH = 776;

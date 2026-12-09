@@ -5,6 +5,7 @@ if (this.tier == undefined) {
     var self = this;
     self.tier = "level01";
     self.beat = 0;
+    self.still = Wd.setting("noteMotion") == false; // the skin's "Note animation" off: the face holds still
     var start = { level01: 1, level02: 11, level03: 51, level04: 71 };
     var span = { level01: 1, level02: 40, level03: 20, level04: 20 };
     var show = function() {
@@ -17,7 +18,7 @@ if (this.tier == undefined) {
         show();
     });
     Wd.on("play.beat", function(beat) {
-        self.beat = beat == undefined ? 0 : beat;
+        self.beat = beat == undefined || self.still ? 0 : beat;
         show();
     });
 }

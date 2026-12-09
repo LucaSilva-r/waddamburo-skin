@@ -1,3 +1,5 @@
+// Off in the skin's settings ("popups"): none shown.
+this._visible = Wd.setting("popups") != false;
 // The sign at every hundredth combo, heard from the provider.
 var self = this;
 var left = 0; // frames the sign still shows

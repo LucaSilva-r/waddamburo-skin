@@ -6,6 +6,79 @@
   "contract": 2,
   "settings": [
     {
+      "key": "screen",
+      "label": "Screen shape",
+      "type": "choice",
+      "choices": [
+        "fit",
+        "4:3 in songs",
+        "4:3 everywhere"
+      ],
+      "default": "fit",
+      "hint": "Fit: as wide as the window. 4:3: the old square screen with bars at the sides, while playing a song or everywhere."
+    },
+    {
+      "key": "noteMotion",
+      "label": "Note animation",
+      "type": "toggle",
+      "default": true,
+      "hint": "The notes' faces moving with the beat. Off: they hold still. From the next song."
+    },
+    {
+      "key": "flights",
+      "label": "Notes fly to the gauge",
+      "type": "toggle",
+      "default": true,
+      "hint": "Hit notes arc up to the soul gauge. From the next song."
+    },
+    {
+      "key": "goGo",
+      "label": "Go-Go effects",
+      "type": "toggle",
+      "default": true,
+      "hint": "The lane's Go-Go tint. From the next song."
+    },
+    {
+      "key": "popups",
+      "label": "Hit popups",
+      "type": "toggle",
+      "default": true,
+      "hint": "Combo signs and points scored. From the next song."
+    },
+    {
+      "key": "gauge",
+      "label": "Soul gauge",
+      "type": "toggle",
+      "default": true,
+      "hint": "The soul gauge over the lane. From the next song."
+    },
+    {
+      "key": "counts",
+      "label": "Judgement counts",
+      "type": "toggle",
+      "default": true,
+      "hint": "The good, ok and bad counts under the lane. From the next song."
+    },
+    {
+      "key": "drumHit",
+      "label": "Drum hit animation",
+      "type": "toggle",
+      "default": true,
+      "hint": "The drum lighting up where it is struck. From the next song."
+    },
+    {
+      "key": "judgement",
+      "label": "Hit judgement",
+      "type": "choice",
+      "choices": [
+        "glow and word",
+        "word only",
+        "none"
+      ],
+      "default": "glow and word",
+      "hint": "What shows on the target for each stroke and hit note: its glow and judgement word, the word only, or nothing. From the next song."
+    },
+    {
       "key": "settingsLayout",
       "label": "Settings layout",
       "type": "choice",

@@ -1,3 +1,5 @@
+// Off in the skin's settings ("judgement" none): no words.
+this._visible = Wd.setting("judgement") != "none";
 // The judgement word over the hit target, for each note hit (one that passed unhit shows none, as in the game).
 // Frame 1 runs again each time a word ends (rest.as): the listener is added once.
 if (this.ready == undefined) {
