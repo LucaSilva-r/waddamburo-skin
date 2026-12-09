@@ -33,9 +33,6 @@ function rgb(name) {
     var c = Wd.color(name);
     return [c >> 16 & 255, c >> 8 & 255, c & 255];
 }
-// A phone or a tablet: the pause button shows (a computer has Escape).
-var platform = Wd.get("app.platform");
-var touchScreen = platform == "android" || platform == "ios";
 var COURSE_RGB = { easy: rgb("course.easy"), normal: rgb("course.normal"), hard: rgb("course.hard"), oni: rgb("course.oni"), ura: rgb("course.ura") };
 // (Not named course: the timeline's text field has that name.)
 var shownCourse = undefined, stars = undefined;
@@ -81,7 +78,7 @@ function arrange() {
     // The top row (pause button on a phone, course crest, course): level with the name pill.
     self.top._y = !two ? -172.6 : top ? -202.6 : 335.2;
     self.top._x = two ? 317.4 : 0.8;
-    self.top.pause._visible = touchScreen && top;
+    self.top.pause._visible = top;
     var down = two ? 14.3 : 0;
     for (var k = 0; k < DRUM.length; k++) {
         self[DRUM[k]]._y = drumY[k] + down;
@@ -99,10 +96,9 @@ arrange();
 
 stop();
 
-// The pause button (a phone's: a computer has Escape): Escape (app.back), the pause menu. The row lays out without it
-// when hidden. A touch on it is the skin's, not a drum hit.
+// The pause button (a touch or the mouse; Escape too): app.back, the pause menu. A touch on it is the skin's, not a
+// drum hit.
 var pause = self.top.pause;
-pause._visible = touchScreen;
 Wd.tint(pause.disc, "surface", 0.85);
 Wd.tint(pause.ring, "text", 0.35);
 Wd.tint(pause.icon, "text", 0.9);
