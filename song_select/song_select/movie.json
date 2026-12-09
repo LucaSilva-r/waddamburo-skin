@@ -34,7 +34,8 @@
     "board": "textures/board.svg",
     "search": "textures/search.svg",
     "pause": "textures/pause.svg",
-    "bell": "textures/bell.svg"
+    "bell": "textures/bell.svg",
+    "heart": "textures/heart.svg"
   },
   "shapes": {
     "background": {"texture": "bg", "rect": [0, 0, 1280, 720]},
@@ -83,6 +84,7 @@
     "searchIcon": {"texture": "search", "rect": [-10, -10, 20, 20]},
     "pauseIcon": {"texture": "pause", "rect": [-10, -10, 20, 20]},
     "bellIcon": {"texture": "bell", "rect": [-10, -10, 20, 20]},
+    "heartIcon": {"texture": "heart", "rect": [-10, -10, 20, 20]},
     "bellBadge": {"texture": "dot", "rect": [-4.5, -4.5, 9, 9]},
     "searchDisc": {"texture": "disc", "rect": [-17, -17, 34, 34]},
     "searchRing": {"texture": "ring", "rect": [-17, -17, 34, 34]}
@@ -268,6 +270,11 @@
       {"character": "bellIcon", "keys": [{"frame": 0}], "name": "icon"},
       {"character": "bellBadge", "keys": [{"frame": 0, "x": 11, "y": -11}], "name": "badge"}
     ] },
+    "heartButton": { "frames": 1, "layers": [
+      {"character": "searchDisc", "keys": [{"frame": 0}], "name": "disc"},
+      {"character": "searchRing", "keys": [{"frame": 0}], "name": "ring"},
+      {"character": "heartIcon", "keys": [{"frame": 0}], "name": "icon"}
+    ] },
     "pauseButton": { "frames": 1, "layers": [
       {"character": "searchDisc", "keys": [{"frame": 0}], "name": "disc"},
       {"character": "searchRing", "keys": [{"frame": 0}], "name": "ring"},
@@ -326,6 +333,7 @@
       {"character": "searchButton", "keys": [{"frame": 0, "x": 1052, "y": 32}], "name": "searchButton", "anchor": "right", "fit": {"ui": true, "about": [1280, 0]}},
       {"character": "pauseButton", "keys": [{"frame": 0, "x": 1006, "y": 32}], "name": "pauseButton", "anchor": "right", "fit": {"ui": true, "about": [1280, 0]}},
       {"character": "bellButton", "keys": [{"frame": 0, "x": 960, "y": 32}], "name": "bellButton", "anchor": "right", "fit": {"ui": true, "about": [1280, 0]}},
+      {"character": "heartButton", "keys": [{"frame": 0, "x": 914, "y": 32}], "name": "heartButton", "anchor": "right", "fit": {"ui": true, "about": [1280, 0]}},
       {"character": "crest", "keys": [{"frame": 0, "x": 882, "y": 250}], "name": "c0", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 952, "y": 250}], "name": "c1", "anchor": "right"},
       {"character": "crest", "keys": [{"frame": 0, "x": 1022, "y": 250}], "name": "c2", "anchor": "right"},

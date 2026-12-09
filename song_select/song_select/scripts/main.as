@@ -2082,6 +2082,25 @@ bellButton.onRollOut = function() { tint(bellButton.ring, WHITE, 0.3); tint(bell
 Wd.on("notices.count", function(count) { bellButton.badge._visible = count > 0; });
 bellButton.badge._visible = Wd.get("notices.count") > 0;
 
+// The heart left of the bell: the song under the cursor's favourite mark (favourite.toggle, as P); red while it is one.
+// Hidden where there are no favourites (a cabinet).
+var heartButton = self.heartButton;
+tint(heartButton.disc, SURFACE);
+tint(heartButton.ring, WHITE, 0.3);
+var heartHover = false;
+function showHeart() {
+    var marked = Wd.get("song.favourite");
+    heartButton._visible = marked != undefined && !DAN;
+    tint(heartButton.icon, marked ? rgb("red") : heartHover ? WHITE : MUTED);
+}
+heartButton.onRelease = function() {
+    sound(Wd.request("favourite.toggle") ? "ui.confirm" : "ui.error");
+};
+heartButton.onRollOver = function() { heartHover = true; tint(heartButton.ring, WHITE, 0.8); showHeart(); };
+heartButton.onRollOut = function() { heartHover = false; tint(heartButton.ring, WHITE, 0.3); showHeart(); };
+Wd.on("song.favourite", showHeart);
+showHeart();
+
 // The pause button left of the search one: Escape (app.back), the screen's pause menu.
 var pauseButton = self.pauseButton;
 tint(pauseButton.disc, SURFACE);
