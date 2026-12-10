@@ -1,43 +1,41 @@
-// time_counter: the screen's countdown and the song tab, read from the provider (timer.left, song.stage). Placeholder look.
+// time_counter: the screen's countdown and the song tab, read from the provider (timer.left, song.stage). Drumhead look,
+// after the rainbow transition: a dark disc, the seconds in the middle and a ring running down clockwise from the top
+// (red, like the transition's rim); the last ten seconds ripple out like it.
 {
   "format": 2,
   "frameRate": 60,
   "root": "timer",
   "textures": {
-    "disc_white": "textures/disc_white.svg",
-    "disc_red": "textures/disc_red.svg",
-    "shade": "textures/shade.svg",
+    "disc": "textures/disc.svg",
+    "track": "textures/track.svg",
+    "segment": "textures/segment.svg",
+    "ripple": "textures/ripple.svg",
     "tab": "textures/tab.svg"
   },
   "shapes": {
-    "disc_white": { "texture": "disc_white", "rect": [-72, -72, 144, 144] },
-    "disc_red": { "texture": "disc_red", "rect": [-72, -72, 144, 144] },
-    "shade": { "texture": "shade", "rect": [-72, -72, 144, 144] },
+    "disc": { "texture": "disc", "rect": [-72, -72, 144, 144] },
+    "track": { "texture": "track", "rect": [-72, -72, 144, 144] },
+    "segment": { "texture": "segment", "rect": [-72, -72, 144, 144] },
+    "ripple": { "texture": "ripple", "rect": [-72, -72, 144, 144] },
     "tab": { "texture": "tab", "rect": [0, 0, 304, 54] }
   },
   "texts": {
-    "digits_dark": { "rect": [-80, -56, 160, 112], "size": 100, "align": "center", "color": "#111111" },
-    "digits_light": { "rect": [-80, -56, 160, 112], "size": 100, "align": "center", "color": "#ffffff" },
-    "tab_normal": { "rect": [0, 0, 136, 46], "size": 42, "align": "center", "color": "#222222" },
-    "tab_final": { "rect": [0, 0, 136, 46], "size": 42, "align": "center", "color": "#e60012" }
+    "digits": { "rect": [-60, -42, 120, 84], "font": "barlow", "size": 72, "align": "center", "color": "#f3ebe8" },
+    "tab_normal": { "rect": [0, 0, 136, 46], "font": "zen-bold", "size": 30, "align": "center", "color": "#f3ebe8" },
+    "tab_final": { "rect": [0, 0, 136, 46], "font": "zen-bold", "size": 30, "align": "center", "color": "#ff5a62" }
   },
   "sprites": {
-    // The number, as a clip of its own so three digits can be drawn smaller.
-    "digits": {
-      "frames": 1,
-      "layers": [
-        { "character": "digits_dark", "name": "dark", "keys": [ { "frame": 0 } ] },
-        { "character": "digits_light", "name": "light", "keys": [ { "frame": 0 } ] }
-      ]
-    },
-    // The disc and its number: the script scales it for the tick of each second.
+    // One piece of the ring (3 degrees at the top): the script lays 120 of them around, rotated.
+    "iSegment": { "frames": 1, "export": "segment", "layers": [ { "character": "segment", "name": "art", "keys": [ { "frame": 0 } ] } ] },
+    "holder": { "frames": 1, "layers": [] },
+    // The disc, its ring and number: the script scales it for the tick of each of the last seconds.
     "face": {
       "frames": 1,
       "layers": [
-        { "character": "disc_white", "name": "white", "keys": [ { "frame": 0 } ] },
-        { "character": "disc_red", "name": "red", "keys": [ { "frame": 0 } ] },
-        { "character": "digits", "name": "digits", "keys": [ { "frame": 0 } ] },
-        { "character": "shade", "name": "shade", "keys": [ { "frame": 0 } ] }
+        { "character": "disc", "name": "disc", "keys": [ { "frame": 0 } ] },
+        { "character": "track", "name": "track", "keys": [ { "frame": 0 } ] },
+        { "character": "holder", "name": "ring", "keys": [ { "frame": 0 } ] },
+        { "character": "digits", "name": "digits", "keys": [ { "frame": 0 } ] }
       ]
     },
     // The "song N" tab behind the disc.
@@ -54,6 +52,7 @@
       "scripts": { "0": "scripts/timer.as" },
       "layers": [
         { "anchor": "right", "character": "song", "name": "song", "keys": [ { "frame": 0, "x": 976, "y": 28 } ] },
+        { "anchor": "right", "character": "ripple", "name": "ripple", "keys": [ { "frame": 0, "x": 1193, "y": 86 } ] },
         { "anchor": "right", "character": "face", "name": "face", "keys": [ { "frame": 0, "x": 1193, "y": 86 } ] }
       ]
     }
