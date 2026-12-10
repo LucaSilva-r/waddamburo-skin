@@ -23,14 +23,20 @@ function initial(text) {
     return "";
 }
 
+// In a song every lane has its player (lane 0 is drum 2's when it plays alone: drum 1's player.joined is false then).
+function present() {
+    return name != undefined && (joined != false || Wd.get("screen.name") == "play");
+}
+
 function refresh() {
-    var shown = name != undefined && joined != false;
+    var shown = present();
     target = Wd.get("player.side") == 1 && Wd.get("screen.name") == "entry" && Wd.get("player.joined", 1) != true ? LEFT_PLACE : 0;
     if (shown && !wasShown && Wd.get("screen.name") == "entry") {
         x = target + SLIDE;
     }
     wasShown = shown;
     self.plate._visible = shown;
+    inSong();
     self.plate.initial.text = shown ? initial("" + name) : "";
     mods();
 }
@@ -69,8 +75,8 @@ function mods() {
     if (random > 0) list.push({id: "random", w: 14, colour: random == 2 ? RED : GOLD});
     if (Wd.get("player.shinuchi") == true) list.push({id: "shinuchi", w: 14, colour: GOLD});
     for (; parts > 0; parts--) self.plate.mods["m" + (parts - 1)].removeMovieClip();
-    var shown = name != undefined && joined != false;
-    var x = 258;
+    var shown = present();
+    var x = self.plate.badge._visible ? 224 : 258;
     for (var i = list.length - 1; i >= 0 && shown; i--) {
         var m = list[i];
         var clip = part(m.id, m.id == "speed" ? x : x - m.w / 2, m.colour);
@@ -89,6 +95,38 @@ function mods() {
         self.plate[NAME_FIELDS[f][1]].text = shown && f == field ? name : "";
 }
 
+// In a song: the pause button left of the board (one lane, or the top of two), the course badge at its right end (the
+// course's colour, its stars inside; a song without stars shows the colour alone).
+var PLATE_IN_SONG = 51;        // the board's place right of the pause button (40 wide, 11 apart)
+var pause = self.pause;
+function inSong() {
+    var song = Wd.get("screen.name") == "play";
+    var course = song ? Wd.get("play.course") : undefined;
+    var stars = Wd.get("play.level");
+    pause._visible = song && self.plate._visible && Wd.get("play.lane") != 1;
+    self.plate._x = pause._visible ? PLATE_IN_SONG : 0;
+    var badge = course != undefined;
+    self.plate.badge._visible = badge;
+    self.plate.boardWide._visible = badge;
+    self.plate.board._visible = !badge;
+    if (badge) {
+        tint(self.plate.badge.disc, rgb("course." + course));
+        self.plate.badge.stars.text = stars == undefined ? "" : "" + stars;
+    }
+}
+
+// The pause button (a touch or the mouse; Escape too): app.back, the pause menu. A touch on it is the skin's, not a
+// drum hit.
+Wd.tint(pause.disc, "surface", 0.85);
+Wd.tint(pause.ring, "text", 0.35);
+Wd.tint(pause.icon, "text", 0.9);
+pause.onPress = function() { Wd.tint(pause.ring, "text", 0.9); };
+pause.onReleaseOutside = function() { Wd.tint(pause.ring, "text", 0.35); };
+pause.onRelease = function() {
+    Wd.tint(pause.ring, "text", 0.35);
+    Wd.request("app.back");
+};
+
 Wd.on("player.name", function(value) {
     name = value;
     refresh();
@@ -104,6 +142,10 @@ Wd.on("player.doron", mods);
 Wd.on("player.abekobe", mods);
 Wd.on("player.random", mods);
 Wd.on("player.shinuchi", mods);
+Wd.on("screen.name", refresh);
+Wd.on("play.course", refresh);
+Wd.on("play.level", refresh);
+Wd.on("play.lane", refresh);
 
 refresh();
 stop();

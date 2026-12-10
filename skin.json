@@ -39,11 +39,18 @@
       "hint": "The lane's Go-Go tint. From the next song."
     },
     {
-      "key": "popups",
-      "label": "Hit popups",
+      "key": "comboSigns",
+      "label": "Combo announcements",
       "type": "toggle",
       "default": true,
-      "hint": "Combo signs and points scored. From the next song."
+      "hint": "The sign at every hundredth combo. From the next song."
+    },
+    {
+      "key": "points",
+      "label": "Points scored",
+      "type": "toggle",
+      "default": true,
+      "hint": "The points each hit adds, by the score. From the next song."
     },
     {
       "key": "gauge",

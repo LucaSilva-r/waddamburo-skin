@@ -13,6 +13,6 @@
     { "name": "Go-Go, gauge full",
       "state": { "play.goGo": true, "play.gauge": 1, "play.gaugeCleared": true, "play.gaugeFull": true, "play.combo": 402 } },
     { "name": "Song start",
-      "state": { "play.score": 0, "play.combo": 0, "play.gauge": 0, "play.goGo": false, "play.progress": 0 } }
+      "state": { "play.score": 0, "play.combo": 0, "play.gauge": 0, "play.goGo": false, "song.progress": 0 } }
   ]
 }

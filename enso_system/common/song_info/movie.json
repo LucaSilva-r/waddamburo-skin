@@ -1,5 +1,5 @@
-// song_info: the song's title and subtitle top right, once for the screen (each lane's counts are on its board,
-// lane_obi); with two players the song's progress under them.
+// song_info: the song's title top right, once for the screen (each lane's counts are on its board,
+// lane_obi), and the song's progress under it.
 {
   "format": 2,
   "frameRate": 60,
@@ -32,7 +32,7 @@
     "title": {
       "rect": [
         640,
-        26,
+        20,
         600,
         40
       ],
@@ -40,22 +40,8 @@
       "size": 28,
       "align": "right",
       "color": "#f3ebe8",
-      "fit": "shrink",
+      "fit": "ellipsis",
       "bind": "song.title"
-    },
-    "subtitle": {
-      "rect": [
-        640,
-        68,
-        600,
-        24
-      ],
-      "font": "zen",
-      "size": 16,
-      "align": "right",
-      "color": "#b3a5a6",
-      "fit": "shrink",
-      "bind": "song.subtitle"
     }
   },
   "sprites": {
@@ -65,15 +51,7 @@
         {
           "character": "title",
           "name": "title",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "subtitle",
-          "name": "subtitle",
+          "fit": { "ui": true, "about": [1280, 0] },
           "keys": [
             {
               "frame": 0
@@ -83,29 +61,25 @@
         {
           "character": "track",
           "name": "progressTrack",
-          "show": {
-            "play.lanes@1": "2"
-          },
+          "fit": { "ui": true, "about": [1280, 0] },
           "keys": [
             {
               "frame": 0,
               "x": 938,
-              "y": 104
+              "y": 68
             }
           ]
         },
         {
           "character": "fill",
           "name": "progress",
-          "show": {
-            "play.lanes@1": "2"
-          },
+          "fit": { "ui": true, "about": [1280, 0] },
           "tint": "genre.{song.genre}",
           "keys": [
             {
               "frame": 0,
               "x": 938,
-              "y": 104,
+              "y": 68,
               "scaleX": 0
             }
           ]

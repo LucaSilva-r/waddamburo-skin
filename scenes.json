@@ -193,7 +193,8 @@
       "places": {
         "dani_enso": {
           "x": 0,
-          "y": 0
+          "y": 0,
+          "anchor": "left-when-narrow"
         },
         "between": {
           "x": 0,
@@ -447,9 +448,9 @@
           "scaleY": 0.9
         },
         "player_name": {
-          "x": 236,
+          "x": 40,
           "y": 20,
-          "anchor": "left-when-narrow",
+          "anchor": "left",
           "ui": [0, 0]
         },
         "player_name@1": {

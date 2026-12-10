@@ -1,12 +1,18 @@
 // player_name: a drum's name board (the entry, song select, a song): a pill with the player's avatar (the engine fills
 // "avatar"; their initial under it) and name (Drumhead look). On the entry it slides in from the left when its player joins.
-// The player's play options show as symbols at its right end (they carry over from song to song).
+// The player's play options show as symbols at its right end (they carry over from song to song). In a song the board
+// grows a course badge at its right end (the course's colour, its stars inside) and, left of it, the pause button
+// (the top lane's only, with two players).
 {
   "format": 2,
   "frameRate": 60,
   "root": "main",
   "textures": {
     "board": "textures/board.svg",
+    "boardWide": "textures/board_wide.svg",
+    "disc": "textures/disc.svg",
+    "pause": "textures/pause.svg",
+    "pauseRing": "textures/pause_ring.svg",
     "mask": "textures/mask.svg",
     "line": "textures/line.svg",
     "vanish": "textures/eye-off.svg",
@@ -16,6 +22,11 @@
   },
   "shapes": {
     "board": { "texture": "board", "rect": [0, 0, 272, 40] },
+    "boardWide": { "texture": "boardWide", "rect": [0, 0, 306, 40] },
+    "badgeDisc": { "texture": "disc", "rect": [-14, -14, 28, 28] },
+    "pauseDisc": { "texture": "disc", "rect": [-20, -20, 40, 40] },
+    "pauseRing": { "texture": "pauseRing", "rect": [-20, -20, 40, 40] },
+    "pauseIcon": { "texture": "pause", "rect": [-12, -12, 24, 24] },
     "mask": { "texture": "mask", "rect": [6, 6, 28, 28] },
     "avatar": { "rect": [6, 6, 28, 28] },
     "line": { "texture": "line", "rect": [-0.5, -8, 1, 16] },
@@ -30,6 +41,7 @@
     "name160": { "rect": [0, -12, 160, 24], "font": "zen-bold", "size": 16, "align": "left", "fit": "ellipsis", "color": "#f3ebe8" },
     "name120": { "rect": [0, -12, 120, 24], "font": "zen-bold", "size": 16, "align": "left", "fit": "shrink", "color": "#f3ebe8" },
     "name90": { "rect": [0, -12, 90, 24], "font": "zen-bold", "size": 16, "align": "left", "fit": "shrink", "color": "#f3ebe8" },
+    "stars": { "rect": [-14, -10, 28, 20], "font": "barlow", "size": 16, "align": "center", "color": "#ffffff" },
     "speed": { "rect": [-26, -9, 26, 18], "font": "barlow", "size": 15, "align": "right", "color": "#ffffff" }
   },
   "sprites": {
@@ -40,10 +52,21 @@
     "iShinuchi": { "frames": 1, "export": "shinuchi", "layers": [{ "character": "shinuchi", "name": "art", "keys": [{ "frame": 0 }] }] },
     "iSpeed": { "frames": 1, "export": "speed", "layers": [{ "character": "speed", "name": "art", "keys": [{ "frame": 0 }] }] },
     "holder": { "frames": 1, "layers": [] },
+    "pauseButton": { "frames": 1, "layers": [
+      { "character": "pauseDisc", "name": "disc", "keys": [{ "frame": 0 }] },
+      { "character": "pauseRing", "name": "ring", "keys": [{ "frame": 0 }] },
+      { "character": "pauseIcon", "name": "icon", "keys": [{ "frame": 0 }] }
+    ] },
+    "badge": { "frames": 1, "layers": [
+      { "character": "badgeDisc", "name": "disc", "keys": [{ "frame": 0 }] },
+      { "character": "stars", "name": "stars", "keys": [{ "frame": 0 }] }
+    ] },
     "plate": {
       "frames": 1,
       "layers": [
         { "character": "board", "name": "board", "keys": [{ "frame": 0 }] },
+        { "character": "boardWide", "name": "boardWide", "keys": [{ "frame": 0 }] },
+        { "character": "badge", "name": "badge", "keys": [{ "frame": 0, "x": 286, "y": 20 }] },
         { "character": "initial", "name": "initial", "keys": [{ "frame": 0, "x": 20, "y": 20 }] },
         { "character": "mask", "name": "avatarMask", "masks": 1, "keys": [{ "frame": 0 }] },
         { "character": "avatar", "name": "avatar", "keys": [{ "frame": 0 }] },
@@ -57,6 +80,7 @@
     "main": {
       "frames": 1,
       "layers": [
+        { "character": "pauseButton", "name": "pause", "keys": [{ "frame": 0, "x": 20, "y": 20 }] },
         { "character": "plate", "name": "plate", "keys": [{ "frame": 0 }] }
       ],
       "scripts": { "0": "scripts/main.as" }
