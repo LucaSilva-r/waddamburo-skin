@@ -65,7 +65,12 @@ function play(i, y, selected) {
     Wd.tint(clip.crown, CROWN[crown] == undefined ? "muted" : CROWN[crown]);
     clip.score.text = thousands(Wd.get("board.score", i));
     Wd.tint(clip.score, crown == "local" ? "muted" : "text");
-    clip.judges.text = Wd.get("board.judges", i);
+    var judges = Wd.get("board.judges", i).split(" / ");
+    clip.good.text = judges[0];
+    clip.okLabel.text = "/";
+    clip.ok.text = judges[1];
+    clip.badLabel.text = "/";
+    clip.bad.text = judges[2];
     mods(clip.mods, i);
 }
 

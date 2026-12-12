@@ -195,19 +195,35 @@
    "color": "#f3ebe8",
    "text": ""
   },
-  "judges": {
+  "count": {
    "rect": [
-    -170,
-    -9,
-    170,
-    18
+    0,
+    -10,
+    42,
+    20
    ],
    "font": "barlow",
    "size": 15,
    "align": "right",
    "fit": "shrink",
+   "text": "",
    "color": "#b3a5a6",
-   "text": ""
+   "valign": "center"
+  },
+  "countLabel": {
+   "rect": [
+    0,
+    -10,
+    12,
+    20
+   ],
+   "font": "barlow",
+   "size": 15,
+   "align": "left",
+   "fit": "shrink",
+   "text": "",
+   "color": "#b3a5a6",
+   "valign": "center"
   },
   "message": {
    "rect": [
@@ -493,12 +509,56 @@
      ]
     },
     {
-     "character": "judges",
-     "name": "judges",
+     "character": "count",
+     "name": "good",
      "keys": [
       {
        "frame": 0,
-       "x": 1040,
+       "x": 872,
+       "y": 23
+      }
+     ]
+    },
+    {
+     "character": "countLabel",
+     "name": "okLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 922,
+       "y": 23
+      }
+     ]
+    },
+    {
+     "character": "count",
+     "name": "ok",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 935,
+       "y": 23
+      }
+     ]
+    },
+    {
+     "character": "countLabel",
+     "name": "badLabel",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 985,
+       "y": 23
+      }
+     ]
+    },
+    {
+     "character": "count",
+     "name": "bad",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 998,
        "y": 23
       }
      ]
