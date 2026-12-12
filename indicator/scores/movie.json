@@ -9,6 +9,7 @@
  "frameRate": 60,
  "root": "main",
  "textures": {
+  "external": "textures/external.svg",
   "px": "textures/px.svg",
   "dot": "textures/dot.svg",
   "line": "textures/line.svg",
@@ -18,6 +19,15 @@
   "shinuchi": "textures/target.svg"
  },
  "shapes": {
+  "external": {
+   "texture": "external",
+   "rect": [
+    -11,
+    -11,
+    22,
+    22
+   ]
+  },
   "px": {
    "texture": "px",
    "rect": [
@@ -157,7 +167,7 @@
    "rect": [
     0,
     -12,
-    400,
+    354,
     24
    ],
    "font": "zen",
@@ -282,6 +292,39 @@
   }
  },
  "sprites": {
+  "replayLink": {
+   "frames": 1,
+   "export": "replayLink",
+   "layers": [
+    {
+     "character": "px",
+     "name": "hit",
+     "keys": [
+      {
+       "frame": 0,
+       "scaleX": 11.5,
+       "scaleY": 11.5
+      }
+     ]
+    },
+    {
+     "character": "px",
+     "name": "focus",
+     "keys": [{ "frame": 0, "x": 5, "y": 5, "scaleX": 9, "scaleY": 9 }]
+    },
+    {
+     "character": "external",
+     "name": "icon",
+     "keys": [
+      {
+       "frame": 0,
+       "x": 23,
+       "y": 23
+      }
+     ]
+    }
+   ]
+  },
   "block": {
    "frames": 1,
    "layers": [
@@ -451,7 +494,17 @@
    "frames": 1,
    "export": "play",
    "layers": [
-    { "character": "px", "name": "hit", "keys": [{ "frame": 0, "scaleX": 260, "scaleY": 11.5 }] },
+    {
+     "character": "px",
+     "name": "hit",
+     "keys": [
+      {
+       "frame": 0,
+       "scaleX": 260,
+       "scaleY": 11.5
+      }
+     ]
+    },
     {
      "character": "px",
      "name": "tick",
@@ -492,7 +545,7 @@
      "keys": [
       {
        "frame": 0,
-       "x": 520,
+       "x": 474,
        "y": 23
       }
      ]
@@ -503,7 +556,7 @@
      "keys": [
       {
        "frame": 0,
-       "x": 860,
+       "x": 814,
        "y": 23
       }
      ]
@@ -514,7 +567,7 @@
      "keys": [
       {
        "frame": 0,
-       "x": 872,
+       "x": 826,
        "y": 23
       }
      ]
@@ -525,7 +578,7 @@
      "keys": [
       {
        "frame": 0,
-       "x": 922,
+       "x": 876,
        "y": 23
       }
      ]
@@ -536,7 +589,7 @@
      "keys": [
       {
        "frame": 0,
-       "x": 935,
+       "x": 889,
        "y": 23
       }
      ]
@@ -547,7 +600,7 @@
      "keys": [
       {
        "frame": 0,
-       "x": 985,
+       "x": 939,
        "y": 23
       }
      ]
@@ -558,7 +611,7 @@
      "keys": [
       {
        "frame": 0,
-       "x": 998,
+       "x": 952,
        "y": 23
       }
      ]

@@ -52,7 +52,18 @@ function pressable(clip, part, index) {
 function play(i, y, selected) {
     var clip = attach(self.block.list, "play", 0, y);
     pressable(clip, "play", i);
-    var on = i == selected;
+    var focused = i == selected && Wd.get("board.linkSelected") == true;
+    var replayId = Wd.get("board.replayId", i);
+    if (replayId != undefined) {
+        var link = attach(self.block.list, "replayLink", 994, y);
+        link.hit._visible = false;
+        link.hitArea = link.hit;
+        link.focus._visible = focused;
+        Wd.tint(link.focus, "gold");
+        Wd.tint(link.icon, focused ? "background" : "text");
+        link.onRelease = function() { Wd.request("board.openReplay", replayId); };
+    }
+    var on = i == selected && !focused;
     clip.tick._visible = on;
     Wd.tint(clip.tick, "red");
     Wd.tint(clip.line, "text", 0.07);
@@ -76,7 +87,7 @@ function play(i, y, selected) {
 
 // The play's options, right to left ending before the score: the speed ("1.5x"), vanish, inverse, random (gold a
 // little, red a lot), shin-uchi, thin lines between them (as on the name board).
-var MODS_RIGHT = 680;
+var MODS_RIGHT = 634;
 function mods(holder, i) {
     var list = [];
     var speed = Wd.get("board.speed", i);
@@ -145,7 +156,7 @@ function draw() {
         play(i, (i - first) * ROW, selected);
     self.keys.text = Wd.get("board.keys");
     var does = selected == CLOSE ? "close" : selected == TABS ? "next difficulty" : selected == KIND ? "next list"
-        : Wd.get("board.replays") == true && count > 0 ? "watch the replay" : "";
+        : Wd.get("board.linkSelected") == true ? "open TaikOnline" : Wd.get("board.replays") == true && count > 0 ? "watch the replay" : "";
     self.legend.text = "Rims: move" + (does == "" ? "" : "    Centre: " + does) + "    Esc: close";
 }
 
