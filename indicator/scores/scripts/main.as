@@ -156,7 +156,7 @@ function draw() {
         play(i, (i - first) * ROW, selected);
     self.keys.text = Wd.get("board.keys");
     var does = selected == CLOSE ? "close" : selected == TABS ? "next difficulty" : selected == KIND ? "next list"
-        : Wd.get("board.linkSelected") == true ? "open TaikOnline" : Wd.get("board.replays") == true && count > 0 ? "watch the replay" : "";
+        : Wd.get("board.linkSelected") == true ? "open TaikOnline" : Wd.get("board.replays") == true && count > 0 ? "replay" : "";
     self.legend.text = "Rims: move" + (does == "" ? "" : "    Centre: " + does) + "    Esc: close";
 }
 
