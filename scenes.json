@@ -189,7 +189,16 @@
     },
     "gameplay": {
       "narrow": "center",
-      "layers": [],
+      "layers": [
+        {
+          "movie": "enso_system/common/stage_background",
+          "role": "background",
+          "x": 41.3,
+          "y": 195.3,
+          "scaleX": 0.9,
+          "scaleY": 0.9
+        }
+      ],
       "places": {
         "dani_enso": {
           "x": 0,

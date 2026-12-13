@@ -15,6 +15,11 @@ function grouped(n) {
     return s + out;
 }
 
+// These rings follow the drum but extend across the stage.
+Wd.on("play.fullScreenVideo", function(on) {
+    self.ring0._visible = self.ring1._visible = self.ring2._visible = on != true;
+});
+
 Wd.on("play.score", function(score) {
     self.score.text = score == undefined ? "" : grouped(score);
 });
@@ -51,20 +56,23 @@ function arrange() {
     var width = Wd.get("stage.width");
     var cut = width != undefined && width < 1280 ? (1280 - width) / 2 / 0.9 : 0;
     self.counts._visible = showCounts && Wd.get("dan.rank") == undefined;
-    self.counts._y = !two ? 199.7 : top ? -51.4 : 227.8;
+    var lowered = Wd.get("play.laneBottom") == true;
+    // Below the progress bar, clear of notes flying to the gauge.
+    self.counts._y = !two ? (lowered ? -496 : 199.7) : top ? -51.4 : 227.8;
     var down = two ? 14.3 : 0;
     for (var k = 0; k < DRUM.length; k++) {
         self[DRUM[k]]._y = drumY[k] + down;
     }
     // Stacked: the score's right edge at the drum's (300).
     var stacked = cut > 0;
-    var scoreY = !stacked ? 3 + down : !two ? -100 : top ? -104 : 133;
+    var scoreY = !stacked ? 3 + down : !two ? (lowered ? -118 : -100) : top ? -104 : 133;
     self.score._x = stacked ? -30 : scoreX;
     self.scoreLabel._x = stacked ? -30 : labelX;
     self.score._y = scoreY;
     self.scoreLabel._y = scoreY - 3;
 }
 Wd.on("play.lanes", arrange);
+Wd.on("play.laneBottom", arrange);
 Wd.on("play.lane", arrange);
 Wd.on("dan.rank", arrange);
 Wd.on("stage.width", arrange);

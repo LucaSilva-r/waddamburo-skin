@@ -1,14 +1,9 @@
-// The lane the notes run along.
-// The ground and mark are the whole screen's background: drawn by the top lane only (with two players the bottom lane's
-// would cover the top one's lane).
 {
   "format": 2,
   "frameRate": 60,
   "root": "lane",
   "textures": {
-    "strip": "textures/strip.svg",
-    "ground": "textures/ground.svg",
-    "mark": "textures/mark.svg"
+    "strip": "textures/strip.svg"
   },
   "shapes": {
     "strip": {
@@ -25,60 +20,12 @@
         948,
         176
       ]
-    },
-    "ground": {
-      "texture": "ground",
-      "rect": [
-        -200,
-        -400,
-        1800,
-        1200
-      ]
-    },
-    "mark": {
-      "texture": "mark",
-      "rect": [
-        -256,
-        -256,
-        512,
-        512
-      ]
     }
   },
   "sprites": {
     "lane": {
       "frames": 1,
       "layers": [
-        {
-          "anchor": "stretch",
-          "character": "ground",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ],
-          "show": {
-            "!play.lane": "1"
-          }
-        },
-        {
-          "character": "mark",
-          "name": "mark",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 760,
-              "y": 440,
-              "scaleX": 0.86,
-              "scaleY": 0.86,
-              "rotation": 18,
-              "alpha": 0.045
-            }
-          ],
-          "show": {
-            "!play.lane": "1"
-          }
-        },
         {
           "anchor": "stretch-right",
           "character": "strip",

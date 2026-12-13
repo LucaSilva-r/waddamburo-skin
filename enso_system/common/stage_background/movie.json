@@ -1,0 +1,60 @@
+{
+  "format": 2,
+  "frameRate": 60,
+  "root": "lane",
+  "textures": {
+    "ground": "textures/ground.svg",
+    "mark": "textures/mark.svg"
+  },
+  "shapes": {
+    "ground": {
+      "texture": "ground",
+      "rect": [
+        -200,
+        -400,
+        1800,
+        1200
+      ]
+    },
+    "mark": {
+      "texture": "mark",
+      "rect": [
+        -256,
+        -256,
+        512,
+        512
+      ]
+    }
+  },
+  "sprites": {
+    "lane": {
+      "frames": 1,
+      "layers": [
+        {
+          "anchor": "stretch",
+          "character": "ground",
+          "keys": [
+            {
+              "frame": 0
+            }
+          ]
+        },
+        {
+          "character": "mark",
+          "name": "mark",
+          "keys": [
+            {
+              "frame": 0,
+              "x": 760,
+              "y": 440,
+              "scaleX": 0.86,
+              "scaleY": 0.86,
+              "rotation": 18,
+              "alpha": 0.045
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
