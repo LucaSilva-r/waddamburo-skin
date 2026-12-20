@@ -1,6 +1,6 @@
 // entry: the "Drumhead" main menu. The logo is the drum: it beats, ripples spread from it. A drum joins with its DON;
-// then the modes orbit the drum on a dial below it (rims turn it, DON decides). Before that, "who's playing?": Guest and
-// the stored accounts as bubbles on the same dial (account.*; each account's avatar fills acct<i>/avatar).
+// then the modes orbit the drum on a dial below it (rims turn it, DON decides). Before that, "who's playing?": a seat
+// per drum (seat.*).
 {
   "format": 2,
   "frameRate": 60,
@@ -402,56 +402,6 @@
         }
       ]
     },
-    "face": {
-      "frames": 1,
-      "layers": [
-        {
-          "character": "ring_on",
-          "name": "hot",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "item",
-          "name": "base",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "glyph",
-          "name": "glyph",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "mask",
-          "masks": 1,
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "character": "avatar",
-          "name": "avatar",
-          "keys": [
-            {
-              "frame": 0
-            }
-          ]
-        }
-      ]
-    },
     "bellButton": { "frames": 1, "layers": [
       { "character": "btnDisc", "name": "disc", "keys": [{ "frame": 0 }] },
       { "character": "btnRing", "name": "ring", "keys": [{ "frame": 0 }] },
@@ -675,138 +625,6 @@
               "frame": 0,
               "x": 515,
               "y": 492
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "guest",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct0",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct1",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct2",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct3",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct4",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct5",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct6",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct7",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct8",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
-            }
-          ]
-        },
-        {
-          "character": "face",
-          "fit": {"shift": [0, -60]},
-          "name": "acct9",
-          "keys": [
-            {
-              "frame": 0,
-              "x": 640,
-              "y": 530
             }
           ]
         },

@@ -1,7 +1,5 @@
-// The entry as the "Drumhead" main menu. First "who's playing?" (account.picking): Guest and the stored accounts as
-// bubbles on a dial around the logo, rims turn it, DON picks (account.pick); the entry then starts again with that
-// player joined. Then a drum joins with its DON (player.join) and a joined drum's DON opens the modes on the same
-// dial, DON decides (session.start). The engine says who is in (player.joined), the countdown (entry.timeLeft: at 0
+// The entry as the "Drumhead" main menu. A drum joins with its DON (player.join) and a joined drum's DON opens the
+// modes on a dial around the logo, DON decides (session.start). "Who's playing?" is a seat per drum (seat.*). The engine says who is in (player.joined), the countdown (entry.timeLeft: at 0
 // the session starts as it is) and when the home player setup has the drums (entry.setup). Each drum's hits come as
 // drum.hit, heard per drum.
 
@@ -12,9 +10,6 @@ var MODES = [
     { glyph: "対", name: "Online", desc: "Play together with someone far away", mode: "online" }
 ];
 var ITEMS = [this.i0, this.i1, this.i2];
-// Guest, then account 0, 1, ... (the engine fills acct<i>/avatar). ponytail: ten accounts shown at most.
-var FACES = [this.guest, this.acct0, this.acct1, this.acct2, this.acct3, this.acct4, this.acct5, this.acct6, this.acct7,
-    this.acct8, this.acct9];
 
 var CX = 640, CY = 280, RADIUS = 250, STEP = 32;   // the dial: centre (the logo), radius, degrees between modes
 var BEAT = 47;                                      // frames per pulse (154 BPM, every other beat)
@@ -32,13 +27,6 @@ var mode = 0;
 var done = false;
 var frame = 0;
 var shown = 0;                 // 0 to 1: how far the modes have come out
-var picking = false;           // who's playing? is up
-var picked = false;            // a face was chosen: waiting for its player to join
-var names = [];
-var faceCount = 1;             // Guest and the accounts
-var face = 0;                  // the face on the cursor (0 Guest)
-var defaulted = false;
-var faceShown = 0;
 // Play: the screen settles to its bare drum (the dial folds in, the words fade, the rings rest) before the switch, so
 // Song Select can open from the same picture: its drum starts here and glides into its wheel.
 var LEAVE = 16;                // frames
@@ -55,11 +43,6 @@ for (var i = 0; i < ITEMS.length; i++) {
     ITEMS[i].glyph.text = MODES[i].glyph;
     dial(ITEMS[i], 90);
 }
-for (var f = 0; f < FACES.length; f++) {
-    dial(FACES[f], 90);
-    FACES[f]._alpha = 0;
-}
-FACES[0].glyph.text = "客";
 
 // The first letter or digit of a name ("[LAWN] Red" gives L).
 function initial(text) {
@@ -91,10 +74,6 @@ function lockedWhy(i) {
     return joined[0] && joined[1] ? "One player only" : "Needs a TaikOnline account";
 }
 
-function faceName(i) {
-    return i == 0 ? "Guest" : names[i - 1] == undefined ? "" : names[i - 1];
-}
-
 function refresh() {
     var anyone = joined[0] || joined[1];
     if (setup && Wd.get("seat.open") == true) {
@@ -103,12 +82,6 @@ function refresh() {
         self.hintKa.text = "Ka · change";
         self.hintDon.text = "Don · ready";
         place(690);
-    } else if (picking) {
-        self.label.text = faceName(face);
-        self.desc.text = "Who's playing?";
-        self.hintKa.text = "Ka · choose";
-        self.hintDon.text = "Don · play";
-        place(690);
     } else if (choosing) {
         self.label.text = MODES[mode].name;
         self.desc.text = locked(mode) ? lockedWhy(mode) : MODES[mode].desc;
@@ -116,13 +89,13 @@ function refresh() {
         self.hintDon.text = "Don · select";
         place(690);
     } else {
-        self.label.text = setup || picked ? "" : anyone ? "Hit DON to start" : "Hit DON to join";
-        self.desc.text = setup || anyone || picked ? "" : "Each drum joins with its DON";
+        self.label.text = setup ? "" : anyone ? "Hit DON to start" : "Hit DON to join";
+        self.desc.text = setup || anyone ? "" : "Each drum joins with its DON";
         self.hintKa.text = "";
-        self.hintDon.text = setup || picked ? "" : anyone ? "Don · start" : "Don · join";
+        self.hintDon.text = setup ? "" : anyone ? "Don · start" : "Don · join";
         place(612);
     }
-    var turning = picking || choosing || setup && Wd.get("seat.open") == true;
+    var turning = choosing || setup && Wd.get("seat.open") == true;
     self.ka0._visible = turning;
     self.ka1._visible = turning;
     self.hintKa._visible = turning;
@@ -222,18 +195,8 @@ this.onEnterFrame = function() {
     nowPlaying(beat);
     atmosphere();
 
-    // One dial at a time comes out of the drum: the faces while choosing who plays, then the modes.
-    faceShown += ((picking ? 1 : 0) - faceShown) * 0.12;
-    shown += ((choosing && !picking && !setup && leaving < 0 ? 1 : 0) - shown) * (leaving < 0 ? 0.12 : 0.3);
-    // Up to nine faces sit 40 degrees apart around the bottom; more spread around the whole drum.
-    var faceStep = Math.min(40, 360 / faceCount);
-    for (var f = 0; f < FACES.length; f++) {
-        if (f < faceCount) {
-            orbit(FACES[f], offset(f, face, faceCount), faceStep, faceShown);
-        } else {
-            FACES[f]._alpha = 0;
-        }
-    }
+    // The modes come out of the drum.
+    shown += ((choosing && !setup && leaving < 0 ? 1 : 0) - shown) * (leaving < 0 ? 0.12 : 0.3);
     for (var i = 0; i < ITEMS.length; i++) {
         orbit(ITEMS[i], offset(i, mode, MODES.length), STEP, shown);
         if (locked(i)) {
@@ -303,36 +266,10 @@ function atmosphere() {
     self.atmos.setShaderParam(1, CX / 1280, CY / 720, washX(), washY());
 }
 
-Wd.on("account.picking", function(value) {
-    picking = value == true;
-    refresh();
-});
-Wd.on("account.count", function(value) {
-    faceCount = Math.min(FACES.length, (value == undefined ? 0 : value) + 1);
-    refresh();
-});
-Wd.on("account.name", function(index, value) {
-    names[index] = value;
-    var slot = FACES[index + 1];
-    if (slot != undefined) {
-        slot.glyph.text = value == undefined ? "" : initial("" + value);
-    }
-    refresh();
-});
-// The cursor starts on the default account, once.
-Wd.on("account.default", function(value) {
-    if (!defaulted && value != undefined) {
-        defaulted = true;
-        face = Math.min(value + 1, faceCount - 1);
-        refresh();
-    }
-});
-
 Wd.on("player.joined", function(isIn) {
     joined[0] = isIn == true;
-    // In from who's playing? (or the entry started with them in): straight to the modes.
-    if (joined[0] && (picked || frame < 30) && !setup) {
-        picked = false;
+    // The entry started with them in: straight to the modes.
+    if (joined[0] && frame < 30 && !setup) {
         chooseMode();
     }
     refresh();
@@ -441,29 +378,9 @@ Wd.on("entry.timeLeft", function(left) {
     }
 });
 
-// A hit of drum d (0 left, 1 right): while choosing who plays, rims turn and DON picks; then DON joins, opens the modes
-// and decides, a joined drum's rims turning them.
+// A hit of drum d (0 left, 1 right): DON joins, opens the modes and decides, a joined drum's rims turning them.
 function hit(d, side, part) {
-    if (done || setup || picked || leaving >= 0) {
-        return;
-    }
-    if (picking) {
-        if (part == "don") {
-            if (Wd.request("account.pick", face - 1)) {
-                sound("ui.confirm");
-                picked = true;
-                picking = false;
-                // The chosen player takes the left drum; player.joined then opens the modes.
-                Wd.request("player.join", 1);
-                refresh();
-            } else {
-                sound("ui.error");
-            }
-        } else {
-            face = (face + (side == "left" ? faceCount - 1 : 1)) % faceCount;
-            sound("ui.move");
-            refresh();
-        }
+    if (done || setup || leaving >= 0) {
         return;
     }
     if (part == "don") {
@@ -501,7 +418,7 @@ Wd.on("drum.hit", function(side, part) {
 }, 2);
 
 Wd.on("entry.back", function() {
-    if (done || setup || picked || leaving >= 0) {
+    if (done || setup || leaving >= 0) {
         return;
     }
     if (choosing) {
@@ -512,8 +429,8 @@ Wd.on("entry.back", function() {
 });
 
 // ---- the pointer (mouse, touch) -------------------------------------------------------------------------------------
-// The logo is the drum's DON (join, pick the face or mode in front, open the modes; in who's playing? the 1P seat's). A tap on a face or mode beside the
-// front one turns the dial to it, as the rims do; a tap on the front one is DON. As the left drum, or the right one
+// The logo is the drum's DON (join, pick the mode in front, open the modes; in who's playing? the 1P seat's). A tap on a
+// mode beside the front one turns the dial to it, as the rims do; a tap on the front one is DON. As the left drum, or the right one
 // when only it has joined.
 
 function pointerDon() {
@@ -540,21 +457,6 @@ function modeTap(i) {
     };
 }
 
-function faceTap(i) {
-    return function() {
-        if (!picking || i >= faceCount) {
-            return;
-        }
-        if (i == face) {
-            pointerDon();
-            return;
-        }
-        face = i;
-        sound("ui.move");
-        refresh();
-    };
-}
-
 self.logo.onRelease = pointerDon;
 // The wheel is a rim: in who's playing? the seat under the pointer's (else 1P's), else the dial's.
 var wheel = new Object();
@@ -570,9 +472,6 @@ wheel.onMouseWheel = function(delta) {
 Mouse.addListener(wheel);
 for (var i = 0; i < ITEMS.length; i++) {
     ITEMS[i].onRelease = modeTap(i);
-}
-for (var f = 0; f < FACES.length; f++) {
-    FACES[f].onRelease = faceTap(f);
 }
 
 refresh();
