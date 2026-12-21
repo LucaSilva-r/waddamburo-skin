@@ -297,13 +297,12 @@ function flingTick() {
 
 self.close.onRelease = function() { Wd.request("app.back"); };
 
-var asked;
+var asked = false;
 this.onEnterFrame = function() {
     flingTick();
-    var wanted = Wd.setting("settingsLayout") == "pages" ? "pages" : "sidebar";
-    if (wanted != asked) {
-        asked = wanted;
-        Wd.request("page.useLayout", wanted);
+    if (!asked) {
+        asked = true;
+        Wd.request("page.useLayout", "sidebar");
     }
     var revision = Wd.get("page.revision");
     if (revision != drawn || scale() != drawnScale) {
