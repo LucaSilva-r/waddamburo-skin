@@ -6,6 +6,7 @@ var self = this; // the content is one clip, fitted to the stage (movie.json "fi
 var ROW = 46, VISIBLE = 9, TAB = 170;
 var CLOSE = -3, KIND = -2, TABS = -1;
 var CROWN = {allGreat: "crown.dondaful", fullCombo: "crown.fullCombo", clear: "crown.clear", local: "muted", none: "muted"};
+var LISTS = ["leaderboard", "shinuchi", "mine"]; // board.kindName's order
 var drawn = -1;
 var made = 0;
 
@@ -119,15 +120,20 @@ function draw() {
     clearAll();
     var selected = Wd.get("board.selected");
     // The top rows: the list's kind, close, the difficulties (each lit with a tick when the cursor is on it).
-    var kind = ("" + Wd.get("board.listName")).toUpperCase();
+    // The cursor points at a list or a difficulty (board.focus); the centre picks it.
+    var at = Wd.get("board.focus");
+    var pointed = selected == KIND && Wd.get("board.kindName", at) != undefined;
+    var picked = !pointed || LISTS[at] == Wd.get("board.list");
+    var kind = ("" + (pointed ? Wd.get("board.kindName", at) : Wd.get("board.listName"))).toUpperCase();
     self.block.kind.text = selected == KIND ? "<  " + kind + "  >" : kind;
-    Wd.tint(self.block.kind, "text", selected == KIND ? 1 : 0.7);
+    Wd.tint(self.block.kind, "text", picked && selected == KIND ? 1 : 0.7);
     self.block.kindTick._visible = selected == KIND;
     self.block.close.text = Wd.get("board.close");
     Wd.tint(self.block.close, selected == CLOSE ? "text" : "muted");
     self.block.closeTick._visible = selected == CLOSE;
     self.block.title.text = Wd.get("board.title");
     self.block.tabTick._visible = selected == TABS;
+    self.block.tabTick._x = 120 + (selected == TABS ? at * TAB : 0);
     var tabs = Wd.get("board.tabCount");
     var tab = Wd.get("board.tab");
     for (var t = 0; t < tabs; t++) {
@@ -155,7 +161,7 @@ function draw() {
     for (var i = first; i < count && i < first + visible; i++)
         play(i, (i - first) * ROW, selected);
     self.keys.text = Wd.get("board.keys");
-    var does = selected == CLOSE ? "close" : selected == TABS ? "next difficulty" : selected == KIND ? "next list"
+    var does = selected == CLOSE ? "close" : selected == TABS ? "show" : selected == KIND ? "show"
         : Wd.get("board.linkSelected") == true ? "open TaikOnline" : Wd.get("board.replays") == true && count > 0 ? "replay" : "";
     self.legend.text = "Rims: move" + (does == "" ? "" : "    Centre: " + does) + "    Esc: close";
 }
