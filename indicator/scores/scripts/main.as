@@ -6,7 +6,7 @@ var self = this; // the content is one clip, fitted to the stage (movie.json "fi
 var ROW = 46, VISIBLE = 9, TAB = 170;
 var CLOSE = -3, KIND = -2, TABS = -1;
 var CROWN = {allGreat: "crown.dondaful", fullCombo: "crown.fullCombo", clear: "crown.clear", local: "muted", none: "muted"};
-var LISTS = ["leaderboard", "shinuchi", "mine"]; // board.kindName's order
+var LISTS = ["leaderboard", "mine"]; // board.kindName's order
 var drawn = -1;
 var made = 0;
 
@@ -123,6 +123,8 @@ function draw() {
     // The cursor points at a list or a difficulty (board.focus); the centre picks it.
     var at = Wd.get("board.focus");
     var pointed = selected == KIND && Wd.get("board.kindName", at) != undefined;
+    // Before 0.40 the engine had a 真打 list between them.
+    if (Wd.get("board.kindCount") == 3) LISTS = ["leaderboard", "shinuchi", "mine"];
     var picked = !pointed || LISTS[at] == Wd.get("board.list");
     var kind = ("" + (pointed ? Wd.get("board.kindName", at) : Wd.get("board.listName"))).toUpperCase();
     self.block.kind.text = selected == KIND ? "<  " + kind + "  >" : kind;
