@@ -1782,17 +1782,17 @@ function drawEmpty(shownIn) {
     var body, alt;
     if (platform == "android") {
         body = "Copy TJA charts into this folder, one folder per song (a file manager, or a PC over USB):";
-        alt = "Or mirror a PC's library: Settings › Network › Devices. Taiko Green: Settings › System.";
+        alt = "Or from a zip, a PC or a game: Settings › Games & Songs.";
     } else if (platform == "ios") {
         body = "Copy TJA charts into Custom Songs in the Files app, one folder per song:";
         folder = "Files › On My iPhone › Waddamburo › Custom Songs";
-        alt = "Or mirror a PC's library: Settings › Network › Devices. Taiko Green: Settings › System.";
+        alt = "Or from a zip, a PC or a game: Settings › Games & Songs.";
     } else if (platform == "switch") {
         body = "Copy TJA charts to this folder on the SD card, one folder per song:";
-        alt = "Or mirror a PC's library: Settings › Network › Devices. Taiko Green: Settings › System.";
+        alt = "Or from a zip, a PC or a game: Settings › Games & Songs.";
     } else {
         body = "Put TJA charts in this folder, one folder per song:";
-        alt = "Or add an osu! install in Settings › Libraries. Taiko Green: Settings › System.";
+        alt = "Or a zip, an osu! install or a game: Settings › Games & Songs.";
     }
     setText(box.body, body);
     setText(box.path, folder == undefined ? "" : folder);
